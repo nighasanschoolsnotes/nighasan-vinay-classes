@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nighasan Vinay Classes</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172554}
@@ -26,11 +27,14 @@ small{color:#64748b}
 hr{border:0;border-top:1px solid #e2e8f0;margin:16px 0}
 h2,h3{color:#1e3a8a}
 #message,#saveMessage{color:#b91c1c;font-weight:bold}
+.receipt-box{border:1px solid #cbd5e1;padding:12px;border-radius:8px;margin:10px 0}
+.receipt-btn{background:#15803d;padding:10px;font-size:14px}
 @media(max-width:550px){
  .grid,.actions{grid-template-columns:1fr}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -42,12 +46,15 @@ h2,h3{color:#1e3a8a}
 
 <section id="login" class="card">
 <h2>लॉगिन करें</h2>
+
 <select id="role">
 <option value="student">विद्यार्थी लॉगिन</option>
 <option value="admin">एडमिन लॉगिन</option>
 </select>
+
 <input id="loginId" placeholder="Admin Email या Student ID">
 <input id="password" type="password" placeholder="Password">
+
 <button id="loginBtn">लॉगिन करें</button>
 <p id="message"></p>
 <small>विद्यार्थी अपनी Student ID और Password डालें।</small>
@@ -101,7 +108,7 @@ h2,h3{color:#1e3a8a}
 </div>
 
 <label>विद्यार्थी का पासवर्ड</label>
-<input id="studentPassword" type="text" placeholder="नया विद्यार्थी बनाते समय जरूरी (कम से कम 6 अक्षर)">
+<input id="studentPassword" type="password" placeholder="नया विद्यार्थी बनाते समय जरूरी">
 
 <small>
 नया खाता बनाने पर Student ID और Password विद्यार्थी को दें।
@@ -154,7 +161,8 @@ import {
  getDocs,
  collection,
  query,
- where
+ where,
+ deleteDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 
@@ -178,6 +186,7 @@ const $ = id => document.getElementById(id);
 
 let currentUser = null;
 let allStudents = [];
+let currentStudentData = null;
 
 function show(id){
  $(id).classList.remove("hidden");
@@ -217,6 +226,81 @@ function resetPanels(){
  hide("studentPanel");
  hide("dashboard");
  show("login");
+}
+
+
+// FEE RECEIPT
+function printReceipt(d,p,index){
+
+ const w=window.open("","_blank");
+
+ if(!w){
+  alert("रसीद खोलने के लिए ब्राउज़र में Pop-ups की अनुमति दें।");
+  return;
+ }
+
+ const amount=Number(p.amount||0);
+ const total=p.totalFee ?? d.fee ?? 0;
+ const paidAfter=p.paidAfter;
+ const dueAfter=p.dueAfter;
+
+ const receiptNo=p.receiptNo || ("NVC-OLD-"+(index+1));
+
+ w.document.write(`
+ <!DOCTYPE html>
+ <html lang="hi">
+ <head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>फीस रसीद - ${safe(receiptNo)}</title>
+ <style>
+ body{font-family:Arial,sans-serif;padding:20px;color:#172554}
+ .receipt{max-width:600px;margin:auto;border:2px solid #1e40af;padding:22px;border-radius:12px}
+ h1,h2{text-align:center;color:#1e3a8a}
+ .center{text-align:center}
+ .line{border-top:1px dashed #64748b;margin:15px 0}
+ .row{display:flex;justify-content:space-between;gap:12px;margin:12px 0}
+ .amount{font-size:22px;font-weight:bold;color:#15803d}
+ button{padding:12px;background:#1d4ed8;color:white;border:0;border-radius:8px;width:100%;font-size:16px}
+ @media print{button{display:none}.receipt{border:2px solid #1e40af}}
+ </style>
+ </head>
+ <body>
+ <div class="receipt">
+  <h1>Nighasan Vinay Classes</h1>
+  <h2>फीस भुगतान रसीद</h2>
+  <div class="line"></div>
+
+  <div class="row"><b>रसीद नंबर:</b><span>${safe(receiptNo)}</span></div>
+  <div class="row"><b>तारीख:</b><span>${safe(p.date||"")}</span></div>
+
+  <div class="line"></div>
+
+  <div class="row"><b>विद्यार्थी:</b><span>${safe(d.name)}</span></div>
+  <div class="row"><b>Student ID:</b><span>${safe(d.studentId)}</span></div>
+  <div class="row"><b>पिता का नाम:</b><span>${safe(d.father)}</span></div>
+  <div class="row"><b>कक्षा:</b><span>${safe(d.cls)}</span></div>
+
+  <div class="line"></div>
+
+  <div class="row"><b>कुल फीस:</b><span>₹${safe(total)}</span></div>
+  <div class="row amount"><b>इस बार जमा:</b><span>₹${safe(amount)}</span></div>
+  <div class="row"><b>कुल जमा फीस:</b><span>${paidAfter===undefined?"पुराने रिकॉर्ड में उपलब्ध नहीं":"₹"+safe(paidAfter)}</span></div>
+  <div class="row"><b>बाकी फीस:</b><span>${dueAfter===undefined?"पुराने रिकॉर्ड में उपलब्ध नहीं":"₹"+safe(dueAfter)}</span></div>
+
+  <div class="line"></div>
+  <p class="center">धन्यवाद!</p>
+  <p class="center">Nighasan Vinay Classes</p>
+  <p class="center">यह कंप्यूटर द्वारा बनाई गई फीस रसीद है।</p>
+
+  <button onclick="window.print()">रसीद प्रिंट / PDF डाउनलोड करें</button>
+ </div>
+ </body>
+ </html>
+ `);
+
+ w.document.close();
+ w.focus();
 }
 
 
@@ -295,6 +379,7 @@ $("loginBtn").onclick = async () => {
 $("logoutBtn").onclick=async()=>{
  await signOut(auth);
  currentUser=null;
+ currentStudentData=null;
  $("password").value="";
  $("loginId").value="";
  $("message").textContent="";
@@ -326,7 +411,7 @@ $("saveStudent").onclick=async()=>{
  }
 
  if(fee<0 || paid<0 || paid>fee){
-  $("saveMessage").textContent="फीस की राशि सही भरें। जमा फीस कुल फीस से ज्यादा नहीं हो सकती।";
+  $("saveMessage").textContent="फीस की राशि सही भरें।";
   return;
  }
 
@@ -335,7 +420,6 @@ $("saveStudent").onclick=async()=>{
 
  try{
 
-  // Check duplicate Student ID
   const duplicate=await getDocs(
    query(collection(db,"students"),where("studentId","==",id))
   );
@@ -348,7 +432,6 @@ $("saveStudent").onclick=async()=>{
 
   let studentUID=uid;
 
-  // New student account creation
   if(!studentUID){
 
    if(password.length<6){
@@ -371,7 +454,6 @@ $("saveStudent").onclick=async()=>{
    );
 
    studentUID=created.user.uid;
-
    await signOut(creatorAuth);
   }
 
@@ -542,18 +624,26 @@ $("studentList").onclick=async(e)=>{
     return;
    }
 
+   const now=new Date();
+   const paidAfter=paid+amount;
+   const dueAfter=Math.max(0,total-paidAfter);
+
    const payments=d.payments||[];
 
    payments.push({
     amount:amount,
-    date:new Date().toLocaleDateString("en-IN"),
-    time:new Date().toISOString()
+    date:now.toLocaleDateString("en-IN"),
+    time:now.toISOString(),
+    receiptNo:"NVC-"+now.getTime(),
+    totalFee:total,
+    paidAfter:paidAfter,
+    dueAfter:dueAfter
    });
 
    await setDoc(ref,{
-    paid:paid+amount,
+    paid:paidAfter,
     payments:payments,
-    updatedAt:new Date().toISOString()
+    updatedAt:now.toISOString()
    },{merge:true});
 
    alert("फीस जमा रिकॉर्ड सेव हो गया।");
@@ -578,7 +668,6 @@ $("studentList").onclick=async(e)=>{
    }
 
    const attendance=d.attendance||[];
-
    const index=attendance.findIndex(x=>x.date===date);
 
    if(index>=0){
@@ -633,10 +722,6 @@ $("studentList").onclick=async(e)=>{
 
    if(!ok) return;
 
-   const {deleteDoc}=await import(
-    "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js"
-   );
-
    await deleteDoc(ref);
 
    alert("विद्यार्थी का रिकॉर्ड हटा दिया गया।");
@@ -658,6 +743,8 @@ $("cancelEdit").onclick=()=>{
 
 // STUDENT RECORD
 function renderStudent(d){
+
+ currentStudentData=d;
 
  const due=Math.max(0,Number(d.fee||0)-Number(d.paid||0));
 
@@ -683,7 +770,16 @@ function renderStudent(d){
  <h3>फीस भुगतान इतिहास</h3>
  ${
   payments.length
-  ? payments.map(p=>`<p>₹${safe(p.amount)} - ${safe(p.date)}</p>`).join("")
+  ? payments.map((p,i)=>`
+   <div class="receipt-box">
+    <b>जमा रकम: ₹${safe(p.amount)}</b>
+    <p>तारीख: ${safe(p.date)}</p>
+    <p>रसीद नंबर: ${safe(p.receiptNo||"पुरानी रसीद")}</p>
+    <button class="receipt-btn" data-receipt-index="${i}">
+     रसीद डाउनलोड / प्रिंट करें
+    </button>
+   </div>
+  `).join("")
   : "<p>अभी कोई भुगतान रिकॉर्ड नहीं है।</p>"
  }
 
@@ -713,6 +809,23 @@ function renderStudent(d){
  <p><small>यह रिकॉर्ड केवल देखने के लिए है। इसमें बदलाव एडमिन कर सकता है।</small></p>
  `;
 }
+
+
+// STUDENT RECEIPT BUTTON
+$("myRecord").onclick=(e)=>{
+
+ const btn=e.target.closest("button[data-receipt-index]");
+ if(!btn || !currentStudentData) return;
+
+ if(!currentUser || currentUser.uid===ADMIN_UID) return;
+
+ const index=Number(btn.dataset.receiptIndex);
+ const payment=currentStudentData.payments[index];
+
+ if(payment){
+  printReceipt(currentStudentData,payment,index);
+ }
+};
 
 </script>
 </body>
