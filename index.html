@@ -1252,3 +1252,215 @@ function openFee(s){
   alert("फीस सेव नहीं हुई: "+e.message);
  });
  }
+// PRINT FEE RECEIPT
+function printReceipt(s,p){
+
+ const html=`
+ <!DOCTYPE html>
+ <html lang="hi">
+ <head>
+ <meta charset="UTF-8">
+ <title>Fee Receipt</title>
+ <style>
+ body{font-family:Arial,sans-serif;padding:25px;color:#172554}
+ .receipt{max-width:600px;margin:auto;border:2px solid #102a70;padding:25px}
+ h2{text-align:center;margin:5px}
+ .center{text-align:center}
+ table{width:100%;border-collapse:collapse;margin-top:20px}
+ td{border:1px solid #999;padding:10px}
+ .sign{margin-top:50px;display:flex;justify-content:space-between}
+ </style>
+ </head>
+ <body>
+ <div class="receipt">
+  <h2>Nighasan Vinay Classes</h2>
+  <p class="center">फीस जमा रसीद</p>
+  <hr>
+  <p><b>रसीद संख्या:</b> ${safe(p.receiptNo)}</p>
+  <p><b>विद्यार्थी ID:</b> ${safe(s.studentId)}</p>
+  <p><b>विद्यार्थी का नाम:</b> ${safe(s.name)}</p>
+  <p><b>रसीद की तारीख:</b> ${safe(p.date)}</p>
+
+  <table>
+   <tr><td>कुल फीस</td><td>₹${Number(p.fee)}</td></tr>
+   <tr><td>इस बार जमा</td><td>₹${Number(p.amount)}</td></tr>
+   <tr><td>अब तक कुल जमा</td><td>₹${Number(p.paid)}</td></tr>
+   <tr><td><b>बाकी फीस</b></td><td><b>₹${Number(p.remaining)}</b></td></tr>
+  </table>
+
+  <div class="sign">
+   <span>विद्यार्थी के हस्ताक्षर</span>
+   <span>अधिकृत हस्ताक्षर</span>
+  </div>
+ </div>
+ <script>window.onload=()=>window.print();<\/script>
+ </body>
+ </html>`;
+
+ const win=window.open("","_blank");
+
+ if(!win){
+  alert("रसीद खोलने के लिए Browser में Pop-up अनुमति दें।");
+  return;
+ }
+
+ win.document.write(html);
+ win.document.close();
+}
+
+
+// STUDENT DASHBOARD
+function renderStudent(s){
+
+ const total=Number(s.fee||0);
+ const paid=Number(s.paid||0);
+ const remaining=Math.max(0,total-paid);
+
+ let html=`
+ <div class="item">
+  <h3>विद्यार्थी जानकारी</h3>
+  नाम: ${safe(s.name)}<br>
+  Student ID: ${safe(s.studentId)}<br>
+  पिता का नाम: ${safe(s.father||"—")}<br>
+  कक्षा: ${safe(s.cls||"—")}<br>
+  मोबाइल: ${safe(s.phone||"—")}
+ </div>
+
+ <div class="item">
+  <h3>फीस की जानकारी</h3>
+  कुल फीस: ₹${total}<br>
+  कुल जमा फीस: ₹${paid}<br>
+  बाकी फीस: ₹${remaining}
+ </div>
+
+ <div class="item">
+  <h3>फीस जमा इतिहास</h3>
+ `;
+
+ if((s.payments||[]).length){
+  html+="<table><tr><th>रसीद</th><th>तारीख</th><th>राशि</th></tr>";
+
+  s.payments.forEach(p=>{
+   html+=`
+    <tr>
+     <td>${safe(p.receiptNo||"—")}</td>
+     <td>${safe(p.date||"—")}</td>
+     <td>₹${Number(p.amount||0)}</td>
+    </tr>
+   `;
+  });
+
+  html+="</table>";
+ }else{
+  html+="अभी कोई भुगतान रिकॉर्ड नहीं है।";
+ }
+
+ html+="</div><div class='item'><h3>उपस्थिति रिकॉर्ड</h3>";
+
+ if((s.attendance||[]).length){
+  html+="<table><tr><th>तारीख</th><th>स्थिति</th></tr>";
+
+  s.attendance.forEach(a=>{
+   html+=`
+    <tr>
+     <td>${safe(a.date)}</td>
+     <td>${safe(a.status)}</td>
+    </tr>
+   `;
+  });
+
+  html+="</table>";
+ }else{
+  html+="अभी उपस्थिति रिकॉर्ड नहीं है।";
+ }
+
+ html+="</div><div class='item'><h3>पुराने टेस्ट के परिणाम</h3>";
+
+ if((s.results||[]).length){
+  html+="<table><tr><th>टेस्ट</th><th>विषय</th><th>अंक</th><th>तारीख</th></tr>";
+
+  s.results.forEach(r=>{
+   html+=`
+    <tr>
+     <td>${safe(r.testName)}</td>
+     <td>${safe(r.subject)}</td>
+     <td>${Number(r.marks)}/${Number(r.total)}</td>
+     <td>${safe(r.date)}</td>
+    </tr>
+   `;
+  });
+
+  html+="</table>";
+ }else{
+  html+="अभी कोई टेस्ट परिणाम नहीं है।";
+ }
+
+ html+="</div><div class='item'><h3>स्कोर कार्ड</h3>";
+
+ if((s.scoreCards||[]).length){
+  s.scoreCards.forEach(c=>{
+   html+=`
+    <p><b>${safe(c.exam)}</b><br>
+    ${safe(c.subjects)}<br>
+    टिप्पणी: ${safe(c.remarks||"—")}<br>
+    तारीख: ${safe(c.date)}</p><hr>
+   `;
+  });
+ }else{
+  html+="अभी स्कोर कार्ड नहीं है।";
+ }
+
+ html+="</div><div class='item'><h3>फाइनल रिजल्ट</h3>";
+
+ if((s.finalResults||[]).length){
+  s.finalResults.forEach(r=>{
+   html+=`
+    <p><b>${safe(r.exam)}</b><br>
+    परिणाम: ${safe(r.result)}<br>
+    प्रतिशत: ${safe(r.percentage||"—")}<br>
+    टिप्पणी: ${safe(r.remarks||"—")}<br>
+    तारीख: ${safe(r.date)}</p><hr>
+   `;
+  });
+ }else{
+  html+="अभी फाइनल रिजल्ट नहीं है।";
+ }
+
+ html+="</div>";
+
+ $("studentRecords").innerHTML=html;
+}
+
+
+// LOGIN ROLE CHANGE
+$("role").onchange=()=>{
+ $("loginId").value="";
+ $("password").value="";
+
+ if($("role").value==="admin"){
+  $("loginId").placeholder="Admin Email";
+ }else if($("role").value==="teacher"){
+  $("loginId").placeholder="Teacher ID";
+ }else{
+  $("loginId").placeholder="Student ID";
+ }
+};
+
+
+// INITIAL PAGE STATE
+resetPanels();
+hide("dashboard");
+show("login");
+
+
+// FIREBASE AUTH STATE
+auth.onAuthStateChanged(async user=>{
+ if(!user){
+  hide("dashboard");
+  show("login");
+ }
+});
+
+</script>
+</body>
+</html>
