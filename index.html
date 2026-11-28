@@ -1676,6 +1676,7 @@ $("myRecord").innerHTML=html;
 }
 
 
+
 $("myRecord").onclick=e=>{
 const b=e.target.closest("button");
 if(!b||!currentStudent)return;
@@ -1689,7 +1690,13 @@ if(b.dataset.studentFinal!==undefined){
 const card=currentStudent.finalResults?.[Number(b.dataset.studentFinal)];
 if(card)printOneCard(currentStudent,card,"final");
 }
+
+if(b.dataset.studentReceipt!==undefined){
+const payment=currentStudent.payments?.[Number(b.dataset.studentReceipt)];
+if(payment)printReceipt(currentStudent,payment);
+}
 };
+
 
 /* SERVICE WORKER */
 
