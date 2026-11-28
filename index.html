@@ -190,7 +190,6 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:14px 0}
 </section>
 </main>
 
-<!-- RESULT CARD EDITOR -->
 <div id="resultModal" class="modal hidden no-print">
 <div class="modal-box">
 <div class="topbar"><h2 id="resultEditorHeading">Score Card बनाएँ</h2><button id="cancelResultCard" class="danger" style="width:auto">बंद करें</button></div>
@@ -227,7 +226,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig={
- apiKey:"AIzaSyBn_xdOofj6nl96TmbXqYG12zQEvACfQ",
+ apiKey:"AIzaSyBn_xdOofj6nl96TmbXQPxYG12zQEvACfQ",
  authDomain:"nighasan-vinay-classes.firebaseapp.com",
  projectId:"nighasan-vinay-classes",
  storageBucket:"nighasan-vinay-classes.firebasestorage.app",
@@ -235,7 +234,8 @@ const firebaseConfig={
  appId:"1:944295408116:web:35bb813546aad2af4189a",
  measurementId:"G-VLHVW0T2QN"
 };
-const app=initializeApp(firebaseConfig);
+
+const app=getApps().find(x=>x.name==="[DEFAULT]")||initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 const ADMIN_UID="yAEagdzfxCcr7FQtN5z5spricNK2";
@@ -291,7 +291,7 @@ $("loginBtn").onclick=async()=>{
  finally{$("loginBtn").disabled=false}
 };
 
-async function openDashboard(user,requestedRole=null){
+async function openDashboard(user){
  currentUser=user;currentTeacher=null;currentStudent=null;resetPanels();
  if(user.uid===ADMIN_UID){
   hide("login");show("dashboard");show("adminPanel");
@@ -314,6 +314,7 @@ async function openDashboard(user,requestedRole=null){
  $("welcome").textContent="नमस्ते, "+(currentStudent.name||"विद्यार्थी");
  renderStudent(currentStudent);
 }
+
 onAuthStateChanged(auth,async user=>{
  if(!user){currentUser=null;currentTeacher=null;currentStudent=null;resetPanels();return}
  try{await openDashboard(user)}catch(e){
@@ -321,6 +322,7 @@ onAuthStateChanged(auth,async user=>{
   await signOut(auth);
  }
 });
+
 $("logoutBtn").onclick=async()=>{
  await signOut(auth);currentUser=null;currentTeacher=null;currentStudent=null;
  allStudents=[];teacherStudents=[];$("loginId").value="";$("password").value="";
