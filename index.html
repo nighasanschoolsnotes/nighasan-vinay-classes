@@ -1,65 +1,241 @@
-<!doctype html>
+<!
+<!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nighasan Vinay Classes | Management</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nighasan Vinay Classes</title>
 <style>
-:root{--blue:#174b91;--bright:#2876d8;--bg:#f3f7fd;--ink:#17263c;--muted:#68778c;--line:#e2eaf4}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,Arial,sans-serif}
-header{background:linear-gradient(120deg,#102e5c,#2876d8);color:white;padding:22px max(18px,calc((100% - 1050px)/2))}
-.brand{font-size:23px;font-weight:800}.sub{opacity:.85;font-size:12px}
-main{max-width:1050px;margin:22px auto;padding:0 15px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;margin:12px 0}
-.login{max-width:390px;margin:55px auto}.hidden{display:none!important}
-input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;margin:5px 0 12px;font:inherit}
-button{border:0;border-radius:9px;background:var(--bright);color:white;padding:11px 15px;font-weight:700;cursor:pointer}
-button.alt{background:#eaf1fb;color:var(--blue)}button.red{background:#fff0f1;color:#b52e40}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.stat{background:white;border:1px solid var(--line);padding:14px;border-radius:13px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:24px;margin-top:5px}
-.tabs{display:flex;gap:7px;overflow:auto;margin:14px 0}.tabs button{white-space:nowrap}.tabs .active{background:#102e5c}
-table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);background:#f8faff}
-.scroll{overflow:auto}.muted{color:var(--muted)}.notice{font-size:12px;background:#fff8e8;border:1px solid #f0dda9;padding:12px;border-radius:10px;margin-top:14px}
-@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}header{padding:18px}.brand{font-size:20px}}
-</style></head>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172554}
+header{background:linear-gradient(120deg,#102a70,#2563eb);color:white;padding:24px 16px;text-align:center}
+header h1{margin:0 0 8px}
+main{max-width:850px;margin:22px auto;padding:12px}
+.card{background:white;padding:20px;border-radius:14px;margin-bottom:16px;box-shadow:0 3px 14px #0001}
+input,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+button{background:#1d4ed8;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#475569}
+button.danger{background:#b91c1c}
+.hidden{display:none}
+small{color:#64748b}
+.item{border:1px solid #e2e8f0;padding:12px;border-radius:9px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:550px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
 <body>
-<header><div class="brand">Nighasan Vinay Classes</div><div class="sub">COACHING CENTRE MANAGEMENT • विद्यार्थी | फीस | उपस्थिति | परिणाम</div></header>
-<section id="login" class="card login"><h2>Admin Login / एडमिन लॉगिन</h2><label>PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="Demo PIN: 1234"><button style="width:100%" onclick="login()">Login</button><p id="msg" class="muted"></p><div class="notice">यह शुरुआती डेमो है। PIN 1234 है; इसे सुरक्षित वास्तविक लॉगिन न मानें।</div></section>
-<main id="app" class="hidden">
-<div style="display:flex;justify-content:space-between;align-items:center"><div><b>Management Dashboard</b><div class="muted">Admin Panel</div></div><button class="alt" onclick="logout()">Logout</button></div>
-<div class="stats"><div class="stat"><small>कुल विद्यार्थी</small><strong id="total">0</strong></div><div class="stat"><small>जमा फीस</small><strong id="paid">₹0</strong></div><div class="stat"><small>बाकी फीस</small><strong id="due">₹0</strong></div><div class="stat"><small>टेस्ट रिकॉर्ड</small><strong id="tests">0</strong></div></div>
-<nav class="tabs"><button class="active" onclick="show('students',this)">विद्यार्थी</button><button class="alt" onclick="show('fees',this)">फीस</button><button class="alt" onclick="show('attendance',this)">उपस्थिति</button><button class="alt" onclick="show('results',this)">टेस्ट / परिणाम</button><button class="alt" onclick="show('backup',this)">Backup</button></nav>
-<section id="students" class="card"><h2>नया प्रवेश</h2><div class="grid">
-<div><label>विद्यार्थी का नाम</label><input id="name" placeholder="पूरा नाम"></div><div><label>पिता का नाम</label><input id="father" placeholder="पिता का नाम"></div>
-<div><label>कक्षा</label><input id="className" placeholder="जैसे 5, 10, 12"></div><div><label>मोबाइल</label><input id="phone" inputmode="tel" placeholder="मोबाइल नंबर"></div>
-<div><label>कुल फीस (₹)</label><input id="fee" type="number" min="0" placeholder="कुल फीस"></div><div><label>प्रवेश तिथि</label><input id="admissionDate" type="date"></div></div><button onclick="addStudent()">विद्यार्थी जोड़ें</button>
-<h3 style="margin-top:24px">विद्यार्थी सूची</h3><div class="scroll"><table><thead><tr><th>नाम</th><th>कक्षा</th><th>मोबाइल</th><th>कुल फीस</th><th>जमा</th><th>बाकी</th><th></th></tr></thead><tbody id="studentRows"></tbody></table></div></section>
-<section id="fees" class="card hidden"><h2>फीस जमा करें</h2><div class="grid"><div><label>विद्यार्थी</label><select id="feeStudent"></select></div><div><label>राशि (₹)</label><input id="amount" type="number" min="1"></div><div><label>तिथि</label><input id="feeDate" type="date"></div><div><label>नोट / भुगतान तरीका</label><input id="feeNote" placeholder="Cash / UPI"></div></div><button onclick="payment()">फीस सेव करें</button><h3 style="margin-top:22px">भुगतान इतिहास</h3><div class="scroll"><table><thead><tr><th>तिथि</th><th>विद्यार्थी</th><th>राशि</th><th>नोट</th></tr></thead><tbody id="paymentRows"></tbody></table></div></section>
-<section id="attendance" class="card hidden"><h2>दैनिक उपस्थिति</h2><div class="grid"><div><label>तिथि</label><input id="attDate" type="date"></div><div><label>विद्यार्थी</label><select id="attStudent"></select></div><div><label>स्थिति</label><select id="status"><option>Present / उपस्थित</option><option>Absent / अनुपस्थित</option><option>Leave / छुट्टी</option></select></div></div><button onclick="attendance()">उपस्थिति सेव करें</button><h3 style="margin-top:22px">रिकॉर्ड</h3><div class="scroll"><table><thead><tr><th>तिथि</th><th>विद्यार्थी</th><th>स्थिति</th></tr></thead><tbody id="attendanceRows"></tbody></table></div></section>
-<section id="results" class="card hidden"><h2>टेस्ट और परिणाम</h2><div class="grid"><div><label>विद्यार्थी</label><select id="resultStudent"></select></div><div><label>टेस्ट का नाम</label><input id="testName" placeholder="Monthly Test"></div><div><label>प्राप्त अंक</label><input id="marks" type="number" min="0"></div><div><label>कुल अंक</label><input id="maxMarks" type="number" min="1"></div><div><label>तिथि</label><input id="testDate" type="date"></div></div><button onclick="result()">परिणाम सेव करें</button><h3 style="margin-top:22px">परिणाम सूची</h3><div class="scroll"><table><thead><tr><th>तिथि</th><th>विद्यार्थी</th><th>टेस्ट</th><th>अंक</th><th>प्रतिशत</th></tr></thead><tbody id="resultRows"></tbody></table></div></section>
-<section id="backup" class="card hidden"><h2>डेटा Backup / Restore</h2><p class="muted">रिकॉर्ड की JSON फाइल डाउनलोड करें। जरूरत पड़ने पर उसी फाइल से Restore करें।</p><button onclick="backup()">Backup डाउनलोड करें</button> <label class="alt" style="display:inline-block;padding:11px;border-radius:9px;cursor:pointer">Restore फाइल चुनें<input type="file" accept="application/json" onchange="restore(event)" style="display:none"></label><div class="notice"><b>महत्वपूर्ण:</b> यह संस्करण डेटा इसी मोबाइल/ब्राउज़र में सेव करता है। यह अपने-आप ऑनलाइन सिंक नहीं होता। Browser data हटने पर रिकॉर्ड मिट सकते हैं। वास्तविक उपयोग से पहले सुरक्षित सर्वर लॉगिन और ऑनलाइन डेटाबेस जोड़ना जरूरी है।</div></section>
+<header>
+<h1>Nighasan Vinay Classes</h1>
+<p>Coaching Management System</p>
+</header>
+<main>
+<section id="login" class="card">
+<h2>Login</h2>
+<select id="role">
+<option value="student">Student Login</option>
+<option value="admin">Admin Login</option>
+</select>
+<input id="loginId" placeholder="Admin Email या Student ID">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Login करें</button>
+<p id="message"></p>
+<small>विद्यार्थी अपना Student ID और Password डालें।</small>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2 id="welcome"></h2>
+<p id="status"></p>
+<button class="secondary" id="logoutBtn">Logout</button>
+</div>
+
+<section id="adminPanel" class="hidden">
+<div class="card">
+<h2>नया विद्यार्थी रिकॉर्ड जोड़ें</h2>
+<input id="studentUid" placeholder="विद्यार्थी का Firebase UID">
+<input id="studentId" placeholder="Student ID जैसे NVC001">
+<input id="studentName" placeholder="विद्यार्थी का नाम">
+<input id="father" placeholder="पिता का नाम">
+<input id="studentClass" placeholder="कक्षा">
+<input id="phone" placeholder="मोबाइल नंबर">
+<div class="grid">
+<input id="totalFee" type="number" placeholder="कुल फीस">
+<input id="paidFee" type="number" placeholder="जमा फीस">
+</div>
+<button id="saveStudent">विद्यार्थी सेव करें</button>
+<p id="saveMessage"></p>
+</div>
+<div class="card">
+<h2>विद्यार्थियों की सूची</h2>
+<div id="studentList"></div>
+</div>
+</section>
+
+<section id="studentPanel" class="hidden">
+<div class="card">
+<h2>मेरा रिकॉर्ड</h2>
+<div id="myRecord"></div>
+</div>
+</section>
+</section>
 </main>
-<script>
-const KEY='nvc_management_data';let db=JSON.parse(localStorage.getItem(KEY)||'{"students":[],"payments":[],"attendance":[],"results":[]}');
-const $=id=>document.getElementById(id),today=new Date().toISOString().slice(0,10);
-['admissionDate','feeDate','attDate','testDate'].forEach(id=>$(id).value=today);
-function login(){if($('pin').value==='1234'){$('login').classList.add('hidden');$('app').classList.remove('hidden');render()}else $('msg').textContent='PIN गलत है'}
-function logout(){$('app').classList.add('hidden');$('login').classList.remove('hidden');$('pin').value=''}
-function show(id,b){['students','fees','attendance','results','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('.tabs button').forEach(x=>{x.classList.remove('active');x.classList.add('alt')});b.classList.add('active');b.classList.remove('alt')}
-function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
-function student(id){let s=db.students.find(x=>x.id===Number(id));return s?esc(s.name):'—'}
-function addStudent(){let n=$('name').value.trim(),f=Number($('fee').value);if(!n||!$('className').value.trim()||!Number.isFinite(f)||f<0)return alert('नाम, कक्षा और सही फीस भरें');db.students.push({id:Date.now(),name:n,father:$('father').value,cls:$('className').value,phone:$('phone').value,fee:f,paid:0,date:$('admissionDate').value});['name','father','className','phone','fee'].forEach(x=>$(x).value='');save()}
-function payment(){let s=db.students.find(x=>x.id===Number($('feeStudent').value)),a=Number($('amount').value);if(!s||a<=0)return alert('विद्यार्थी और सही राशि चुनें');s.paid+=a;db.payments.unshift({sid:s.id,amount:a,date:$('feeDate').value,note:$('feeNote').value});$('amount').value='';$('feeNote').value='';save()}
-function attendance(){let sid=Number($('attStudent').value);if(!sid)return alert('पहले विद्यार्थी जोड़ें');db.attendance.unshift({sid,date:$('attDate').value,status:$('status').value});save()}
-function result(){let sid=Number($('resultStudent').value),m=Number($('marks').value),mx=Number($('maxMarks').value);if(!sid||!$('testName').value.trim()||mx<=0||m<0||m>mx)return alert('विद्यार्थी और सही अंक भरें');db.results.unshift({sid,date:$('testDate').value,name:$('testName').value,marks:m,max:mx});$('testName').value=$('marks').value=$('maxMarks').value='';save()}
-function removeStudent(id){if(!confirm('विद्यार्थी और उससे जुड़े रिकॉर्ड हटाएँ?'))return;db.students=db.students.filter(s=>s.id!==id);['payments','attendance','results'].forEach(k=>db[k]=db[k].filter(x=>x.sid!==id));save()}
-function render(){let paid=db.payments.reduce((a,p)=>a+p.amount,0),due=db.students.reduce((a,s)=>a+Math.max(0,s.fee-s.paid),0);$('total').textContent=db.students.length;$('paid').textContent=money(paid);$('due').textContent=money(due);$('tests').textContent=db.results.length;
-let options=db.students.map(s=>`<option value="${s.id}">${esc(s.name)} — ${esc(s.cls)}</option>`).join('')||'<option value="">पहले विद्यार्थी जोड़ें</option>';['feeStudent','attStudent','resultStudent'].forEach(id=>$(id).innerHTML=options);
-$('studentRows').innerHTML=db.students.map(s=>`<tr><td>${esc(s.name)}<br><small>${esc(s.father)}</small></td><td>${esc(s.cls)}</td><td>${esc(s.phone)}</td><td>${money(s.fee)}</td><td>${money(s.paid)}</td><td>${money(Math.max(0,s.fee-s.paid))}</td><td><button class="red" onclick="removeStudent(${s.id})">हटाएँ</button></td></tr>`).join('')||'<tr><td colspan="7">अभी कोई विद्यार्थी नहीं</td></tr>';
-$('paymentRows').innerHTML=db.payments.map(p=>`<tr><td>${esc(p.date)}</td><td>${student(p.sid)}</td><td>${money(p.amount)}</td><td>${esc(p.note)}</td></tr>`).join('')||'<tr><td colspan="4">कोई भुगतान रिकॉर्ड नहीं</td></tr>';
-$('attendanceRows').innerHTML=db.attendance.map(a=>`<tr><td>${esc(a.date)}</td><td>${student(a.sid)}</td><td>${esc(a.status)}</td></tr>`).join('')||'<tr><td colspan="3">कोई रिकॉर्ड नहीं</td></tr>';
-$('resultRows').innerHTML=db.results.map(r=>`<tr><td>${esc(r.date)}</td><td>${student(r.sid)}</td><td>${esc(r.name)}</td><td>${r.marks}/${r.max}</td><td>${(r.marks/r.max*100).toFixed(1)}%</td></tr>`).join('')||'<tr><td colspan="5">कोई परिणाम नहीं</td></tr>'}
-function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='Nighasan-Vinay-Classes-backup.json';a.click();URL.revokeObjectURL(u)}
-function restore(e){let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.students)||!Array.isArray(d.payments))throw 0;db={students:d.students,payments:d.payments||[],attendance:d.attendance||[],results:d.results||[]};save();alert('Backup Restore हो गया')}catch{alert('गलत backup फाइल')}};if(e.target.files[0])r.readAsText(e.target.files[0])}
-render();
-</script></body></html>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+ getAuth, signInWithEmailAndPassword, signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+ getFirestore, doc, getDoc, setDoc, collection, getDocs
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyBn_xdOofj6nl96TmbXqPxYG12zQEvACfQ",
+ authDomain: "nighasan-vinay-classes.firebaseapp.com",
+ projectId: "nighasan-vinay-classes",
+ storageBucket: "nighasan-vinay-classes.firebasestorage.app",
+ messagingSenderId: "944295408116",
+ appId: "1:944295408116:web:35bb813546aad2af4189a",
+ measurementId: "G-VLHVW0T2QN"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const ADMIN_UID = "yAEagdzfxCcr7FQtN5z5spricNK2";
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+
+function show(id){$(id).classList.remove("hidden")}
+function hide(id){$(id).classList.add("hidden")}
+function safe(value){return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+$("loginBtn").onclick = async () => {
+ const role = $("role").value;
+ const entered = $("loginId").value.trim();
+ const password = $("password").value;
+ $("message").textContent = "Login हो रहा है...";
+ try {
+  const email = role === "admin"
+   ? entered
+   : entered.toLowerCase() + "@student.com";
+  const result = await signInWithEmailAndPassword(auth,email,password);
+  currentUser = result.user;
+
+  if(role === "admin"){
+   if(currentUser.uid !== ADMIN_UID){
+    await signOut(auth);
+    throw new Error("यह Admin अकाउंट नहीं है।");
+   }
+   hide("login"); show("dashboard"); show("adminPanel");
+   hide("studentPanel");
+   $("welcome").textContent = "Admin Dashboard";
+   await loadStudents();
+  } else {
+   if(currentUser.uid === ADMIN_UID){
+    await signOut(auth);
+    throw new Error("कृपया Student Login चुनें।");
+   }
+   const snap = await getDoc(doc(db,"students",currentUser.uid));
+   if(!snap.exists()){
+    await signOut(auth);
+    throw new Error("आपका विद्यार्थी रिकॉर्ड नहीं मिला। Admin से संपर्क करें।");
+   }
+   hide("login"); show("dashboard"); show("studentPanel");
+   hide("adminPanel");
+   $("welcome").textContent = "नमस्ते, " + (snap.data().name || "विद्यार्थी");
+   renderStudent(snap.data());
+  }
+ } catch(e){
+  $("message").textContent = "Login असफल: " + e.message;
+ }
+};
+
+$("logoutBtn").onclick = async () => {
+ await signOut(auth);
+ currentUser = null;
+ hide("dashboard"); show("login");
+ $("password").value = "";
+ $("message").textContent = "";
+};
+
+$("saveStudent").onclick = async () => {
+ if(!currentUser || currentUser.uid !== ADMIN_UID) return;
+ const uid = $("studentUid").value.trim();
+ const id = $("studentId").value.trim().toUpperCase();
+ const name = $("studentName").value.trim();
+ if(!uid || !id || !name){
+  $("saveMessage").textContent = "UID, Student ID और नाम जरूरी हैं।";
+  return;
+ }
+ try{
+  const studentRef = doc(db,"students",uid);
+  const old = await getDoc(studentRef);
+  if(old.exists() && old.data().studentId !== id){
+   throw new Error("इस UID का रिकॉर्ड पहले से मौजूद है।");
+  }
+  await setDoc(studentRef,{
+   studentId:id,
+   name,
+   father:$("father").value.trim(),
+   cls:$("studentClass").value.trim(),
+   phone:$("phone").value.trim(),
+   fee:Number($("totalFee").value || 0),
+   paid:Number($("paidFee").value || 0),
+   payments: old.exists() ? (old.data().payments || []) : [],
+   attendance: old.exists() ? (old.data().attendance || []) : [],
+   results: old.exists() ? (old.data().results || []) : [],
+   updatedAt:new Date().toISOString()
+  },{merge:true});
+  $("saveMessage").textContent = "विद्यार्थी रिकॉर्ड सेव हो गया।";
+  await loadStudents();
+ }catch(e){
+  $("saveMessage").textContent = "त्रुटि: " + e.message;
+ }
+};
+
+async function loadStudents(){
+ const list = $("studentList");
+ list.textContent = "लोड हो रहा है...";
+ try{
+  const snap = await getDocs(collection(db,"students"));
+  list.innerHTML = "";
+  if(snap.empty){list.textContent="अभी कोई विद्यार्थी नहीं है।";return;}
+  snap.forEach(s=>{
+   const d=s.data();
+   const div=document.createElement("div");
+   div.className="item";
+   div.innerHTML =
+    "<b>"+safe(d.name)+"</b><br>"+
+    "ID: "+safe(d.studentId)+"<br>"+
+    "कक्षा: "+safe(d.cls)+"<br>"+
+    "कुल फीस: ₹"+safe(d.fee)+" | जमा: ₹"+safe(d.paid)+
+    "<br>बकाया: ₹"+Math.max(0,Number(d.fee||0)-Number(d.paid||0));
+   list.appendChild(div);
+  });
+ }catch(e){list.textContent="रिकॉर्ड लोड नहीं हुआ: "+e.message;}
+}
+
+function renderStudent(d){
+ const due=Math.max(0,Number(d.fee||0)-Number(d.paid||0));
+ $("myRecord").innerHTML=`
+ <p><b>नाम:</b> ${safe(d.name)}</p>
+ <p><b>Student ID:</b> ${safe(d.studentId)}</p>
+ <p><b>पिता का नाम:</b> ${safe(d.father)}</p>
+ <p><b>कक्षा:</b> ${safe(d.cls)}</p>
+ <p><b>मोबाइल:</b> ${safe(d.phone)}</p>
+ <hr>
+ <p><b>कुल फीस:</b> ₹${safe(d.fee)}</p>
+ <p><b>जमा फीस:</b> ₹${safe(d.paid)}</p>
+ <p><b>बाकी फीस:</b> ₹${due}</p>
+ <h3>उपस्थिति</h3>
+ <p>${(d.attendance||[]).length ? (d.attendance||[]).map(x=>safe(x.date)+" - "+safe(x.status)).join("<br>") : "अभी उपस्थिति उपलब्ध नहीं है।"}</p>
+ <h3>टेस्ट रिजल्ट</h3>
+ <p>${(d.results||[]).length ? (d.results||[]).map(x=>safe(x.test)+" - "+safe(x.marks)).join("<br>") : "अभी रिजल्ट उपलब्ध नहीं है।"}</p>
+ `;
+}
+</script>
+</body>
+</html>
+
