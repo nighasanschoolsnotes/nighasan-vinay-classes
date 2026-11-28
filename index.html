@@ -895,3 +895,360 @@ async function loadStudents(){
   $("studentList").textContent="रिकॉर्ड लोड नहीं हुआ: "+e.message;
  }
      }
+// DISPLAY STUDENTS
+function displayStudents(list){
+
+ $("studentList").innerHTML="";
+
+ if(!list.length){
+  $("studentList").textContent="अभी कोई विद्यार्थी नहीं है।";
+  return;
+ }
+
+ list.forEach(s=>{
+  const div=document.createElement("div");
+  div.className="item";
+
+  div.innerHTML=`
+   <b>${safe(s.name)}</b><br>
+   Student ID: ${safe(s.studentId)}<br>
+   कक्षा: ${safe(s.cls||"—")}<br>
+   पिता का नाम: ${safe(s.father||"—")}<br>
+   मोबाइल: ${safe(s.phone||"—")}<br>
+
+   <button data-action="edit" data-uid="${safe(s.uid)}">Edit</button>
+   <button data-action="attendance" data-uid="${safe(s.uid)}">उपस्थिति</button>
+   <button data-action="test" data-uid="${safe(s.uid)}">टेस्ट रिजल्ट</button>
+   <button data-action="score" data-uid="${safe(s.uid)}">स्कोर कार्ड</button>
+   <button data-action="final" data-uid="${safe(s.uid)}">फाइनल रिजल्ट</button>
+
+   ${isAdmin()?`<button data-action="fee" data-uid="${safe(s.uid)}">फीस</button>`:""}
+  `;
+
+  $("studentList").appendChild(div);
+ });
+}
+
+
+// SEARCH STUDENT
+$("searchStudent").oninput=()=>{
+ const term=$("searchStudent").value.trim().toLowerCase();
+
+ const filtered=allStudents.filter(s=>
+  String(s.name||"").toLowerCase().includes(term)||
+  String(s.studentId||"").toLowerCase().includes(term)||
+  String(s.phone||"").toLowerCase().includes(term)
+ );
+
+ displayStudents(filtered);
+};
+
+
+// SELECT STUDENT ACTION
+$("studentList").onclick=async e=>{
+ const btn=e.target.closest("[data-action]");
+ if(!btn)return;
+
+ const action=btn.dataset.action;
+ const uid=btn.dataset.uid;
+
+ const student=allStudents.find(s=>s.uid===uid);
+ if(!student)return;
+
+ if(isTeacher()&&student.createdBy!==currentUser.uid){
+  alert("यह विद्यार्थी आपके खाते में नहीं है।");
+  return;
+ }
+
+ if(action==="edit"){
+  openStudentEdit(student);
+  return;
+ }
+
+ if(action==="attendance"){
+  openAttendance(student);
+  return;
+ }
+
+ if(action==="test"){
+  openTest(student);
+  return;
+ }
+
+ if(action==="score"){
+  openScoreCard(student);
+  return;
+ }
+
+ if(action==="final"){
+  openFinalResult(student);
+  return;
+ }
+
+ if(action==="fee"&&isAdmin()){
+  openFee(student);
+  return;
+ }
+};
+
+
+// EDIT STUDENT
+function openStudentEdit(s){
+
+ $("studentUid").value=s.uid;
+ $("studentId").value=s.studentId||"";
+ $("studentName").value=s.name||"";
+ $("father").value=s.father||"";
+ $("studentAddress").value=s.address||"";
+ $("studentClass").value=s.cls||"";
+ $("phone").value=s.phone||"";
+ $("studentPassword").value="";
+
+ if(isAdmin()){
+  $("totalFee").value=s.fee||0;
+  $("paidFee").value=s.paid||0;
+  show("feeFields");
+ }else{
+  hide("feeFields");
+ }
+
+ $("saveMessage").textContent="विद्यार्थी की जानकारी बदलकर Save करें।";
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+
+// ATTENDANCE
+async function openAttendance(s){
+
+ const date=prompt("उपस्थिति की तारीख लिखें (YYYY-MM-DD)",today());
+ if(!date)return;
+
+ const status=prompt("उपस्थिति लिखें: Present / Absent / Leave","Present");
+ if(!status)return;
+
+ const allowed=["present","absent","leave"];
+ if(!allowed.includes(status.toLowerCase())){
+  alert("Present, Absent या Leave लिखें।");
+  return;
+ }
+
+ try{
+  const attendance=s.attendance||[];
+
+  attendance.push({
+   date,
+   status:status.toLowerCase(),
+   addedBy:currentUser.uid
+  });
+
+  await setDoc(doc(db,"students",s.uid),{
+   attendance,
+   updatedAt:new Date().toISOString()
+  },{merge:true});
+
+  alert("उपस्थिति सेव हो गई।");
+  await loadStudents();
+
+ }catch(e){
+  alert("उपस्थिति सेव नहीं हुई: "+e.message);
+ }
+}
+
+
+// OLD TEST RESULT
+async function openTest(s){
+
+ const testName=prompt("टेस्ट का नाम लिखें:");
+ if(!testName)return;
+
+ const subject=prompt("विषय लिखें:");
+ if(!subject)return;
+
+ const marks=Number(prompt("प्राप्त अंक लिखें:"));
+ const total=Number(prompt("कुल अंक लिखें:"));
+
+ if(!Number.isFinite(marks)||!Number.isFinite(total)||total<=0||marks<0||marks>total){
+  alert("अंक सही भरें।");
+  return;
+ }
+
+ const date=prompt("टेस्ट की तारीख:",today());
+
+ try{
+  const results=s.results||[];
+
+  results.push({
+   testName,
+   subject,
+   marks,
+   total,
+   date,
+   addedBy:currentUser.uid
+  });
+
+  await setDoc(doc(db,"students",s.uid),{
+   results,
+   updatedAt:new Date().toISOString()
+  },{merge:true});
+
+  alert("टेस्ट रिजल्ट सेव हो गया।");
+  await loadStudents();
+
+ }catch(e){
+  alert("रिजल्ट सेव नहीं हुआ: "+e.message);
+ }
+}
+
+
+// SCORE CARD
+async function openScoreCard(s){
+
+ const exam=prompt("परीक्षा का नाम लिखें:");
+ if(!exam)return;
+
+ const subjects=prompt("विषय और अंक लिखें। उदाहरण: Hindi 80, English 75, Math 90");
+ if(!subjects)return;
+
+ const remarks=prompt("शिक्षक की टिप्पणी:");
+
+ try{
+  const scoreCards=s.scoreCards||[];
+
+  scoreCards.push({
+   exam,
+   subjects,
+   remarks:remarks||"",
+   date:today(),
+   addedBy:currentUser.uid
+  });
+
+  await setDoc(doc(db,"students",s.uid),{
+   scoreCards,
+   updatedAt:new Date().toISOString()
+  },{merge:true});
+
+  alert("स्कोर कार्ड सेव हो गया।");
+  await loadStudents();
+
+ }catch(e){
+  alert("स्कोर कार्ड सेव नहीं हुआ: "+e.message);
+ }
+}
+
+
+// FINAL RESULT
+async function openFinalResult(s){
+
+ const exam=prompt("फाइनल परीक्षा का नाम:");
+ if(!exam)return;
+
+ const result=prompt("परिणाम लिखें। उदाहरण: उत्तीर्ण / प्रथम श्रेणी");
+ if(!result)return;
+
+ const percentage=prompt("प्रतिशत लिखें:");
+ const remarks=prompt("अंतिम टिप्पणी:");
+
+ try{
+  const finalResults=s.finalResults||[];
+
+  finalResults.push({
+   exam,
+   result,
+   percentage:percentage||"",
+   remarks:remarks||"",
+   date:today(),
+   addedBy:currentUser.uid
+  });
+
+  await setDoc(doc(db,"students",s.uid),{
+   finalResults,
+   updatedAt:new Date().toISOString()
+  },{merge:true});
+
+  alert("फाइनल रिजल्ट सेव हो गया।");
+  await loadStudents();
+
+ }catch(e){
+  alert("फाइनल रिजल्ट सेव नहीं हुआ: "+e.message);
+ }
+}
+
+
+// CLEAR STUDENT FORM
+function clearStudentForm(){
+
+ $("studentUid").value="";
+ $("studentId").value="";
+ $("studentName").value="";
+ $("father").value="";
+ $("studentAddress").value="";
+ $("studentClass").value="";
+ $("phone").value="";
+ $("studentPassword").value="";
+ $("totalFee").value="";
+ $("paidFee").value="";
+ $("saveMessage").textContent="";
+}
+
+
+// OPEN FEE SECTION
+function openFee(s){
+
+ if(!isAdmin())return;
+
+ const total=Number(s.fee||0);
+ const paid=Number(s.paid||0);
+ const remaining=Math.max(0,total-paid);
+
+ const amount=Number(prompt(
+  "विद्यार्थी: "+s.name+
+  "\nकुल फीस: ₹"+total+
+  "\nपहले जमा: ₹"+paid+
+  "\nबाकी: ₹"+remaining+
+  "\n\nअब कितनी फीस जमा हुई?"
+ ));
+
+ if(!Number.isFinite(amount)||amount<=0){
+  alert("जमा राशि सही भरें।");
+  return;
+ }
+
+ if(amount>remaining){
+  alert("जमा राशि बाकी फीस से अधिक नहीं हो सकती।");
+  return;
+ }
+
+ const date=prompt("जमा करने की तारीख:",today());
+ if(!date)return;
+
+ const payment={
+  receiptNo:"NVC-"+Date.now(),
+  date,
+  amount,
+  studentId:s.studentId,
+  studentName:s.name
+ };
+
+ const payments=s.payments||[];
+ payments.push(payment);
+
+ const newPaid=paid+amount;
+
+ setDoc(doc(db,"students",s.uid),{
+  paid:newPaid,
+  payments,
+  updatedAt:new Date().toISOString()
+ },{merge:true}).then(async()=>{
+  alert("फीस जमा हो गई।");
+  await loadStudents();
+  printReceipt(s,{
+   ...payment,
+   fee:total,
+   paid:newPaid,
+   remaining:total-newPaid
+  });
+ }).catch(e=>{
+  alert("फीस सेव नहीं हुई: "+e.message);
+ });
+ }
