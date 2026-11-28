@@ -1579,6 +1579,7 @@ alert("त्रुटि: "+err.message);
 
 /* STUDENT DASHBOARD */
 
+
 function renderStudent(d){
 const payments=d.payments||[];
 const attendance=d.attendance||[];
@@ -1607,8 +1608,8 @@ ${safe(x.date)} — ${x.status==="P"?"उपस्थित":x.status==="A"?"अ
 ${results.map(x=>`
 <div class="item">
 ${safe(x.subject)} | ${safe(x.test)}<br>
-${safe(x.obtained)} / ${safe(x.total)}<br>
-${safe(x.date)}
+प्राप्तांक: ${safe(x.obtained)} / ${safe(x.total)}<br>
+तारीख: ${safe(x.date)}
 </div>`).join("")||"अभी रिजल्ट नहीं है।"}
 
 <h3>मेरे Score Cards</h3>`;
@@ -1617,55 +1618,63 @@ if(scores.length){
 scores.forEach((c,i)=>{
 html+=`
 <div class="item">
-<b>${safe(c.title)}</b><br>
-परीक्षा: ${safe(c.exam)}<br>
-प्रतिशत: ${safe(c.percentage)}%<br>
-ग्रेड: ${safe(c.grade)}<br>
-<button class="success" data-student-score="${i}">Score Card प्रिंट / PDF</button>
+${resultCardHTML(d,c,"score")}
+<button class="success no-print" data-student-score="${i}">
+Score Card प्रिंट / PDF करें
+</button>
 </div>`;
 });
 }else{
-html+="अभी Score Card नहीं है।";
+html+=`<div class="item">अभी Score Card उपलब्ध नहीं है।</div>`;
 }
 
-html+="<h3>मेरे Final Results</h3>";
+html+=`<h3>मेरे Final Result Cards</h3>`;
 
 if(finals.length){
 finals.forEach((c,i)=>{
 html+=`
 <div class="item">
-<b>${safe(c.exam)}</b><br>
-सत्र: ${safe(c.session)}<br>
-प्रतिशत: ${safe(c.percentage)}%<br>
-ग्रेड: ${safe(c.grade)}<br>
-परिणाम: ${safe(c.result)}<br>
-<button class="success" data-student-final="${i}">Final Result प्रिंट / PDF</button>
+${resultCardHTML(d,c,"final")}
+<button class="success no-print" data-student-final="${i}">
+Final Result प्रिंट / PDF करें
+</button>
 </div>`;
 });
 }else{
-html+="अभी Final Result नहीं है।";
+html+=`<div class="item">अभी Final Result उपलब्ध नहीं है।</div>`;
 }
 
 html+=`
 <h3>फीस विवरण</h3>
 <div class="item">
-कुल फीस: ₹${safe(d.fee||0)}<br>
-जमा फीस: ₹${safe(d.paid||0)}<br>
-बाकी फीस: ₹${due}
+<b>कुल फीस:</b> ₹${safe(d.fee||0)}<br>
+<b>जमा फीस:</b> ₹${safe(d.paid||0)}<br>
+<b>बाकी फीस:</b> ₹${due}
 </div>
 
-<h3>फीस भुगतान इतिहास</h3>
-${payments.map(p=>`
+<h3>मेरी फीस रसीदें</h3>`;
+
+if(payments.length){
+payments.forEach((p,i)=>{
+html+=`
 <div class="item">
-रसीद नंबर: ${safe(p.receiptNo||"-")}<br>
-जमा: ₹${safe(p.amount)}<br>
-तारीख: ${safe(p.date)} ${safe(p.time||"")}<br>
-कुल जमा: ₹${safe(p.paidAfter)}<br>
-बाकी: ₹${safe(p.dueAfter)}
-</div>`).join("")||"अभी भुगतान रिकॉर्ड नहीं है।"}`;
+<b>रसीद नंबर:</b> ${safe(p.receiptNo||"-")}<br>
+<b>इस बार जमा:</b> ₹${safe(p.amount)}<br>
+<b>भुगतान की तारीख:</b> ${safe(p.date)} ${safe(p.time||"")}<br>
+<b>कुल जमा फीस:</b> ₹${safe(p.paidAfter)}<br>
+<b>बाकी फीस:</b> ₹${safe(p.dueAfter)}<br>
+<button class="success no-print" data-student-receipt="${i}">
+फीस रसीद प्रिंट / PDF करें
+</button>
+</div>`;
+});
+}else{
+html+=`<div class="item">अभी भुगतान रिकॉर्ड नहीं है।</div>`;
+}
 
 $("myRecord").innerHTML=html;
 }
+
 
 $("myRecord").onclick=e=>{
 const b=e.target.closest("button");
