@@ -447,3 +447,451 @@ async function getStudentLoginEmail(id){
 
  return studentEmail(id);
 }
+
+ // LOGIN
+$("loginBtn").onclick=async()=>{
+ const role=$("role").value;
+ const entered=$("loginId").value.trim();
+ const password=$("password").value;
+
+ if(!entered||!password){
+  $("message").textContent="ID और Password भरें।";
+  return;
+ }
+
+ $("loginBtn").disabled=true;
+ $("message").textContent="लॉगिन हो रहा है...";
+
+ try{
+  let email=entered;
+
+  if(role==="student"){
+   email=await getStudentLoginEmail(entered.toUpperCase());
+  }else if(role==="teacher"){
+   email=teacherEmail(entered);
+  }
+
+  const result=await signInWithEmailAndPassword(auth,email,password);
+  currentUser=result.user;
+  currentRole=role;
+
+  if(role==="admin"){
+   if(currentUser.uid!==ADMIN_UID){
+    await signOut(auth);
+    currentUser=null;
+    throw new Error("यह Admin अकाउंट नहीं है।");
+   }
+
+   hide("login");
+   show("dashboard");
+   show("studentPanelAdmin");
+   show("teacherManagement");
+   hide("studentPanel");
+
+   $("welcome").textContent="Admin Dashboard";
+   $("status").textContent="आप सभी विद्यार्थियों और Teachers का रिकॉर्ड देख सकते हैं।";
+
+   show("feeFields");
+   await loadStudents();
+   await loadTeachers();
+
+  }else if(role==="teacher"){
+   const teacherSnap=await getDoc(doc(db,"teachers",currentUser.uid));
+
+   if(!teacherSnap.exists()||teacherSnap.data().active!==true){
+    await signOut(auth);
+    currentUser=null;
+    throw new Error("Teacher अकाउंट बंद है या उपलब्ध नहीं है।");
+   }
+
+   currentTeacher=teacherSnap.data();
+
+   hide("login");
+   show("dashboard");
+   show("studentPanelAdmin");
+   hide("studentPanel");
+   hide("teacherManagement");
+   hide("feeFields");
+
+   $("welcome").textContent="Teacher Dashboard - "+currentTeacher.name;
+   $("status").textContent="निर्धारित कक्षा: "+currentTeacher.assignedClass;
+
+   await loadStudents();
+
+  }else{
+   if(currentUser.uid===ADMIN_UID){
+    await signOut(auth);
+    currentUser=null;
+    throw new Error("कृपया Admin लॉगिन चुनें।");
+   }
+
+   const snap=await getDoc(doc(db,"students",currentUser.uid));
+
+   if(!snap.exists()){
+    await signOut(auth);
+    currentUser=null;
+    throw new Error("विद्यार्थी रिकॉर्ड नहीं मिला।");
+   }
+
+   currentStudentData=snap.data();
+
+   hide("login");
+   show("dashboard");
+   show("studentPanel");
+   hide("studentPanelAdmin");
+   hide("teacherManagement");
+
+   $("welcome").textContent="नमस्ते, "+currentStudentData.name;
+   $("status").textContent="आपका विद्यार्थी Dashboard";
+   renderStudent(currentStudentData);
+  }
+
+  $("message").textContent="";
+
+ }catch(e){
+  $("message").textContent="लॉगिन असफल: "+e.message;
+ }finally{
+  $("loginBtn").disabled=false;
+ }
+};
+
+
+// LOGOUT
+$("logoutBtn").onclick=async()=>{
+ await signOut(auth);
+
+ currentUser=null;
+ currentRole=null;
+ currentTeacher=null;
+ currentStudentData=null;
+ allStudents=[];
+
+ $("password").value="";
+ $("loginId").value="";
+ $("message").textContent="";
+
+ clearStudentForm();
+ resetPanels();
+};
+
+
+// CREATE TEACHER - ADMIN ONLY
+$("createTeacher").onclick=async()=>{
+ if(!isAdmin())return;
+
+ const id=$("teacherId").value.trim().toUpperCase();
+ const name=$("teacherName").value.trim();
+ const assignedClass=$("teacherClass").value.trim();
+ const subject=$("teacherSubject").value.trim();
+ const password=$("teacherPassword").value;
+
+ if(!id||!name||!assignedClass||!password){
+  $("teacherMessage").textContent="सभी जरूरी जानकारी भरें।";
+  return;
+ }
+
+ if(!validId(id)){
+  $("teacherMessage").textContent="Teacher ID सही नहीं है।";
+  return;
+ }
+
+ if(password.length<6){
+  $("teacherMessage").textContent="Password कम से कम 6 अक्षर का होना चाहिए।";
+  return;
+ }
+
+ $("createTeacher").disabled=true;
+ $("teacherMessage").textContent="अकाउंट बनाया जा रहा है...";
+
+ try{
+  const existing=await getDocs(query(
+   collection(db,"teachers"),
+   where("teacherId","==",id)
+  ));
+
+  if(!existing.empty){
+   throw new Error("यह Teacher ID पहले से मौजूद है।");
+  }
+
+  const creator=secondaryAuth("teacherCreator");
+
+  const created=await createUserWithEmailAndPassword(
+   creator,
+   teacherEmail(id),
+   password
+  );
+
+  const uid=created.user.uid;
+  await signOut(creator);
+
+  await setDoc(doc(db,"teachers",uid),{
+   teacherId:id,
+   name,
+   assignedClass,
+   subject,
+   active:true,
+   createdAt:new Date().toISOString()
+  });
+
+  $("teacherMessage").textContent="Teacher अकाउंट बन गया। ID: "+id;
+
+  $("teacherId").value="";
+  $("teacherName").value="";
+  $("teacherClass").value="";
+  $("teacherSubject").value="";
+  $("teacherPassword").value="";
+
+  await loadTeachers();
+
+ }catch(e){
+  $("teacherMessage").textContent="त्रुटि: "+e.message;
+ }finally{
+  $("createTeacher").disabled=false;
+ }
+};
+
+
+// LOAD TEACHERS
+async function loadTeachers(){
+ if(!isAdmin())return;
+
+ $("teacherList").textContent="लोड हो रहा है...";
+
+ try{
+  const snap=await getDocs(collection(db,"teachers"));
+  $("teacherList").innerHTML="";
+
+  if(snap.empty){
+   $("teacherList").textContent="अभी कोई Teacher नहीं है।";
+   return;
+  }
+
+  snap.forEach(s=>{
+   const t=s.data();
+   const div=document.createElement("div");
+   div.className="item";
+
+   div.innerHTML=`
+    <b>${safe(t.name)}</b><br>
+    Teacher ID: ${safe(t.teacherId)}<br>
+    कक्षा: ${safe(t.assignedClass)}<br>
+    विषय: ${safe(t.subject||"—")}<br>
+    स्थिति: ${t.active===true?"चालू":"बंद"}
+    <button class="${t.active===true?"danger":"success"}"
+     data-teacher-toggle="${safe(s.id)}"
+     data-active="${t.active===true}">
+     ${t.active===true?"Teacher बंद करें":"Teacher चालू करें"}
+    </button>
+   `;
+
+   $("teacherList").appendChild(div);
+  });
+
+ }catch(e){
+  $("teacherList").textContent="त्रुटि: "+e.message;
+ }
+}
+
+
+// TEACHER ACTIVE / INACTIVE
+$("teacherList").onclick=async e=>{
+ const btn=e.target.closest("[data-teacher-toggle]");
+ if(!btn||!isAdmin())return;
+
+ try{
+  const uid=btn.dataset.teacherToggle;
+  const active=btn.dataset.active==="true";
+
+  await setDoc(doc(db,"teachers",uid),{
+   active:!active
+  },{merge:true});
+
+  await loadTeachers();
+
+ }catch(e){
+  alert("त्रुटि: "+e.message);
+ }
+};
+
+
+// SAVE STUDENT
+$("saveStudent").onclick=async()=>{
+ if(!isAdmin()&&!isTeacher())return;
+
+ const uid=$("studentUid").value.trim();
+ const id=$("studentId").value.trim().toUpperCase();
+ const name=$("studentName").value.trim();
+ const password=$("studentPassword").value;
+
+ const fee=Number($("totalFee").value||0);
+ const paid=Number($("paidFee").value||0);
+
+ if(!id||!name){
+  $("saveMessage").textContent="Student ID और नाम जरूरी हैं।";
+  return;
+ }
+
+ if(!validId(id)){
+  $("saveMessage").textContent="Student ID सही नहीं है।";
+  return;
+ }
+
+ if(isAdmin()&&(fee<0||paid<0||paid>fee)){
+  $("saveMessage").textContent="फीस की राशि सही भरें।";
+  return;
+ }
+
+ $("saveStudent").disabled=true;
+ $("saveMessage").textContent="सेव हो रहा है...";
+
+ try{
+  const mappingRef=doc(db,"studentLogin",id);
+  const mappingSnap=await getDoc(mappingRef);
+
+  if(mappingSnap.exists()&&mappingSnap.data().studentUid!==uid){
+   throw new Error("यह Student ID पहले से मौजूद है।");
+  }
+
+  let studentUID=uid;
+  let oldData={};
+
+  if(!studentUID){
+
+   if(password.length<6){
+    throw new Error("नए विद्यार्थी का Password कम से कम 6 अक्षर का रखें।");
+   }
+
+   const creator=secondaryAuth("studentCreator");
+
+   const created=await createUserWithEmailAndPassword(
+    creator,
+    studentEmail(id),
+    password
+   );
+
+   studentUID=created.user.uid;
+   await signOut(creator);
+
+  }else{
+
+   const oldSnap=await getDoc(doc(db,"students",studentUID));
+
+   if(!oldSnap.exists()){
+    throw new Error("विद्यार्थी रिकॉर्ड नहीं मिला।");
+   }
+
+   oldData=oldSnap.data();
+
+   if(isTeacher()&&oldData.createdBy!==currentUser.uid){
+    throw new Error("आप केवल अपने विद्यार्थी को एडिट कर सकते हैं।");
+   }
+  }
+
+  const oldId=oldData.studentId||"";
+  const authEmail=oldData.authEmail||studentEmail(oldId||id);
+
+  const studentData={
+   studentId:id,
+   name,
+   father:$("father").value.trim(),
+   address:$("studentAddress").value.trim(),
+   cls:$("studentClass").value.trim(),
+   phone:$("phone").value.trim(),
+   attendance:oldData.attendance||[],
+   results:oldData.results||[],
+   scoreCards:oldData.scoreCards||[],
+   finalResults:oldData.finalResults||[],
+   authEmail,
+   updatedAt:new Date().toISOString()
+  };
+
+  if(!uid){
+
+   studentData.createdBy=isAdmin()?"admin":currentUser.uid;
+   studentData.createdByTeacherId=isTeacher()?currentTeacher.teacherId:"admin";
+   studentData.fee=isAdmin()?fee:0;
+   studentData.paid=isAdmin()?paid:0;
+   studentData.payments=[];
+
+  }else if(isAdmin()){
+
+   studentData.fee=fee;
+   studentData.paid=paid;
+   studentData.payments=oldData.payments||[];
+   studentData.createdBy=oldData.createdBy||"admin";
+   studentData.createdByTeacherId=oldData.createdByTeacherId||"admin";
+
+  }else{
+
+   studentData.fee=oldData.fee||0;
+   studentData.paid=oldData.paid||0;
+   studentData.payments=oldData.payments||[];
+   studentData.createdBy=oldData.createdBy;
+   studentData.createdByTeacherId=oldData.createdByTeacherId;
+  }
+
+  const batch=writeBatch(db);
+
+  batch.set(
+   doc(db,"students",studentUID),
+   studentData,
+   {merge:true}
+  );
+
+  if(oldId&&oldId!==id){
+   batch.delete(doc(db,"studentLogin",oldId));
+  }
+
+  batch.set(mappingRef,{
+   studentUid:studentUID,
+   authEmail,
+   updatedAt:new Date().toISOString()
+  });
+
+  await batch.commit();
+
+  $("saveMessage").textContent="विद्यार्थी सेव हो गया। ID: "+id;
+
+  clearStudentForm();
+  await loadStudents();
+
+ }catch(e){
+  $("saveMessage").textContent="त्रुटि: "+e.message;
+ }finally{
+  $("saveStudent").disabled=false;
+ }
+};
+
+
+// LOAD STUDENTS
+async function loadStudents(){
+ $("studentList").textContent="लोड हो रहा है...";
+
+ try{
+  let snap;
+
+  if(isAdmin()){
+   snap=await getDocs(collection(db,"students"));
+
+  }else if(isTeacher()){
+
+   snap=await getDocs(query(
+    collection(db,"students"),
+    where("createdBy","==",currentUser.uid)
+   ));
+
+  }else{
+   throw new Error("अनुमति नहीं है।");
+  }
+
+  allStudents=snap.docs.map(s=>({
+   uid:s.id,
+   ...s.data()
+  }));
+
+  displayStudents(allStudents);
+
+ }catch(e){
+  $("studentList").textContent="रिकॉर्ड लोड नहीं हुआ: "+e.message;
+ }
+     }
