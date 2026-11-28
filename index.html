@@ -1454,7 +1454,7 @@ show("login");
 
 
 // FIREBASE AUTH STATE
-auth.onAuthStateChanged(async user=>{
+onAuthStateChanged(auth,async user=>{
  if(!user){
   hide("dashboard");
   show("login");
