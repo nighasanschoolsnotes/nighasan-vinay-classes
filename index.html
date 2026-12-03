@@ -225,29 +225,27 @@ small{color:#64748b}
 </main>
 
 <script type="module">
-import {initializeApp,getApps}
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-
-import {
-getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,
-signOut,onAuthStateChanged,browserLocalPersistence,setPersistence
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
-import {
-getFirestore,doc,getDoc,setDoc,getDocs,collection,query,where,
-updateDoc,deleteDoc
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-const firebaseConfig={
-apiKey:"AIzaSyBn_xdOofj6nl96TmbXQxPxYG12zQEvACfQ",
-authDomain:"nighasan-vinay-classes.firebaseapp.com",
-projectId:"nighasan-vinay-classes",
-storageBucket:"nighasan-vinay-classes.firebasestorage.app",
-messagingSenderId:"944295408116",
-appId:"1:944295408116:web:35bb813546aad2af4189a",
-measurementId:"G-VLHVW0T2QN"
-};
-
+import {initializeApp,getApps}    
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";    
+import {    
+ getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,    
+ signOut,onAuthStateChanged,browserLocalPersistence,setPersistence    
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";    
+import {    
+ getFirestore,doc,getDoc,setDoc,getDocs,collection,query,where,    
+ updateDoc,deleteDoc    
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";    
+    
+/* FIREBASE CONFIG */    
+const firebaseConfig={    
+ apiKey:"AIzaSyBn_xdOofj6nl96TmbXqPxYG12zQEvACfQ",    
+ authDomain:"nighasan-vinay-classes.firebaseapp.com",    
+ projectId:"nighasan-vinay-classes",    
+ storageBucket:"nighasan-vinay-classes.firebasestorage.app",    
+ messagingSenderId:"944295408116",    
+ appId:"1:944295408116:web:35bb813546aad2af4189a",    
+ measurementId:"G-VLHVW0T2QN"    
+};    
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
