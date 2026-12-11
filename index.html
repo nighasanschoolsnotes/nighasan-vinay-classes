@@ -82,8 +82,37 @@ small{color:#64748b}
 <button class="secondary" id="logoutBtn">लॉगआउट</button>
 </div>
 
-<!-- ADMIN PANEL -->
-<section id="adminPanel" class="hidden">
+<!-- ADMIN MANAGEMENT: केवल SUPER ADMIN -->
+<div class="card hidden" id="adminManagement">
+  <h2>Admin Management</h2>
+  <p>नया Admin बनाएँ और उसके अधिकार चुनें।</p>
+
+  <label>Admin का नाम</label>
+  <input id="newAdminName" placeholder="पूरा नाम">
+
+  <label>Admin Email</label>
+  <input id="newAdminEmail" type="email" placeholder="admin@example.com">
+
+  <label>Admin Password</label>
+  <input id="newAdminPassword" type="password" placeholder="कम से कम 6 अक्षर">
+
+  <h3>Admin के अधिकार चुनें</h3>
+
+  <label><input type="checkbox" id="perm_students" checked> विद्यार्थी मैनेज करना</label>
+  <label><input type="checkbox" id="perm_teachers"> Teacher मैनेज करना</label>
+  <label><input type="checkbox" id="perm_fees"> फीस मैनेज करना</label>
+  <label><input type="checkbox" id="perm_attendance"> उपस्थिति</label>
+  <label><input type="checkbox" id="perm_tests"> टेस्ट और अंक</label>
+  <label><input type="checkbox" id="perm_results"> Score Card और Final Result</label>
+  <label><input type="checkbox" id="perm_reports"> रिपोर्ट देखना</label>
+  <label><input type="checkbox" id="perm_whatsapp"> WhatsApp सुविधाएँ</label>
+
+  <button id="createAdminBtn">नया Admin बनाएँ</button>
+  <p id="adminMessage" class="message"></p>
+
+  <h3>सभी Normal Admin</h3>
+  <div id="adminList">Admin सूची लोड हो रही है...</div>
+</div>
 
 <div class="card">
 <h2 id="studentHeading">नया विद्यार्थी जोड़ें</h2>
