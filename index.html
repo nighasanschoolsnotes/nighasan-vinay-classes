@@ -7,179 +7,1850 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.svg" type="image/svg+xml">
 <title>Maurya Vinay Classes</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172554}
-header{background:linear-gradient(120deg,#102a70,#2563eb);color:#fff;padding:22px 12px;text-align:center}
-main{max-width:1100px;margin:20px auto;padding:12px}.card{background:#fff;padding:18px;border-radius:14px;margin-bottom:16px;box-shadow:0 3px 14px #0001}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172554}
+header{background:linear-gradient(120deg,#102a70,#2563eb);color:white;padding:24px 12px;text-align:center}
+header h1{margin:0}
+header p{margin:7px 0 0}
+main{max-width:1100px;margin:20px auto;padding:12px}
+.card{background:white;padding:18px;border-radius:14px;margin-bottom:16px;box-shadow:0 3px 14px #0001}
 input,select,button,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
-textarea{min-height:70px}button{background:#1d4ed8;color:#fff;border:0;font-weight:bold;cursor:pointer}
-button.secondary{background:#475569}button.danger{background:#b91c1c}button.success{background:#15803d}button:disabled{opacity:.5}
-.hidden{display:none!important}.item{border:1px solid #dbeafe;padding:13px;border-radius:10px;margin:10px 0;background:#fff;overflow-wrap:anywhere}
-.grid,.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{font-size:14px;padding:10px}
-h2,h3{color:#1e3a8a}small{color:#64748b}.message{font-weight:bold;color:#b91c1c}
+textarea{min-height:70px}
+button{background:#1d4ed8;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#475569}
+button.danger{background:#b91c1c}
+button.success{background:#15803d}
+button:disabled{opacity:.5}
+.hidden{display:none!important}
+.item{border:1px solid #dbeafe;padding:13px;border-radius:10px;margin:10px 0;background:white;overflow-wrap:anywhere}
+.grid,.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions button{font-size:14px;padding:10px}
+h2,h3{color:#1e3a8a}
+small{color:#64748b}
+.message{font-weight:bold;color:#b91c1c}
 .subject-row{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:5px;align-items:center}
-.subject-row input{min-width:0}.subject-row button{background:#b91c1c;padding:10px}
-.result-card{border:3px double #1e40af;padding:18px;margin:12px 0;border-radius:8px;background:#fff;color:#172554}
-.result-card h2,.result-card h3{text-align:center}.school-title{text-align:center;color:#1e40af;font-size:25px;font-weight:bold}
-.result-card table{width:100%;border-collapse:collapse;margin:15px 0}.result-card th,.result-card td{border:1px solid #94a3b8;padding:8px;text-align:center}
-.student-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.result-summary{background:#eff6ff;padding:12px;border-radius:8px}
-.signature{display:flex;justify-content:space-between;margin-top:40px}
-@media(max-width:550px){.grid,.actions{grid-template-columns:1fr}.subject-row{grid-template-columns:1fr 1fr}.subject-row input:first-child{grid-column:span 2}.student-details{grid-template-columns:1fr}}
+.subject-row input{min-width:0}
+.subject-row button{background:#b91c1c;padding:10px}
+.result-card{border:3px double #1e40af;padding:18px;margin:12px 0;border-radius:8px;background:white;color:#172554}
+.result-card h2,.result-card h3{text-align:center}
+.school-title{text-align:center;color:#1e40af;font-size:25px;font-weight:bold}
+.result-card table{width:100%;border-collapse:collapse;margin:15px 0}
+.result-card th,.result-card td{border:1px solid #94a3b8;padding:9px;text-align:center}
+.student-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.result-summary{background:#eff6ff;padding:12px;border-radius:8px}
+.signature{display:flex;justify-content:space-between;margin-top:45px}
+.permission-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.permission-grid label{background:#eff6ff;padding:10px;border-radius:7px}
+.permission-grid input{width:auto;margin-right:6px}
+@media(max-width:550px){
+.grid,.actions{grid-template-columns:1fr}
+.subject-row{grid-template-columns:1fr 1fr}
+.subject-row input:first-child{grid-column:span 2}
+.student-details{grid-template-columns:1fr}
+}
 @media print{.no-print{display:none!important}}
 </style>
 </head>
+
 <body>
-<header><h1>Maurya Vinay Classes</h1><p>Coaching Management System</p><p>आपकी मेहनत मेरी सफलता</p></header>
+<header>
+<h1>Maurya Vinay Classes</h1>
+<p>Coaching Management System</p>
+<p>आपकी मेहनत मेरी सफलता</p>
+</header>
+
 <main>
+
 <section id="login" class="card">
-<h2>लॉगिन करें</h2><label>लॉगिन प्रकार</label>
-<select id="role"><option value="student">Student Login</option><option value="teacher">Teacher Login</option><option value="admin">Admin Login</option></select>
-<label>Email या ID</label><input id="loginId" placeholder="अपनी ID लिखें">
-<label>Password</label><input id="password" type="password" placeholder="Password">
-<button id="loginBtn">लॉगिन करें</button><p id="message" class="message"></p>
+<h2>लॉगिन करें</h2>
+<label>लॉगिन प्रकार</label>
+<select id="role">
+<option value="student">Student Login</option>
+<option value="teacher">Teacher Login</option>
+<option value="admin">Admin Login</option>
+</select>
+<label>Email या ID</label>
+<input id="loginId" placeholder="अपनी ID लिखें">
+<label>Password</label>
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">लॉगिन करें</button>
+<p id="message" class="message"></p>
 <small>Student ID और Teacher ID Admin द्वारा दी जाएगी।</small>
 </section>
+
 <section id="dashboard" class="hidden">
-<div class="card"><h2 id="welcome">Dashboard</h2><p id="status"></p><button class="secondary" id="logoutBtn">लॉगआउट</button></div>
+<div class="card">
+<h2 id="welcome">Dashboard</h2>
+<p id="status"></p>
+<button class="secondary" id="logoutBtn">लॉगआउट</button>
+</div>
+
+<!-- ADMIN PANEL -->
 <section id="adminPanel" class="hidden">
+
 <div class="card hidden" id="adminManagement">
-<h2>Admin अकाउंट प्रबंधन (केवल Super Admin)</h2>
-<label>Admin का नाम</label><input id="newAdminName" placeholder="पूरा नाम">
-<label>Admin Email</label><input id="newAdminEmail" type="email" placeholder="email@example.com">
-<label>Password</label><input id="newAdminPassword" type="password" placeholder="कम से कम 6 अक्षर">
-<h3>अधिकार चुनें</h3>
-<div class="grid">
-<label><input type="checkbox" id="perm_students"> विद्यार्थी</label><label><input type="checkbox" id="perm_teachers"> Teacher</label>
-<label><input type="checkbox" id="perm_fees"> फीस</label><label><input type="checkbox" id="perm_attendance"> उपस्थिति</label>
-<label><input type="checkbox" id="perm_tests"> टेस्ट</label><label><input type="checkbox" id="perm_results"> रिजल्ट कार्ड</label>
-<label><input type="checkbox" id="perm_reports"> रिपोर्ट</label><label><input type="checkbox" id="perm_whatsapp"> WhatsApp</label>
+<h2>Normal Admin Management</h2>
+<p>यह सुविधा केवल Super Admin के लिए है।</p>
+
+<label>Admin का नाम</label>
+<input id="newAdminName" placeholder="नाम">
+
+<label>Admin Email</label>
+<input id="newAdminEmail" type="email" placeholder="admin@example.com">
+
+<label>Password</label>
+<input id="newAdminPassword" type="password" placeholder="कम से कम 6 अक्षर">
+
+<h3>Admin Permissions</h3>
+<div class="permission-grid">
+<label><input type="checkbox" id="perm_students"> विद्यार्थी</label>
+<label><input type="checkbox" id="perm_teachers"> Teacher</label>
+<label><input type="checkbox" id="perm_fees"> फीस</label>
+<label><input type="checkbox" id="perm_attendance"> उपस्थिति</label>
+<label><input type="checkbox" id="perm_tests"> टेस्ट</label>
+<label><input type="checkbox" id="perm_results"> रिजल्ट</label>
+<label><input type="checkbox" id="perm_reports"> रिपोर्ट</label>
+<label><input type="checkbox" id="perm_whatsapp"> WhatsApp</label>
 </div>
-<button id="createAdminBtn">नया Admin बनाएँ</button><p id="adminMessage" class="message"></p><div id="adminList"></div>
+
+<button id="createAdminBtn">Normal Admin बनाएँ</button>
+<button id="cancelAdminEdit" class="secondary hidden">एडिट रद्द करें</button>
+<p id="adminMessage" class="message"></p>
+<h3>Admin सूची</h3>
+<div id="adminList">लोड हो रहा है...</div>
 </div>
+
 <div class="card" id="studentFormCard">
-<h2 id="studentHeading">नया विद्यार्थी जोड़ें</h2><input id="studentUid" type="hidden">
-<label>Student ID</label><input id="studentId" placeholder="NVC001">
-<label>विद्यार्थी का नाम</label><input id="studentName" placeholder="पूरा नाम">
-<label>पिता का नाम</label><input id="father" placeholder="पिता का नाम">
-<label>पता</label><textarea id="studentAddress" placeholder="पूरा पता"></textarea>
-<div class="grid"><div><label>कक्षा</label><input id="studentClass" placeholder="जैसे 10"></div><div><label>मोबाइल / WhatsApp</label><input id="phone" placeholder="10 अंकों का नंबर"></div></div>
-<div class="grid"><div><label>कुल फीस</label><input id="totalFee" type="number" min="0"></div><div><label>पहले से जमा फीस</label><input id="paidFee" type="number" min="0"></div></div>
-<label>Student Password</label><input id="studentPassword" type="password" placeholder="नए विद्यार्थी के लिए जरूरी">
-<button id="saveStudent">विद्यार्थी सेव करें</button><button id="cancelStudentEdit" class="secondary hidden">रद्द करें</button><p id="saveMessage" class="message"></p>
+<h2 id="studentHeading">नया विद्यार्थी जोड़ें</h2>
+<input id="studentUid" type="hidden">
+
+<label>Student ID</label>
+<input id="studentId" placeholder="NVC001">
+
+<label>विद्यार्थी का नाम</label>
+<input id="studentName" placeholder="पूरा नाम">
+
+<label>पिता का नाम</label>
+<input id="father" placeholder="पिता का नाम">
+
+<label>पता</label>
+<textarea id="studentAddress" placeholder="पूरा पता"></textarea>
+
+<div class="grid">
+<div><label>कक्षा</label><input id="studentClass" placeholder="जैसे 10"></div>
+<div><label>मोबाइल / WhatsApp</label><input id="phone" placeholder="10 अंकों का नंबर"></div>
 </div>
+
+<div class="grid">
+<div><label>कुल फीस</label><input id="totalFee" type="number" min="0"></div>
+<div><label>पहले से जमा फीस</label><input id="paidFee" type="number" min="0"></div>
+</div>
+
+<label>Student Password</label>
+<input id="studentPassword" type="password" placeholder="नए विद्यार्थी के लिए जरूरी">
+
+<button id="saveStudent">विद्यार्थी सेव करें</button>
+<button id="cancelStudentEdit" class="secondary hidden">रद्द करें</button>
+<p id="saveMessage" class="message"></p>
+<small>पुराने विद्यार्थी की Student ID नहीं बदली जा सकती।</small>
+</div>
+
 <div class="card" id="teacherFormCard">
-<h2>Teacher अकाउंट बनाएँ / एडिट करें</h2><input id="teacherUid" type="hidden">
-<label>Teacher ID</label><input id="teacherId" placeholder="TCH001"><label>Teacher का नाम</label><input id="teacherName" placeholder="पूरा नाम">
-<div class="grid"><div><label>निर्धारित कक्षा</label><input id="teacherClass" placeholder="जैसे 10"></div><div><label>विषय</label><input id="teacherSubject" placeholder="जैसे विज्ञान"></div></div>
-<label>Password (नए Teacher के लिए)</label><input id="teacherPassword" type="password" placeholder="कम से कम 6 अक्षर">
-<button id="saveTeacher">Teacher सेव करें</button><button id="cancelTeacherEdit" class="secondary hidden">एडिट रद्द करें</button><p id="teacherMessage" class="message"></p>
-<h3>Teacher सूची</h3><div id="teacherList">लोड हो रहा है...</div>
+<h2>Teacher अकाउंट बनाएँ</h2>
+<input id="teacherUid" type="hidden">
+
+<label>Teacher ID</label>
+<input id="teacherId" placeholder="TCH001">
+
+<label>Teacher का नाम</label>
+<input id="teacherName" placeholder="पूरा नाम">
+
+<div class="grid">
+<div><label>निर्धारित कक्षा</label><input id="teacherClass" placeholder="जैसे 10"></div>
+<div><label>विषय</label><input id="teacherSubject" placeholder="जैसे विज्ञान"></div>
 </div>
-<div class="card hidden" id="scoreCardForm"><h2>Score Card जोड़ें</h2><button type="button" class="secondary" id="closeScoreForm">फॉर्म बंद करें</button>
-<label>विद्यार्थी</label><select id="scoreStudent"><option value="">विद्यार्थी चुनें</option></select><label>Score Card का नाम</label><input id="scoreTitle" placeholder="Monthly Test"><label>परीक्षा / सत्र</label><input id="scoreExam" placeholder="नवंबर टेस्ट 2026">
-<div id="scoreSubjects"></div><button type="button" id="addScoreSubject" class="success">+ विषय जोड़ें</button><div id="scorePreview" class="item">कुल अंक: 0</div><button id="saveScoreCard">Score Card सेव करें</button><p id="scoreMessage" class="message"></p></div>
-<div class="card hidden" id="finalResultForm"><h2>Final Result जोड़ें</h2><button type="button" class="secondary" id="closeFinalForm">फॉर्म बंद करें</button>
-<label>विद्यार्थी</label><select id="finalStudent"><option value="">विद्यार्थी चुनें</option></select><label>परीक्षा का नाम</label><input id="finalExam" placeholder="वार्षिक परीक्षा 2026"><label>कक्षा / सत्र</label><input id="finalSession" placeholder="कक्षा 10 / 2026-27">
-<div id="finalSubjects"></div><button type="button" id="addFinalSubject" class="success">+ विषय जोड़ें</button><div id="finalPreview" class="item">कुल अंक: 0</div><button id="saveFinalResult">Final Result सेव करें</button><p id="finalMessage" class="message"></p></div>
-<div class="card" id="studentListCard"><h2>सभी विद्यार्थियों की सूची</h2><input id="searchStudent" placeholder="नाम या ID से खोजें"><div id="studentList">लोड हो रहा है...</div></div>
+
+<label>Password</label>
+<input id="teacherPassword" type="password" placeholder="कम से कम 6 अक्षर">
+
+<button id="saveTeacher">Teacher सेव करें</button>
+<button id="cancelTeacherEdit" class="secondary hidden">एडिट रद्द करें</button>
+<p id="teacherMessage" class="message"></p>
+<h3>Teacher सूची</h3>
+<div id="teacherList">लोड हो रहा है...</div>
+</div>
+
+<div class="card hidden" id="scoreCardForm">
+<h2>Score Card जोड़ें</h2>
+<button type="button" class="secondary" id="closeScoreForm">फॉर्म बंद करें</button>
+<label>विद्यार्थी चुनें</label>
+<select id="scoreStudent"><option value="">विद्यार्थी चुनें</option></select>
+<label>Score Card का नाम</label>
+<input id="scoreTitle" placeholder="Monthly Test">
+<label>परीक्षा / सत्र</label>
+<input id="scoreExam" placeholder="नवंबर टेस्ट 2026">
+<div id="scoreSubjects"></div>
+<button type="button" id="addScoreSubject" class="success">+ विषय जोड़ें</button>
+<div id="scorePreview" class="item">कुल अंक: 0</div>
+<button id="saveScoreCard">Score Card सेव करें</button>
+<p id="scoreMessage" class="message"></p>
+</div>
+
+<div class="card hidden" id="finalResultForm">
+<h2>Final Result जोड़ें</h2>
+<button type="button" class="secondary" id="closeFinalForm">फॉर्म बंद करें</button>
+<label>विद्यार्थी चुनें</label>
+<select id="finalStudent"><option value="">विद्यार्थी चुनें</option></select>
+<label>परीक्षा का नाम</label>
+<input id="finalExam" placeholder="वार्षिक परीक्षा 2026">
+<label>कक्षा / सत्र</label>
+<input id="finalSession" placeholder="कक्षा 10 / 2026-27">
+<div id="finalSubjects"></div>
+<button type="button" id="addFinalSubject" class="success">+ विषय जोड़ें</button>
+<div id="finalPreview" class="item">कुल अंक: 0</div>
+<button id="saveFinalResult">Final Result सेव करें</button>
+<p id="finalMessage" class="message"></p>
+</div>
+
+<div class="card" id="studentListCard">
+<h2>सभी विद्यार्थियों की सूची</h2>
+<input id="searchStudent" placeholder="नाम या ID से खोजें">
+<div id="studentList">लोड हो रहा है...</div>
+</div>
+
 </section>
+
+<!-- TEACHER PANEL -->
 <section id="teacherPanel" class="hidden">
-<div class="card"><h2>Teacher Dashboard</h2><p id="teacherInfo"></p><p>आप केवल अपने जोड़े हुए विद्यार्थियों को देख सकते हैं। फीस और रिजल्ट कार्ड का अधिकार Admin के पास है।</p></div>
-<div class="card"><h3 id="teacherStudentHeading">नया विद्यार्थी जोड़ें</h3><input id="teacherStudentUid" type="hidden">
-<label>Student ID</label><input id="teacherStudentId" placeholder="NVC101"><label>विद्यार्थी का नाम</label><input id="teacherStudentName" placeholder="पूरा नाम"><label>पिता का नाम</label><input id="teacherFather" placeholder="पिता का नाम"><label>पता</label><textarea id="teacherAddress"></textarea>
-<div class="grid"><div><label>कक्षा</label><input id="teacherStudentClass" readonly></div><div><label>मोबाइल / WhatsApp</label><input id="teacherPhone"></div></div>
-<label>Password</label><input id="teacherStudentPassword" type="password"><button id="teacherSaveStudent">विद्यार्थी सेव करें</button><button id="teacherCancelEdit" class="secondary hidden">रद्द करें</button><p id="teacherSaveMessage" class="message"></p></div>
-<div class="card"><h3>मेरे विद्यार्थी</h3><input id="teacherSearchStudent" placeholder="नाम या ID से खोजें"><div id="teacherStudentList"></div></div>
+<div class="card">
+<h2>Teacher Dashboard</h2>
+<p id="teacherInfo"></p>
+<p>आप केवल अपने जोड़े हुए विद्यार्थियों को देख सकते हैं। फीस और रिजल्ट कार्ड का अधिकार Admin के पास है।</p>
+</div>
+
+<div class="card">
+<h3 id="teacherStudentHeading">नया विद्यार्थी जोड़ें</h3>
+<input id="teacherStudentUid" type="hidden">
+<label>Student ID</label>
+<input id="teacherStudentId" placeholder="NVC101">
+<label>विद्यार्थी का नाम</label>
+<input id="teacherStudentName" placeholder="पूरा नाम">
+<label>पिता का नाम</label>
+<input id="teacherFather" placeholder="पिता का नाम">
+<label>पता</label>
+<textarea id="teacherAddress" placeholder="पूरा पता"></textarea>
+<div class="grid">
+<div><label>कक्षा</label><input id="teacherStudentClass" readonly></div>
+<div><label>मोबाइल / WhatsApp</label><input id="teacherPhone" placeholder="10 अंकों का नंबर"></div>
+</div>
+<label>विद्यार्थी का Password</label>
+<input id="teacherStudentPassword" type="password">
+<button id="teacherSaveStudent">विद्यार्थी सेव करें</button>
+<button id="teacherCancelEdit" class="secondary hidden">रद्द करें</button>
+<p id="teacherSaveMessage" class="message"></p>
+</div>
+
+<div class="card">
+<h3>मेरे विद्यार्थी</h3>
+<input id="teacherSearchStudent" placeholder="नाम या Student ID से खोजें">
+<div id="teacherStudentList">विद्यार्थी लोड हो रहे हैं...</div>
+</div>
 </section>
-<section id="studentPanel" class="hidden"><div class="card"><h2>मेरा रिकॉर्ड</h2><div id="myRecord"></div></div></section>
+
+<!-- STUDENT PANEL -->
+<section id="studentPanel" class="hidden">
+<div class="card">
+<h2>मेरा रिकॉर्ड</h2>
+<div id="myRecord"></div>
+</div>
+</section>
+
 </section>
 </main>
+
 <script type="module">
-import{initializeApp,getApps}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged,browserLocalPersistence,setPersistence}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,getDocs,collection,query,where,updateDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyBn_xdOofj6nl96TmbXqPxYG12zQEvACfQ",authDomain:"nighasan-vinay-classes.firebaseapp.com",projectId:"nighasan-vinay-classes",storageBucket:"nighasan-vinay-classes.firebasestorage.app",messagingSenderId:"944295408116",appId:"1:944295408116:web:35bb813546aad2af4189a",measurementId:"G-VLHVW0T2QN"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),ADMIN_UID="yAEagdzfxCcr7FQtN5z5spricNK2";
-const $=id=>document.getElementById(id),PERMS=["students","teachers","fees","attendance","tests","results","reports","whatsapp"];
-let currentUser=null,currentTeacher=null,currentStudent=null,isSuperAdmin=false,isAdminSession=false,adminPermissions={},allStudents=[],teacherStudents=[];
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const show=id=>$(id)?.classList.remove("hidden"),hide=id=>$(id)?.classList.add("hidden");
-const studentEmail=id=>id.toLowerCase().trim()+"@student.com",teacherEmail=id=>id.toLowerCase().trim()+"@teacher.com";
-const makeSecondaryApp=name=>getApps().find(x=>x.name===name)||initializeApp(firebaseConfig,name);
-function hasPermission(p){return isSuperAdmin||(isAdminSession&&adminPermissions[p]===true)}
-function resetPanels(){hide("dashboard");hide("adminPanel");hide("teacherPanel");hide("studentPanel");show("login");}
-function setAdminVisibility(){
-const map={students:["studentFormCard"],teachers:["teacherFormCard"]};
-Object.entries(map).forEach(([p,ids])=>ids.forEach(id=>hasPermission(p)?show(id):hide(id)));
-const canSeeStudents=PERMS.some(p=>p!=="teachers"&&hasPermission(p));
-canSeeStudents?show("studentListCard"):hide("studentListCard");
-if(hasPermission("results")){show("scoreCardForm");hide("scoreCardForm");show("finalResultForm");hide("finalResultForm")}
+import {initializeApp,getApps}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,
+signOut,onAuthStateChanged,browserLocalPersistence,setPersistence
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+getFirestore,doc,getDoc,setDoc,getDocs,collection,query,where,
+updateDoc,deleteDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+/* FIREBASE CONFIG */
+const firebaseConfig={
+apiKey:"AIzaSyBn_xdOofj6nl96TmbXqPxYG12zQEvACfQ",
+authDomain:"nighasan-vinay-classes.firebaseapp.com",
+projectId:"nighasan-vinay-classes",
+storageBucket:"nighasan-vinay-classes.firebasestorage.app",
+messagingSenderId:"944295408116",
+appId:"1:944295408116:web:35bb813546aad2af4189a",
+measurementId:"G-VLHVW0T2QN"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const ADMIN_UID="yAEagdzfxCcr7FQtN5z5spricNK2";
+const $=id=>document.getElementById(id);
+
+let currentUser=null;
+let currentTeacher=null;
+let currentStudent=null;
+let currentAdmin=null;
+let isSuperAdmin=false;
+let isAdminSession=false;
+let editingAdminUid=null;
+let allStudents=[];
+let teacherStudents=[];
+
+const permissionNames=[
+"students","teachers","fees","attendance",
+"tests","results","reports","whatsapp"
+];
+
+let adminPermissions={
+students:false,teachers:false,fees:false,attendance:false,
+tests:false,results:false,reports:false,whatsapp:false
+};
+
+function show(id){$(id)?.classList.remove("hidden")}
+function hide(id){$(id)?.classList.add("hidden")}
+
+function safe(v){
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 }
-function clearStudentForm(){["studentUid","studentId","studentName","father","studentAddress","studentClass","phone","totalFee","paidFee","studentPassword"].forEach(x=>$(x).value="");$("studentHeading").textContent="नया विद्यार्थी जोड़ें";$("saveStudent").textContent="विद्यार्थी सेव करें";$("studentId").disabled=false;hide("cancelStudentEdit")}
-function clearTeacherForm(){["teacherUid","teacherId","teacherName","teacherClass","teacherSubject","teacherPassword"].forEach(x=>$(x).value="");$("teacherId").disabled=false;hide("cancelTeacherEdit")}
-function clearTeacherStudentForm(){["teacherStudentUid","teacherStudentId","teacherStudentName","teacherFather","teacherAddress","teacherPhone","teacherStudentPassword"].forEach(x=>$(x).value="");$("teacherStudentClass").value=currentTeacher?.assignedClass||"";$("teacherStudentId").disabled=false;hide("teacherCancelEdit")}
-$("loginBtn").onclick=async()=>{const role=$("role").value,id=$("loginId").value.trim(),pass=$("password").value;if(!id||!pass){$("message").textContent="ID और Password भरें।";return} $("loginBtn").disabled=true;$("message").textContent="लॉगिन हो रहा है...";try{await setPersistence(auth,browserLocalPersistence);await signInWithEmailAndPassword(auth,role==="admin"?id:role==="teacher"?teacherEmail(id):studentEmail(id));}catch(e){$("message").textContent="लॉगिन असफल: "+e.message}finally{$("loginBtn").disabled=false}};
+
+function studentEmail(id){return id.toLowerCase().trim()+"@student.com"}
+function teacherEmail(id){return id.toLowerCase().trim()+"@teacher.com"}
+
+function makeSecondaryApp(name){
+let a=getApps().find(x=>x.name===name);
+if(!a)a=initializeApp(firebaseConfig,name);
+return a;
+}
+
+function hasPermission(p){
+return isSuperAdmin || (isAdminSession && adminPermissions[p]===true);
+}
+
+function requirePermission(p){
+if(!hasPermission(p)){
+alert("आपके Admin अकाउंट को इस सुविधा की अनुमति नहीं है।");
+return false;
+}
+return true;
+}
+
+function resetPanels(){
+hide("dashboard");
+hide("adminPanel");
+hide("teacherPanel");
+hide("studentPanel");
+show("login");
+}
+
+function resetRole(){
+isSuperAdmin=false;
+isAdminSession=false;
+currentAdmin=null;
+adminPermissions={
+students:false,teachers:false,fees:false,attendance:false,
+tests:false,results:false,reports:false,whatsapp:false
+};
+}
+
+function clearStudentForm(){
+[
+"studentUid","studentId","studentName","father","studentAddress",
+"studentClass","phone","totalFee","paidFee","studentPassword"
+].forEach(x=>$(x).value="");
+$("studentHeading").textContent="नया विद्यार्थी जोड़ें";
+$("saveStudent").textContent="विद्यार्थी सेव करें";
+$("studentId").disabled=false;
+hide("cancelStudentEdit");
+}
+
+function clearTeacherForm(){
+["teacherUid","teacherId","teacherName","teacherClass",
+"teacherSubject","teacherPassword"].forEach(x=>$(x).value="");
+$("teacherId").disabled=false;
+hide("cancelTeacherEdit");
+}
+
+function clearTeacherStudentForm(){
+[
+"teacherStudentUid","teacherStudentId","teacherStudentName",
+"teacherFather","teacherAddress","teacherPhone","teacherStudentPassword"
+].forEach(x=>$(x).value="");
+$("teacherStudentClass").value=currentTeacher?.assignedClass||"";
+$("teacherStudentId").disabled=false;
+$("teacherStudentHeading").textContent="नया विद्यार्थी जोड़ें";
+$("teacherSaveStudent").textContent="विद्यार्थी सेव करें";
+hide("teacherCancelEdit");
+}
+
+/* LOGIN */
+$("loginBtn").onclick=async()=>{
+const role=$("role").value;
+const id=$("loginId").value.trim();
+const pass=$("password").value;
+
+if(!id||!pass){
+$("message").textContent="ID और Password भरें।";
+return;
+}
+
+$("loginBtn").disabled=true;
+$("message").textContent="लॉगिन हो रहा है...";
+
+try{
+const email=role==="admin"?id:
+role==="teacher"?teacherEmail(id):studentEmail(id);
+
+await setPersistence(auth,browserLocalPersistence);
+await signInWithEmailAndPassword(auth,email,pass);
+}catch(e){
+$("message").textContent="लॉगिन असफल: "+e.message;
+}finally{
+$("loginBtn").disabled=false;
+}
+};
+
 async function openDashboard(user,requestedRole=null){
-currentUser=user;currentTeacher=null;currentStudent=null;isSuperAdmin=false;isAdminSession=false;adminPermissions={};resetPanels();
-if(user.uid===ADMIN_UID){if(requestedRole&&requestedRole!=="admin")throw Error("सही Login विकल्प चुनें।");isSuperAdmin=true;isAdminSession=true;hide("login");show("dashboard");show("adminPanel");show("adminManagement");$("welcome").textContent="Super Admin Dashboard";setAdminVisibility();await loadStudents();await loadTeachers();await loadAdmins();return}
-const aSnap=await getDoc(doc(db,"admins",user.uid));
-if(aSnap.exists()){if(requestedRole&&requestedRole!=="admin")throw Error("सही Login विकल्प चुनें।");const a=aSnap.data();if(a.active!==true)throw Error("Admin अकाउंट बंद है।");isAdminSession=true;adminPermissions=a.permissions||{};hide("login");show("dashboard");show("adminPanel");hide("adminManagement");$("welcome").textContent="नमस्ते, "+(a.name||"Admin");setAdminVisibility();if(PERMS.some(p=>p!=="teachers"&&hasPermission(p)))await loadStudents();if(hasPermission("teachers"))await loadTeachers();return}
-const tSnap=await getDoc(doc(db,"teachers",user.uid));if(tSnap.exists()){if(requestedRole&&requestedRole!=="teacher")throw Error("सही Login विकल्प चुनें।");const t=tSnap.data();if(t.active!==true)throw Error("Teacher अकाउंट बंद है।");currentTeacher=t;hide("login");show("dashboard");show("teacherPanel");$("welcome").textContent="नमस्ते, "+(t.name||"Teacher");$("teacherInfo").textContent="ID: "+(t.teacherId||"")+" | कक्षा: "+(t.assignedClass||"")+" | विषय: "+(t.subject||"");clearTeacherStudentForm();await loadTeacherStudents();return}
-if(requestedRole&&requestedRole!=="student")throw Error("सही Login विकल्प चुनें।");const s=await getDoc(doc(db,"students",user.uid));if(!s.exists())throw Error("विद्यार्थी रिकॉर्ड नहीं मिला।");currentStudent=s.data();hide("login");show("dashboard");show("studentPanel");$("welcome").textContent="नमस्ते, "+(currentStudent.name||"विद्यार्थी");renderStudent(currentStudent)
+currentUser=user;
+currentTeacher=null;
+currentStudent=null;
+resetRole();
+resetPanels();
+
+if(user.uid===ADMIN_UID){
+if(requestedRole&&requestedRole!=="admin")
+throw new Error("सही Login विकल्प चुनें।");
+
+isSuperAdmin=true;
+hide("login");
+show("dashboard");
+show("adminPanel");
+show("adminManagement");
+$("welcome").textContent="Super Admin Dashboard";
+await applyAdminInterface();
+await loadStudents();
+await loadTeachers();
+await loadAdmins();
+return;
 }
-onAuthStateChanged(auth,async user=>{if(!user){currentUser=null;currentTeacher=null;currentStudent=null;isSuperAdmin=false;isAdminSession=false;adminPermissions={};resetPanels();return}try{await openDashboard(user)}catch(e){$("message").textContent="अकाउंट लोड नहीं हुआ: "+e.message;await signOut(auth)}});
-$("logoutBtn").onclick=async()=>{await signOut(auth);$("loginId").value="";$("password").value="";allStudents=[];teacherStudents=[];resetPanels()};
-async function createAuthUser(appName,email,password){const ca=getAuth(makeSecondaryApp(appName));const cred=await createUserWithEmailAndPassword(ca,email,password);await signOut(ca);return cred.user.uid}
-$("createAdminBtn").onclick=async()=>{if(!isSuperAdmin)return;const name=$("newAdminName").value.trim(),email=$("newAdminEmail").value.trim().toLowerCase(),password=$("newAdminPassword").value;if(!name||!email||password.length<6){$("adminMessage").textContent="नाम, सही Email और कम से कम 6 अक्षर का Password भरें।";return}const permissions={};PERMS.forEach(p=>permissions[p]=$("perm_"+p).checked);$("createAdminBtn").disabled=true;try{const uid=await createAuthUser("adminCreator",email,password);await setDoc(doc(db,"admins",uid),{name,email,role:"admin",active:true,permissions,createdAt:new Date().toISOString()});$("adminMessage").textContent="Admin बन गया।";$("newAdminName").value=$("newAdminEmail").value=$("newAdminPassword").value="";PERMS.forEach(p=>$("perm_"+p).checked=false);await loadAdmins()}catch(e){$("adminMessage").textContent="त्रुटि: "+e.message}finally{$("createAdminBtn").disabled=false}};
-async function loadAdmins(){if(!isSuperAdmin)return;const box=$("adminList");box.textContent="लोड हो रहा है...";try{const snap=await getDocs(collection(db,"admins"));box.innerHTML="";snap.forEach(s=>{const a=s.data(),div=document.createElement("div");div.className="item";div.innerHTML=`<b>${esc(a.name)}</b><br>${esc(a.email)}<br>स्थिति: ${a.active?"सक्रिय":"बंद"}<br>अधिकार: ${PERMS.filter(p=>a.permissions?.[p]).join(", ")||"कोई नहीं"}<div class="actions"><button data-admin-toggle="${s.id}">${a.active?"बंद करें":"चालू करें"}</button><button data-admin-edit="${s.id}">अधिकार बदलें</button></div>`;box.appendChild(div)});if(snap.empty)box.textContent="अभी कोई Normal Admin नहीं है।"}catch(e){box.textContent="त्रुटि: "+e.message}}
-$("adminList").onclick=async e=>{const b=e.target.closest("button");if(!b||!isSuperAdmin)return;const uid=b.dataset.adminToggle||b.dataset.adminEdit;if(!uid)return;try{const ref=doc(db,"admins",uid),snap=await getDoc(ref);if(!snap.exists())return;const a=snap.data();if(b.dataset.adminToggle){await updateDoc(ref,{active:!a.active});}else{const chosen=prompt("अधिकार लिखें: "+PERMS.join(", ")+"\nजिन अधिकारों की जरूरत है उन्हें comma से लिखें।",PERMS.filter(p=>a.permissions?.[p]).join(","));if(chosen===null)return;const list=chosen.split(",").map(x=>x.trim());const permissions={};PERMS.forEach(p=>permissions[p]=list.includes(p));await updateDoc(ref,{permissions})}await loadAdmins()}catch(err){alert("त्रुटि: "+err.message)}};
-$("saveStudent").onclick=async()=>{if(!hasPermission("students"))return;const uid=$("studentUid").value.trim(),id=$("studentId").value.trim().toUpperCase(),name=$("studentName").value.trim(),pass=$("studentPassword").value,fee=Number($("totalFee").value||0),paid=Number($("paidFee").value||0);if(!id||!name){$("saveMessage").textContent="Student ID और नाम जरूरी हैं।";return}if(!/^[A-Z0-9._-]+$/.test(id)||fee<0||paid<0||paid>fee){$("saveMessage").textContent="ID या फीस सही भरें।";return}try{const duplicate=await getDocs(query(collection(db,"students"),where("studentId","==",id)));if(duplicate.docs.some(s=>s.id!==uid))throw Error("यह Student ID पहले से मौजूद है।");let studentUID=uid,old={};if(!uid){if(pass.length<6)throw Error("Password कम से कम 6 अक्षर का होना चाहिए।");studentUID=await createAuthUser("studentCreator",studentEmail(id),pass)}else{const s=await getDoc(doc(db,"students",uid));if(!s.exists())throw Error("रिकॉर्ड नहीं मिला।");old=s.data();if(old.studentId!==id)throw Error("Student ID नहीं बदल सकते।")}const data={studentId:id,name,father:$("father").value.trim(),address:$("studentAddress").value.trim(),cls:$("studentClass").value.trim(),phone:$("phone").value.trim(),updatedAt:new Date().toISOString()};if(!uid){Object.assign(data,{fee,paid,payments:[],attendance:[],results:[],scoreCards:[],finalResults:[],createdAt:new Date().toISOString()});await setDoc(doc(db,"students",studentUID),data)}else{if(hasPermission("fees"))Object.assign(data,{fee,paid});await updateDoc(doc(db,"students",studentUID),data)}$("saveMessage").textContent="विद्यार्थी सेव हो गया।";clearStudentForm();await loadStudents()}catch(e){$("saveMessage").textContent="त्रुटि: "+e.message}};
+
+/* NORMAL ADMIN */
+const adminSnap=await getDoc(doc(db,"admins",user.uid));
+if(adminSnap.exists()){
+if(requestedRole&&requestedRole!=="admin")
+throw new Error("सही Login विकल्प चुनें।");
+
+const a=adminSnap.data();
+if(a.active!==true)throw new Error("यह Admin अकाउंट बंद है।");
+
+isAdminSession=true;
+currentAdmin=a;
+adminPermissions={...adminPermissions,...(a.permissions||{})};
+
+hide("login");
+show("dashboard");
+show("adminPanel");
+hide("adminManagement");
+
+$("welcome").textContent="नमस्ते, "+(a.name||"Admin");
+$("status").textContent="Normal Admin";
+
+await applyAdminInterface();
+
+if(hasPermission("students"))await loadStudents();
+if(hasPermission("teachers"))await loadTeachers();
+return;
+}
+
+/* TEACHER */
+const teacherSnap=await getDoc(doc(db,"teachers",user.uid));
+if(teacherSnap.exists()){
+if(requestedRole&&requestedRole!=="teacher")
+throw new Error("सही Login विकल्प चुनें।");
+
+const t=teacherSnap.data();
+if(t.active!==true)throw new Error("Teacher अकाउंट बंद है।");
+
+currentTeacher=t;
+hide("login");
+show("dashboard");
+show("teacherPanel");
+
+$("welcome").textContent="नमस्ते, "+(t.name||"Teacher");
+$("teacherInfo").textContent="ID: "+(t.teacherId||"")+" | कक्षा: "+(t.assignedClass||"")+" | विषय: "+(t.subject||"");
+
+clearTeacherStudentForm();
+await loadTeacherStudents();
+return;
+}
+
+/* STUDENT */
+if(requestedRole&&requestedRole!=="student")
+throw new Error("सही Login विकल्प चुनें।");
+
+const studentSnap=await getDoc(doc(db,"students",user.uid));
+if(!studentSnap.exists())throw new Error("विद्यार्थी रिकॉर्ड नहीं मिला।");
+
+currentStudent=studentSnap.data();
+hide("login");
+show("dashboard");
+show("studentPanel");
+$("welcome").textContent="नमस्ते, "+(currentStudent.name||"विद्यार्थी");
+renderStudent(currentStudent);
+}
+
+async function applyAdminInterface(){
+const map={
+studentFormCard:"students",
+studentListCard:"students",
+teacherFormCard:"teachers"
+};
+
+Object.entries(map).forEach(([id,p])=>{
+if(hasPermission(p))show(id);else hide(id);
+});
+
+if(!hasPermission("students"))hide("scoreCardForm");
+if(!hasPermission("students"))hide("finalResultForm");
+}
+
+onAuthStateChanged(auth,async user=>{
+if(!user){
+currentUser=null;
+currentTeacher=null;
+currentStudent=null;
+resetRole();
+resetPanels();
+return;
+}
+try{
+await openDashboard(user);
+}catch(e){
+$("message").textContent="अकाउंट लोड नहीं हुआ: "+e.message;
+await signOut(auth);
+}
+});
+
+$("logoutBtn").onclick=async()=>{
+await signOut(auth);
+currentUser=null;
+currentTeacher=null;
+currentStudent=null;
+currentAdmin=null;
+allStudents=[];
+teacherStudents=[];
+$("loginId").value="";
+$("password").value="";
+resetRole();
+resetPanels();
+};
+
+/* ADMIN MANAGEMENT */
+function getPermissionValues(){
+const p={};
+permissionNames.forEach(x=>{
+p[x]=$("perm_"+x).checked;
+});
+return p;
+}
+
+function setPermissionValues(p={}){
+permissionNames.forEach(x=>{
+$("perm_"+x).checked=p[x]===true;
+});
+}
+
+function clearAdminForm(){
+editingAdminUid=null;
+$("newAdminName").value="";
+$("newAdminEmail").value="";
+$("newAdminPassword").value="";
+$("newAdminEmail").disabled=false;
+setPermissionValues({});
+$("createAdminBtn").textContent="Normal Admin बनाएँ";
+hide("cancelAdminEdit");
+}
+
+$("cancelAdminEdit").onclick=clearAdminForm;
+
+$("createAdminBtn").onclick=async()=>{
+if(!isSuperAdmin)return alert("केवल Super Admin यह काम कर सकता है।");
+
+const name=$("newAdminName").value.trim();
+const email=$("newAdminEmail").value.trim().toLowerCase();
+const password=$("newAdminPassword").value;
+const permissions=getPermissionValues();
+
+if(!name||!email){
+$("adminMessage").textContent="नाम और Email जरूरी हैं।";
+return;
+}
+
+$("createAdminBtn").disabled=true;
+
+try{
+if(editingAdminUid){
+await updateDoc(doc(db,"admins",editingAdminUid),{
+name,permissions,updatedAt:new Date().toISOString()
+});
+$("adminMessage").textContent="Admin permissions अपडेट हो गईं।";
+}else{
+if(password.length<6)throw new Error("Password कम से कम 6 अक्षर का होना चाहिए।");
+
+const secondary=getAuth(makeSecondaryApp("adminCreator"));
+const created=await createUserWithEmailAndPassword(secondary,email,password);
+
+await setDoc(doc(db,"admins",created.user.uid),{
+name,email,role:"admin",active:true,permissions,
+createdAt:new Date().toISOString()
+});
+
+await signOut(secondary);
+$("adminMessage").textContent="Normal Admin बन गया।";
+}
+clearAdminForm();
+await loadAdmins();
+}catch(e){
+$("adminMessage").textContent="त्रुटि: "+e.message;
+}finally{
+$("createAdminBtn").disabled=false;
+}
+};
+
+async function loadAdmins(){
+if(!isSuperAdmin)return;
+const box=$("adminList");
+box.textContent="लोड हो रहा है...";
+
+try{
+const snap=await getDocs(collection(db,"admins"));
+box.innerHTML="";
+
+if(snap.empty){
+box.textContent="अभी कोई Normal Admin नहीं है।";
+return;
+}
+
+snap.forEach(s=>{
+const a=s.data();
+const div=document.createElement("div");
+div.className="item";
+
+div.innerHTML=`
+<b>${safe(a.name)}</b><br>
+Email: ${safe(a.email)}<br>
+स्थिति: ${a.active?"सक्रिय":"बंद"}<br>
+अनुमतियाँ: ${permissionNames.filter(p=>a.permissions?.[p]).join(", ")||"कोई नहीं"}
+<div class="actions">
+<button data-admin-edit="${s.id}">Permissions एडिट</button>
+<button class="secondary" data-admin-toggle="${s.id}">${a.active?"बंद करें":"चालू करें"}</button>
+</div>`;
+box.appendChild(div);
+});
+}catch(e){
+box.textContent="त्रुटि: "+e.message;
+}
+}
+
+$("adminList").onclick=async e=>{
+const b=e.target.closest("button");
+if(!b||!isSuperAdmin)return;
+
+const uid=b.dataset.adminEdit||b.dataset.adminToggle;
+if(!uid)return;
+
+try{
+const ref=doc(db,"admins",uid);
+const snap=await getDoc(ref);
+if(!snap.exists())return;
+
+const a=snap.data();
+
+if(b.dataset.adminEdit){
+editingAdminUid=uid;
+$("newAdminName").value=a.name||"";
+$("newAdminEmail").value=a.email||"";
+$("newAdminEmail").disabled=true;
+$("newAdminPassword").value="";
+setPermissionValues(a.permissions||{});
+$("createAdminBtn").textContent="Permissions अपडेट करें";
+show("cancelAdminEdit");
+$("adminMessage").textContent="Permissions बदलकर अपडेट करें।";
+window.scrollTo({top:0,behavior:"smooth"});
+}else{
+await updateDoc(ref,{active:!a.active});
+await loadAdmins();
+}
+}catch(err){
+alert("त्रुटि: "+err.message);
+}
+};
+
+/* STUDENT SAVE */
+$("saveStudent").onclick=async()=>{
+if(!requirePermission("students"))return;
+
+const uid=$("studentUid").value.trim();
+const id=$("studentId").value.trim().toUpperCase();
+const name=$("studentName").value.trim();
+const pass=$("studentPassword").value;
+const fee=Number($("totalFee").value||0);
+const paid=Number($("paidFee").value||0);
+
+if(!id||!name){
+$("saveMessage").textContent="Student ID और नाम जरूरी हैं।";
+return;
+}
+
+if(!/^[A-Z0-9._-]+$/.test(id)){
+$("saveMessage").textContent="Student ID सही लिखें।";
+return;
+}
+
+if(!Number.isFinite(fee)||!Number.isFinite(paid)||fee<0||paid<0||paid>fee){
+$("saveMessage").textContent="फीस सही भरें।";
+return;
+}
+
+if(!hasPermission("fees")&&!uid){
+$("saveMessage").textContent="नया विद्यार्थी बनाने के लिए फीस की अनुमति भी जरूरी है।";
+return;
+}
+
+$("saveStudent").disabled=true;
+
+try{
+const duplicate=await getDocs(query(collection(db,"students"),where("studentId","==",id)));
+if(duplicate.docs.some(s=>s.id!==uid))
+throw new Error("यह Student ID पहले से मौजूद है।");
+
+let studentUID=uid;
+let oldData={};
+
+if(!studentUID){
+if(pass.length<6)throw new Error("Password कम से कम 6 अक्षर का होना चाहिए।");
+const ca=getAuth(makeSecondaryApp("studentCreator"));
+const created=await createUserWithEmailAndPassword(ca,studentEmail(id),pass);
+studentUID=created.user.uid;
+await signOut(ca);
+}else{
+const old=await getDoc(doc(db,"students",studentUID));
+if(!old.exists())throw new Error("पुराना विद्यार्थी रिकॉर्ड नहीं मिला।");
+oldData=old.data();
+if(oldData.studentId!==id)throw new Error("Student ID नहीं बदली जा सकती।");
+}
+
+const basic={
+studentId:id,
+name,
+father:$("father").value.trim(),
+address:$("studentAddress").value.trim(),
+cls:$("studentClass").value.trim(),
+updatedAt:new Date().toISOString()
+};
+
+if(hasPermission("whatsapp"))basic.phone=$("phone").value.trim();
+if(hasPermission("fees")){
+basic.fee=fee;
+basic.paid=paid;
+}
+if(!uid){
+basic.phone=$("phone").value.trim();
+basic.fee=fee;
+basic.paid=paid;
+basic.payments=[];
+basic.attendance=[];
+basic.results=[];
+basic.scoreCards=[];
+basic.finalResults=[];
+basic.createdAt=new Date().toISOString();
+}
+
+await setDoc(doc(db,"students",studentUID),basic,{merge:true});
+
+$("saveMessage").textContent="विद्यार्थी सेव हो गया।";
+clearStudentForm();
+await loadStudents();
+
+}catch(e){
+$("saveMessage").textContent="त्रुटि: "+e.message;
+}finally{
+$("saveStudent").disabled=false;
+}
+};
+
 $("cancelStudentEdit").onclick=clearStudentForm;
-$("saveTeacher").onclick=async()=>{if(!hasPermission("teachers"))return;const uid=$("teacherUid").value.trim(),id=$("teacherId").value.trim().toUpperCase(),name=$("teacherName").value.trim(),cls=$("teacherClass").value.trim(),subject=$("teacherSubject").value.trim(),pass=$("teacherPassword").value;if(!id||!name||!cls||!subject){$("teacherMessage").textContent="सभी जानकारी भरें।";return}try{let tid=uid;if(!uid){if(pass.length<6)throw Error("Password कम से कम 6 अक्षर का होना चाहिए।");const dup=await getDocs(query(collection(db,"teachers"),where("teacherId","==",id)));if(!dup.empty)throw Error("Teacher ID पहले से है।");tid=await createAuthUser("teacherCreator",teacherEmail(id),pass);await setDoc(doc(db,"teachers",tid),{teacherId:id,name,assignedClass:cls,subject,active:true,createdAt:new Date().toISOString()})}else await updateDoc(doc(db,"teachers",uid),{name,assignedClass:cls,subject,updatedAt:new Date().toISOString()});$("teacherMessage").textContent="Teacher सेव हो गया।";clearTeacherForm();await loadTeachers()}catch(e){$("teacherMessage").textContent="त्रुटि: "+e.message}};
+
+/* TEACHER SAVE */
+$("saveTeacher").onclick=async()=>{
+if(!requirePermission("teachers"))return;
+
+const uid=$("teacherUid").value.trim();
+const id=$("teacherId").value.trim().toUpperCase();
+const name=$("teacherName").value.trim();
+const cls=$("teacherClass").value.trim();
+const subject=$("teacherSubject").value.trim();
+const pass=$("teacherPassword").value;
+
+if(!id||!name||!cls||!subject){
+$("teacherMessage").textContent="सभी जानकारी भरें।";
+return;
+}
+
+$("saveTeacher").disabled=true;
+
+try{
+let teacherUID=uid;
+
+if(!teacherUID){
+if(pass.length<6)throw new Error("Password कम से कम 6 अक्षर का होना चाहिए।");
+
+const duplicate=await getDocs(query(collection(db,"teachers"),where("teacherId","==",id)));
+if(!duplicate.empty)throw new Error("यह Teacher ID पहले से मौजूद है।");
+
+const ca=getAuth(makeSecondaryApp("teacherCreator"));
+const created=await createUserWithEmailAndPassword(ca,teacherEmail(id),pass);
+teacherUID=created.user.uid;
+await signOut(ca);
+
+await setDoc(doc(db,"teachers",teacherUID),{
+teacherId:id,name,assignedClass:cls,subject,active:true,
+createdAt:new Date().toISOString()
+});
+}else{
+const old=await getDoc(doc(db,"teachers",teacherUID));
+if(!old.exists())throw new Error("Teacher रिकॉर्ड नहीं मिला।");
+
+await updateDoc(doc(db,"teachers",teacherUID),{
+name,assignedClass:cls,subject,updatedAt:new Date().toISOString()
+});
+}
+
+$("teacherMessage").textContent="Teacher सेव हो गया।";
+clearTeacherForm();
+await loadTeachers();
+
+}catch(e){
+$("teacherMessage").textContent="त्रुटि: "+e.message;
+}finally{
+$("saveTeacher").disabled=false;
+}
+};
+
 $("cancelTeacherEdit").onclick=clearTeacherForm;
-async function loadTeachers(){if(!hasPermission("teachers"))return;const box=$("teacherList");try{const snap=await getDocs(collection(db,"teachers"));box.innerHTML="";snap.forEach(s=>{const t=s.data(),d=document.createElement("div");d.className="item";d.innerHTML=`<b>${esc(t.name)}</b><br>ID: ${esc(t.teacherId)}<br>कक्षा: ${esc(t.assignedClass)}<br>विषय: ${esc(t.subject)}<br>स्थिति: ${t.active?"सक्रिय":"बंद"}<div class="actions"><button data-tedit="${s.id}">एडिट</button><button data-ttoggle="${s.id}">${t.active?"बंद करें":"चालू करें"}</button><button class="danger" data-tdelete="${s.id}">प्रोफाइल हटाएँ</button></div>`;box.appendChild(d)});if(snap.empty)box.textContent="अभी कोई Teacher नहीं है।"}catch(e){box.textContent="त्रुटि: "+e.message}}
-$("teacherList").onclick=async e=>{const b=e.target.closest("button");if(!b||!hasPermission("teachers"))return;const uid=b.dataset.tedit||b.dataset.ttoggle||b.dataset.tdelete;if(!uid)return;const ref=doc(db,"teachers",uid),s=await getDoc(ref);if(!s.exists())return;const t=s.data();try{if(b.dataset.tedit){$("teacherUid").value=uid;$("teacherId").value=t.teacherId;$("teacherId").disabled=true;$("teacherName").value=t.name;$("teacherClass").value=t.assignedClass;$("teacherSubject").value=t.subject;show("cancelTeacherEdit")}else if(b.dataset.ttoggle){await updateDoc(ref,{active:!t.active});await loadTeachers()}else if(confirm("Firestore Teacher प्रोफाइल हटाएँ? Authentication अकाउंट नहीं हटेगा।")){await deleteDoc(ref);await loadTeachers()}}catch(e){alert(e.message)}};
-function normalizeWhatsAppNumber(n){n=String(n||"").replace(/\D/g,"");if(n.length===10)n="91"+n;if(n.length!==12||!n.startsWith("91"))throw Error("सही 10 अंकों का भारतीय नंबर भरें।");return n}
-async function changeWhatsAppNumber(ref,s){if(!hasPermission("whatsapp"))throw Error("WhatsApp अधिकार नहीं है।");const n=prompt("WhatsApp नंबर:",s.phone||"");if(n===null)return;await updateDoc(ref,{phone:normalizeWhatsAppNumber(n)});alert("नंबर अपडेट हो गया।")}
-function openFeeReminder(s){const n=normalizeWhatsAppNumber(s.phone),due=Math.max(0,Number(s.fee||0)-Number(s.paid||0));if(!due){alert("कोई फीस बाकी नहीं है।");return}const msg=`नमस्कार अभिभावक जी, आपके बच्चे ${s.name||""} की Maurya Vinay Classes की ₹${due} फीस बाकी है। कृपया जमा करवाएँ। धन्यवाद।`;window.open("https://wa.me/"+n+"?text="+encodeURIComponent(msg),"_blank")}
-async function loadStudents(){if(!hasPermission("students"))return;$("studentList").textContent="लोड हो रहा है...";try{const snap=await getDocs(collection(db,"students"));allStudents=snap.docs.map(s=>({uid:s.id,...s.data()}));displayStudents(allStudents);fillStudentSelectors()}catch(e){$("studentList").textContent="त्रुटि: "+e.message}}
-$("searchStudent").oninput=()=>displayStudents(allStudents.filter(s=>(s.name||"").toLowerCase().includes($("searchStudent").value.toLowerCase())||(s.studentId||"").toLowerCase().includes($("searchStudent").value.toLowerCase())));
-function fillStudentSelectors(){["scoreStudent","finalStudent"].forEach(id=>{const el=$(id),old=el.value;el.innerHTML='<option value="">विद्यार्थी चुनें</option>';allStudents.forEach(s=>{const o=document.createElement("option");o.value=s.uid;o.textContent=(s.name||"")+" - "+(s.studentId||"");el.appendChild(o)});el.value=old})}
-function displayStudents(arr){const box=$("studentList");box.innerHTML="";if(!arr.length){box.textContent="कोई विद्यार्थी नहीं मिला।";return}arr.forEach(s=>{const due=Math.max(0,Number(s.fee||0)-Number(s.paid||0)),d=document.createElement("div");d.className="item";d.innerHTML=`<b>${esc(s.name)}</b><br>ID: ${esc(s.studentId)} | कक्षा: ${esc(s.cls)}<br>पिता: ${esc(s.father)}<br>मोबाइल: ${esc(s.phone)}<br>कुल फीस ₹${esc(s.fee||0)} | जमा ₹${esc(s.paid||0)} | बाकी ₹${due}<div class="actions">${hasPermission("students")?`<button data-edit="${s.uid}">जानकारी एडिट</button><button class="danger" data-delete="${s.uid}">रिकॉर्ड हटाएँ</button>`:""}${hasPermission("fees")?`<button class="success" data-pay="${s.uid}">फीस जमा करें</button>`:""}${hasPermission("attendance")?`<button data-att="${s.uid}">उपस्थिति</button>`:""}${hasPermission("tests")?`<button data-result="${s.uid}">टेस्ट रिजल्ट</button>`:""}${hasPermission("results")?`<button data-score="${s.uid}">Score Card</button><button data-final="${s.uid}">Final Result</button><button data-view="${s.uid}">पुराने कार्ड देखें</button>`:""}${hasPermission("whatsapp")?`<button data-wa="${s.uid}">WhatsApp नंबर</button><button data-remind="${s.uid}">Fee Reminder</button>`:""}</div>`;box.appendChild(d)})}
-function makeReceiptNumber(){return "MVC-"+Date.now()}
-$("studentList").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const uid=b.dataset.edit||b.dataset.delete||b.dataset.pay||b.dataset.att||b.dataset.result||b.dataset.score||b.dataset.final||b.dataset.view||b.dataset.wa||b.dataset.remind;if(!uid)return;const ref=doc(db,"students",uid),snap=await getDoc(ref);if(!snap.exists())return;const s={uid,...snap.data()};try{
-if(b.dataset.edit){if(!hasPermission("students"))return;$("studentUid").value=uid;$("studentId").value=s.studentId;$("studentId").disabled=true;$("studentName").value=s.name||"";$("father").value=s.father||"";$("studentAddress").value=s.address||"";$("studentClass").value=s.cls||"";$("phone").value=s.phone||"";$("totalFee").value=s.fee||0;$("paidFee").value=s.paid||0;$("studentHeading").textContent="विद्यार्थी एडिट करें";show("cancelStudentEdit");scrollTo(0,0);return}
-if(b.dataset.delete){if(!hasPermission("students")||!confirm("विद्यार्थी रिकॉर्ड हटाएँ? Authentication अकाउंट नहीं हटेगा।"))return;await deleteDoc(ref)}
-if(b.dataset.pay){if(!hasPermission("fees"))return;const amt=Number(prompt("जमा राशि लिखें:"));if(!Number.isFinite(amt)||amt<=0||Number(s.paid||0)+amt>Number(s.fee||0))throw Error("जमा राशि सही नहीं है।");const p={receiptNo:makeReceiptNumber(),amount:amt,date:new Date().toLocaleDateString("en-IN"),paidAfter:Number(s.paid||0)+amt,dueAfter:Number(s.fee||0)-Number(s.paid||0)-amt,totalFee:s.fee};await updateDoc(ref,{paid:p.paidAfter,payments:[...(s.payments||[]),p]});printReceipt(s,p)}
-if(b.dataset.att){if(!hasPermission("attendance"))return;const date=prompt("तारीख:",new Date().toLocaleDateString("en-IN"));if(date){const status=(prompt("P=उपस्थित, A=अनुपस्थित, L=छुट्टी","P")||"").toUpperCase();if(!["P","A","L"].includes(status))throw Error("P, A या L लिखें।");const arr=[...(s.attendance||[])],i=arr.findIndex(x=>x.date===date);if(i<0)arr.push({date,status});else arr[i]={date,status};await updateDoc(ref,{attendance:arr})}}
-if(b.dataset.result){if(!hasPermission("tests"))return;const subject=prompt("विषय:"),test=prompt("टेस्ट का नाम:");if(subject&&test){const obtained=Number(prompt("प्राप्त अंक:")),total=Number(prompt("कुल अंक:"));if(total<=0||obtained<0||obtained>total)throw Error("अंक गलत हैं।");await updateDoc(ref,{results:[...(s.results||[]),{subject,test,obtained,total,date:new Date().toLocaleDateString("en-IN")}]})}}
-if(b.dataset.score){openStudentResultForm("score",uid);return}if(b.dataset.final){openStudentResultForm("final",uid);return}if(b.dataset.view){showSavedCards(s);return}
-if(b.dataset.wa)await changeWhatsAppNumber(ref,s);if(b.dataset.remind){if(!hasPermission("whatsapp"))return;openFeeReminder(s)}
-await loadStudents()
-}catch(err){alert("त्रुटि: "+err.message)}};
-function openStudentResultForm(type,uid){if(!hasPermission("results"))return;if(type==="score"){$("scoreStudent").value=uid;show("scoreCardForm");$("scoreMessage").textContent="";$("scoreCardForm").scrollIntoView({behavior:"smooth"})}else{$("finalStudent").value=uid;show("finalResultForm");$("finalMessage").textContent="";$("finalResultForm").scrollIntoView({behavior:"smooth"})}}
-$("closeScoreForm").onclick=()=>hide("scoreCardForm");$("closeFinalForm").onclick=()=>hide("finalResultForm");
-function printReceipt(s,p){const w=window.open("","_blank");if(!w){alert("Popup की अनुमति दें।");return}w.document.write(`<html><head><meta charset="UTF-8"><title>Fee Receipt</title><style>body{font-family:Arial;padding:25px}.r{max-width:650px;margin:auto;border:3px double #1e40af;padding:25px}h1,h2{text-align:center;color:#1e40af}table{width:100%;border-collapse:collapse}td{border:1px solid #aaa;padding:10px}</style></head><body><div class="r"><h1>Maurya Vinay Classes</h1><h2>फीस जमा रसीद</h2><p>रसीद: ${esc(p.receiptNo)}</p><table>${[["नाम",s.name],["Student ID",s.studentId],["कक्षा",s.cls],["जमा राशि","₹"+p.amount],["कुल फीस","₹"+p.totalFee],["कुल जमा","₹"+p.paidAfter],["बाकी","₹"+p.dueAfter],["तारीख",p.date]].map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join("")}</table><p>प्राधिकृत हस्ताक्षर: ______________</p></div><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
-function addSubject(cid,pid){const row=document.createElement("div");row.className="subject-row item";row.innerHTML='<input class="sub-name" placeholder="विषय"><input class="sub-obtained" type="number" min="0" placeholder="प्राप्तांक"><input class="sub-total" type="number" min="1" placeholder="पूर्णांक"><button type="button" class="remove-subject">X</button>';$ (cid).appendChild(row);row.querySelectorAll("input").forEach(x=>x.oninput=()=>updateSubjectPreview(cid,pid));row.querySelector("button").onclick=()=>{row.remove();updateSubjectPreview(cid,pid)}}
-function readSubjects(cid){return [...$(cid).querySelectorAll(".subject-row")].map(r=>({subject:r.querySelector(".sub-name").value.trim(),obtained:Number(r.querySelector(".sub-obtained").value),total:Number(r.querySelector(".sub-total").value)}))}
-function calculateSubjects(a){const obtained=a.reduce((n,x)=>n+Number(x.obtained||0),0),total=a.reduce((n,x)=>n+Number(x.total||0),0),percentage=total?obtained/total*100:0;return{obtained,total,percentage:percentage.toFixed(2),grade:percentage>=90?"A+":percentage>=80?"A":percentage>=70?"B+":percentage>=60?"B":percentage>=50?"C":percentage>=33?"D":"F",result:percentage>=33?"PASS":"NEEDS IMPROVEMENT"}}
-function updateSubjectPreview(c,p){const x=calculateSubjects(readSubjects(c));$(p).textContent=`प्राप्तांक: ${x.obtained} | पूर्णांक: ${x.total} | प्रतिशत: ${x.percentage}% | ग्रेड: ${x.grade}`}
-$("addScoreSubject").onclick=()=>addSubject("scoreSubjects","scorePreview");$("addFinalSubject").onclick=()=>addSubject("finalSubjects","finalPreview");addSubject("scoreSubjects","scorePreview");addSubject("scoreSubjects","scorePreview");addSubject("finalSubjects","finalPreview");addSubject("finalSubjects","finalPreview");
-async function saveCard(type){if(!hasPermission("results"))return;const score=type==="score",uid=$(score?"scoreStudent":"finalStudent").value,title=$(score?"scoreTitle":"finalExam").value.trim(),exam=score?$("scoreExam").value.trim():$("finalSession").value.trim(),subjects=readSubjects(score?"scoreSubjects":"finalSubjects");if(!uid||!title||!exam||!subjects.length||subjects.some(s=>!s.subject||!Number.isFinite(s.obtained)||!Number.isFinite(s.total)||s.total<=0||s.obtained<0||s.obtained>s.total)){ $(score?"scoreMessage":"finalMessage").textContent="सभी जानकारी और सही अंक भरें।";return}try{const ref=doc(db,"students",uid),snap=await getDoc(ref);if(!snap.exists())throw Error("विद्यार्थी नहीं मिला।");const calc=calculateSubjects(subjects),card={id:(score?"SC-":"FR-")+Date.now(),title:score?title:undefined,exam:score?exam:title,session:score?undefined:exam,subjects,...calc,date:new Date().toLocaleDateString("en-IN")},field=score?"scoreCards":"finalResults";await updateDoc(ref,{[field]:[...(snap.data()[field]||[]),card]});$(score?"scoreMessage":"finalMessage").textContent="रिजल्ट सेव हो गया।";await loadStudents()}catch(e){$(score?"scoreMessage":"finalMessage").textContent="त्रुटि: "+e.message}}
-$("saveScoreCard").onclick=()=>saveCard("score");$("saveFinalResult").onclick=()=>saveCard("final");
-function cardHTML(s,c,type){const calc=calculateSubjects(c.subjects||[]);return `<div class="result-card"><div class="school-title">Maurya Vinay Classes</div><h2>${type==="score"?"SCORE CARD":"FINAL RESULT"}</h2><h3>${esc(c.title||c.exam)}</h3><p>विद्यार्थी: ${esc(s.name)} | ID: ${esc(s.studentId)} | कक्षा: ${esc(s.cls)}</p><p>पिता: ${esc(s.father||"")}</p><table><tr><th>क्र.</th><th>विषय</th><th>प्राप्तांक</th><th>पूर्णांक</th></tr>${(c.subjects||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.subject)}</td><td>${esc(x.obtained)}</td><td>${esc(x.total)}</td></tr>`).join("")}</table><div class="result-summary">कुल: ${calc.obtained}/${calc.total}<br>प्रतिशत: ${calc.percentage}%<br>ग्रेड: ${calc.grade}<br>परिणाम: ${calc.result}</div><div class="signature"><span>अभिभावक हस्ताक्षर</span><span>प्रधानाचार्य</span></div></div>`}
-function printCard(s,c,type){const w=window.open("","_blank");if(!w)return;w.document.write(`<html><head><meta charset="UTF-8"><style>body{font-family:Arial;padding:20px}.result-card{border:3px double #1e40af;padding:20px}.school-title{text-align:center;font-size:25px;color:#1e40af}table{width:100%;border-collapse:collapse}td,th{border:1px solid #888;padding:8px}.result-summary{padding:12px;background:#eff6ff}.signature{display:flex;justify-content:space-between;margin-top:40px}</style></head><body>${cardHTML(s,c,type)}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
-function showSavedCards(s){const w=window.open("","_blank");if(!w)return;const cards=[...(s.scoreCards||[]).map(c=>cardHTML(s,c,"score")),...(s.finalResults||[]).map(c=>cardHTML(s,c,"final"))];w.document.write(`<html><head><meta charset="UTF-8"><style>body{font-family:Arial;padding:15px}.result-card{border:3px double #1e40af;padding:18px;margin:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #888;padding:8px}</style></head><body>${cards.join("")}</body></html>`);w.document.close()}
-$("teacherSaveStudent").onclick=async()=>{if(!currentTeacher)return;const uid=$("teacherStudentUid").value.trim(),id=$("teacherStudentId").value.trim().toUpperCase(),name=$("teacherStudentName").value.trim(),pass=$("teacherStudentPassword").value;if(!id||!name){$("teacherSaveMessage").textContent="ID और नाम जरूरी हैं।";return}try{let sid=uid,old={};if(!uid){if(pass.length<6)throw Error("Password कम से कम 6 अक्षर का हो।");sid=await createAuthUser("teacherStudentCreator",studentEmail(id),pass)}else{const s=await getDoc(doc(db,"students",uid));if(!s.exists()||s.data().createdBy!==currentUser.uid)throw Error("आप इस विद्यार्थी को एडिट नहीं कर सकते।");old=s.data();if(old.studentId!==id)throw Error("Student ID नहीं बदल सकते।")}const data={studentId:id,name,father:$("teacherFather").value.trim(),address:$("teacherAddress").value.trim(),cls:currentTeacher.assignedClass,phone:$("teacherPhone").value.trim(),createdBy:currentUser.uid,createdByTeacherId:currentTeacher.teacherId,updatedAt:new Date().toISOString()};if(!uid)Object.assign(data,{fee:0,paid:0,payments:[],attendance:[],results:[],scoreCards:[],finalResults:[],createdAt:new Date().toISOString()});await setDoc(doc(db,"students",sid),data,{merge:true});$("teacherSaveMessage").textContent="विद्यार्थी सेव हो गया।";clearTeacherStudentForm();await loadTeacherStudents()}catch(e){$("teacherSaveMessage").textContent="त्रुटि: "+e.message}};
+
+/* TEACHER LIST */
+async function loadTeachers(){
+if(!hasPermission("teachers"))return;
+const box=$("teacherList");
+box.textContent="लोड हो रहा है...";
+
+try{
+const snap=await getDocs(collection(db,"teachers"));
+box.innerHTML="";
+
+if(snap.empty){
+box.textContent="अभी कोई Teacher नहीं है।";
+return;
+}
+
+snap.forEach(s=>{
+const t=s.data();
+const div=document.createElement("div");
+div.className="item";
+
+div.innerHTML=`
+<b>${safe(t.name)}</b><br>
+ID: ${safe(t.teacherId)}<br>
+कक्षा: ${safe(t.assignedClass)}<br>
+विषय: ${safe(t.subject)}<br>
+स्थिति: ${t.active?"सक्रिय":"बंद"}
+<div class="actions">
+<button data-tedit="${s.id}">एडिट</button>
+<button class="secondary" data-ttoggle="${s.id}">${t.active?"बंद करें":"चालू करें"}</button>
+<button class="danger" data-tdelete="${s.id}">प्रोफाइल हटाएँ</button>
+</div>`;
+box.appendChild(div);
+});
+}catch(e){
+box.textContent="त्रुटि: "+e.message;
+}
+}
+
+$("teacherList").onclick=async e=>{
+const b=e.target.closest("button");
+if(!b||!requirePermission("teachers"))return;
+
+const uid=b.dataset.tedit||b.dataset.ttoggle||b.dataset.tdelete;
+if(!uid)return;
+
+try{
+const ref=doc(db,"teachers",uid);
+const snap=await getDoc(ref);
+if(!snap.exists())return;
+const t=snap.data();
+
+if(b.dataset.tedit){
+$("teacherUid").value=uid;
+$("teacherId").value=t.teacherId||"";
+$("teacherId").disabled=true;
+$("teacherName").value=t.name||"";
+$("teacherClass").value=t.assignedClass||"";
+$("teacherSubject").value=t.subject||"";
+$("teacherPassword").value="";
+show("cancelTeacherEdit");
+$("teacherMessage").textContent="जानकारी बदलकर सेव करें।";
+}else if(b.dataset.ttoggle){
+await updateDoc(ref,{active:!t.active});
+await loadTeachers();
+}else if(b.dataset.tdelete){
+if(!confirm("Teacher की Firestore प्रोफाइल हटाएँ? Authentication अकाउंट नहीं हटेगा।"))return;
+await deleteDoc(ref);
+await loadTeachers();
+}
+}catch(err){
+alert("त्रुटि: "+err.message);
+}
+};
+
+/* WHATSAPP */
+function normalizeWhatsAppNumber(number){
+let n=String(number||"").replace(/\D/g,"");
+if(n.length===10)n="91"+n;
+if(n.length!==12||!n.startsWith("91"))
+throw new Error("सही 10 अंकों का भारतीय WhatsApp नंबर भरें।");
+return n;
+}
+
+async function changeWhatsAppNumber(ref,student){
+const number=prompt("विद्यार्थी "+(student.name||"")+" का WhatsApp नंबर लिखें:",student.phone||"");
+if(number===null)return;
+const normalized=normalizeWhatsAppNumber(number);
+await updateDoc(ref,{phone:normalized});
+alert("WhatsApp नंबर अपडेट हो गया।");
+}
+
+function openFeeReminder(student){
+const number=normalizeWhatsAppNumber(student.phone);
+const due=Math.max(0,Number(student.fee||0)-Number(student.paid||0));
+if(due<=0){
+alert("इस विद्यार्थी की कोई फीस बाकी नहीं है।");
+return;
+}
+const message="नमस्कार अभिभावक जी, आपके बच्चे "+(student.name||"")+" की Maurya Vinay Classes की ₹"+due+" फीस अभी बकाया है। कृपया बाकी फीस जमा करवाएँ। धन्यवाद।";
+window.open("https://wa.me/"+number+"?text="+encodeURIComponent(message),"_blank");
+}
+
+/* STUDENT LIST */
+async function loadStudents(){
+if(!hasPermission("students"))return;
+
+$("studentList").textContent="लोड हो रहा है...";
+
+try{
+const snap=await getDocs(collection(db,"students"));
+allStudents=snap.docs.map(s=>({uid:s.id,...s.data()}));
+displayStudents(allStudents);
+fillStudentSelectors();
+}catch(e){
+$("studentList").textContent="त्रुटि: "+e.message;
+}
+}
+
+$("searchStudent").oninput=()=>{
+const q=$("searchStudent").value.toLowerCase().trim();
+displayStudents(allStudents.filter(s=>
+String(s.name||"").toLowerCase().includes(q)||
+String(s.studentId||"").toLowerCase().includes(q)
+));
+};
+
+function fillStudentSelectors(){
+["scoreStudent","finalStudent"].forEach(id=>{
+const select=$(id);
+if(!select)return;
+const old=select.value;
+select.innerHTML='<option value="">विद्यार्थी चुनें</option>';
+allStudents.forEach(s=>{
+const op=document.createElement("option");
+op.value=s.uid;
+op.textContent=(s.name||"")+" - "+(s.studentId||"");
+select.appendChild(op);
+});
+if(old)select.value=old;
+});
+}
+
+function displayStudents(arr){
+const box=$("studentList");
+box.innerHTML="";
+
+if(!arr.length){
+box.textContent="कोई विद्यार्थी नहीं मिला।";
+return;
+}
+
+arr.forEach(d=>{
+const due=Math.max(0,Number(d.fee||0)-Number(d.paid||0));
+const div=document.createElement("div");
+div.className="item";
+
+let buttons="";
+
+if(hasPermission("students"))buttons+=`<button data-edit="${d.uid}">जानकारी एडिट</button><button class="danger" data-delete="${d.uid}">रिकॉर्ड हटाएँ</button>`;
+if(hasPermission("fees"))buttons+=`<button class="success" data-pay="${d.uid}">फीस जमा करें</button>`;
+if(hasPermission("attendance"))buttons+=`<button data-att="${d.uid}">उपस्थिति</button>`;
+if(hasPermission("tests"))buttons+=`<button data-result="${d.uid}">टेस्ट रिजल्ट</button>`;
+if(hasPermission("results"))buttons+=`<button data-score-add="${d.uid}">Score Card जोड़ें</button><button data-score-print="${d.uid}">Score Cards देखें</button><button data-final-add="${d.uid}">Final Result जोड़ें</button><button data-final-print="${d.uid}">Final Results देखें</button>`;
+if(hasPermission("whatsapp"))buttons+=`<button data-wa-number="${d.uid}">WhatsApp नंबर बदलें</button><button class="success" data-wa-reminder="${d.uid}">WhatsApp Reminder</button>`;
+
+div.innerHTML=`
+<b>${safe(d.name)}</b><br>
+Student ID: ${safe(d.studentId)}<br>
+पिता: ${safe(d.father)}<br>
+कक्षा: ${safe(d.cls)}<br>
+पता: ${safe(d.address)}<br>
+मोबाइल / WhatsApp: ${safe(d.phone)}<br>
+कुल फीस: ₹${safe(d.fee||0)}<br>
+जमा फीस: ₹${safe(d.paid||0)}<br>
+बाकी फीस: ₹${due}
+<div class="actions">${buttons}</div>`;
+box.appendChild(div);
+});
+}
+
+/* SCORE / FINAL FORM */
+$("closeScoreForm").onclick=()=>hide("scoreCardForm");
+$("closeFinalForm").onclick=()=>hide("finalResultForm");
+
+function openStudentResultForm(type,uid){
+if(!requirePermission("results"))return;
+
+if(type==="score"){
+$("scoreStudent").value=uid;
+show("scoreCardForm");
+$("scoreMessage").textContent="";
+$("scoreCardForm").scrollIntoView({behavior:"smooth"});
+}else{
+$("finalStudent").value=uid;
+show("finalResultForm");
+$("finalMessage").textContent="";
+$("finalResultForm").scrollIntoView({behavior:"smooth"});
+}
+}
+
+function makeReceiptNumber(){
+const d=new Date();
+const date=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+return "MVC-"+date+"-"+Math.floor(1000+Math.random()*9000);
+}
+
+/* STUDENT ACTIONS */
+$("studentList").onclick=async e=>{
+const b=e.target.closest("button");
+if(!b||!currentUser)return;
+
+const uid=b.dataset.edit||b.dataset.pay||b.dataset.att||
+b.dataset.result||b.dataset.delete||b.dataset.scorePrint||
+b.dataset.finalPrint||b.dataset.scoreAdd||b.dataset.finalAdd||
+b.dataset.waNumber||b.dataset.waReminder;
+
+if(!uid)return;
+
+try{
+const ref=doc(db,"students",uid);
+const snap=await getDoc(ref);
+if(!snap.exists())return;
+const d={uid,...snap.data()};
+
+if(b.dataset.scoreAdd){openStudentResultForm("score",uid);return;}
+if(b.dataset.finalAdd){openStudentResultForm("final",uid);return;}
+
+if(b.dataset.waNumber){
+if(!requirePermission("whatsapp"))return;
+await changeWhatsAppNumber(ref,d);
+await loadStudents();
+return;
+}
+
+if(b.dataset.waReminder){
+if(!requirePermission("whatsapp"))return;
+openFeeReminder(d);
+return;
+}
+
+if(b.dataset.edit){
+if(!requirePermission("students"))return;
+
+$("studentUid").value=uid;
+$("studentId").value=d.studentId||"";
+$("studentId").disabled=true;
+$("studentName").value=d.name||"";
+$("father").value=d.father||"";
+$("studentAddress").value=d.address||"";
+$("studentClass").value=d.cls||"";
+$("phone").value=d.phone||"";
+$("totalFee").value=d.fee||0;
+$("paidFee").value=d.paid||0;
+$("studentPassword").value="";
+$("studentHeading").textContent="विद्यार्थी एडिट करें";
+$("saveStudent").textContent="अपडेट करें";
+show("cancelStudentEdit");
+window.scrollTo({top:0,behavior:"smooth"});
+return;
+}
+
+if(b.dataset.pay){
+if(!requirePermission("fees"))return;
+
+const amount=Number(prompt("कितनी फीस जमा हुई?"));
+if(!Number.isFinite(amount)||amount<=0)return alert("सही राशि भरें।");
+
+const total=Number(d.fee||0);
+const paid=Number(d.paid||0);
+if(paid+amount>total)return alert("जमा राशि कुल फीस से अधिक है।");
+
+const now=new Date();
+const payment={
+receiptNo:makeReceiptNumber(),
+amount,
+date:now.toLocaleDateString("en-IN"),
+time:now.toLocaleTimeString("en-IN"),
+paidAfter:paid+amount,
+dueAfter:total-paid-amount,
+totalFee:total
+};
+
+await updateDoc(ref,{
+paid:paid+amount,
+payments:[...(d.payments||[]),payment]
+});
+printReceipt(d,payment);
+
+}else if(b.dataset.att){
+if(!requirePermission("attendance"))return;
+
+const date=prompt("तारीख लिखें:",new Date().toLocaleDateString("en-IN"));
+if(!date)return;
+
+const status=prompt("P=उपस्थित, A=अनुपस्थित, L=छुट्टी","P");
+if(!status)return;
+
+const code=status.toUpperCase();
+if(!["P","A","L"].includes(code))return alert("P, A या L लिखें।");
+
+const arr=[...(d.attendance||[])];
+const i=arr.findIndex(x=>x.date===date);
+if(i>=0)arr[i]={date,status:code};
+else arr.push({date,status:code});
+
+await updateDoc(ref,{attendance:arr});
+
+}else if(b.dataset.result){
+if(!requirePermission("tests"))return;
+
+const subject=prompt("विषय लिखें:");
+if(!subject)return;
+const test=prompt("टेस्ट का नाम लिखें:");
+if(!test)return;
+
+const obtained=Number(prompt("प्राप्त अंक लिखें:"));
+const total=Number(prompt("कुल अंक लिखें:"));
+
+if(!Number.isFinite(obtained)||!Number.isFinite(total)||total<=0||obtained<0||obtained>total)
+return alert("अंक सही भरें।");
+
+await updateDoc(ref,{
+results:[...(d.results||[]),{
+subject,test,obtained,total,
+date:new Date().toLocaleDateString("en-IN")
+}]
+});
+
+}else if(b.dataset.scorePrint){
+if(!requirePermission("results"))return;
+showSavedCards(d,"scoreCards");
+return;
+
+}else if(b.dataset.finalPrint){
+if(!requirePermission("results"))return;
+showSavedCards(d,"finalResults");
+return;
+
+}else if(b.dataset.delete){
+if(!requirePermission("students"))return;
+if(!confirm("क्या इस विद्यार्थी का Firestore रिकॉर्ड हटाना चाहते हैं? Firebase Authentication अकाउंट नहीं हटेगा।"))return;
+await deleteDoc(ref);
+}
+
+await loadStudents();
+}catch(err){
+alert("त्रुटि: "+err.message);
+}
+};
+
+/* RECEIPT PRINT */
+function printReceipt(student,payment){
+const w=window.open("","_blank");
+if(!w){
+alert("Receipt खोलने के लिए popup अनुमति दें।");
+return;
+}
+
+const html=`<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><title>Fee Receipt</title>
+<style>
+body{font-family:Arial;padding:20px;color:#172554}
+.receipt{max-width:650px;margin:auto;border:3px double #1e40af;padding:25px}
+h1,h2{text-align:center;color:#1e40af}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+td{border:1px solid #aaa;padding:11px}
+td:first-child{font-weight:bold;background:#eff6ff}
+.footer{text-align:center;margin-top:25px}
+</style></head><body>
+<div class="receipt">
+<h1>Maurya Vinay Classes</h1>
+<h2>फीस जमा रसीद</h2>
+<p><b>रसीद नंबर:</b> ${safe(payment.receiptNo)}</p>
+<table>
+<tr><td>विद्यार्थी का नाम</td><td>${safe(student.name)}</td></tr>
+<tr><td>Student ID</td><td>${safe(student.studentId)}</td></tr>
+<tr><td>कक्षा</td><td>${safe(student.cls)}</td></tr>
+<tr><td>भुगतान की तारीख</td><td>${safe(payment.date)} ${safe(payment.time||"")}</td></tr>
+<tr><td>इस बार जमा रकम</td><td>₹${safe(payment.amount)}</td></tr>
+<tr><td>कुल फीस</td><td>₹${safe(payment.totalFee)}</td></tr>
+<tr><td>कुल जमा फीस</td><td>₹${safe(payment.paidAfter)}</td></tr>
+<tr><td>बाकी फीस</td><td>₹${safe(payment.dueAfter)}</td></tr>
+</table>
+<div class="footer"><p>धन्यवाद!</p><p>प्राधिकृत हस्ताक्षर: __________________</p></div>
+</div>
+<script>window.onload=()=>window.print();<\/script>
+</body></html>`;
+
+w.document.open();
+w.document.write(html);
+w.document.close();
+}
+
+/* SUBJECT EDITOR */
+function addSubject(containerId,previewId){
+const box=$(containerId);
+const row=document.createElement("div");
+row.className="subject-row item";
+
+row.innerHTML=`
+<input class="sub-name" placeholder="विषय का नाम">
+<input class="sub-obtained" type="number" min="0" placeholder="प्राप्तांक">
+<input class="sub-total" type="number" min="1" placeholder="पूर्णांक">
+<button type="button" class="remove-subject">X</button>`;
+
+box.appendChild(row);
+
+row.querySelectorAll("input").forEach(input=>{
+input.addEventListener("input",()=>updateSubjectPreview(containerId,previewId));
+});
+
+row.querySelector(".remove-subject").onclick=()=>{
+row.remove();
+updateSubjectPreview(containerId,previewId);
+};
+}
+
+function readSubjects(containerId){
+return [...$(containerId).querySelectorAll(".subject-row")].map(row=>({
+subject:row.querySelector(".sub-name").value.trim(),
+obtained:Number(row.querySelector(".sub-obtained").value),
+total:Number(row.querySelector(".sub-total").value)
+}));
+}
+
+function calculateSubjects(subjects){
+let obtained=0,total=0;
+subjects.forEach(s=>{
+obtained+=Number(s.obtained||0);
+total+=Number(s.total||0);
+});
+
+const percentage=total?(obtained/total*100):0;
+let grade="F";
+
+if(percentage>=90)grade="A+";
+else if(percentage>=80)grade="A";
+else if(percentage>=70)grade="B+";
+else if(percentage>=60)grade="B";
+else if(percentage>=50)grade="C";
+else if(percentage>=33)grade="D";
+
+return {
+obtained,total,
+percentage:percentage.toFixed(2),
+grade,
+result:percentage>=33?"PASS":"NEEDS IMPROVEMENT"
+};
+}
+
+function updateSubjectPreview(containerId,previewId){
+const calc=calculateSubjects(readSubjects(containerId));
+$(previewId).textContent=
+"प्राप्तांक: "+calc.obtained+
+" | पूर्णांक: "+calc.total+
+" | प्रतिशत: "+calc.percentage+"%"+
+" | ग्रेड: "+calc.grade;
+}
+
+$("addScoreSubject").onclick=()=>addSubject("scoreSubjects","scorePreview");
+$("addFinalSubject").onclick=()=>addSubject("finalSubjects","finalPreview");
+
+addSubject("scoreSubjects","scorePreview");
+addSubject("scoreSubjects","scorePreview");
+addSubject("finalSubjects","finalPreview");
+addSubject("finalSubjects","finalPreview");
+
+/* SAVE SCORE CARD */
+$("saveScoreCard").onclick=async()=>{
+if(!requirePermission("results"))return;
+
+const uid=$("scoreStudent").value;
+const title=$("scoreTitle").value.trim();
+const exam=$("scoreExam").value.trim();
+const subjects=readSubjects("scoreSubjects");
+
+if(!uid||!title||!exam){
+$("scoreMessage").textContent="विद्यार्थी, नाम और परीक्षा भरें।";
+return;
+}
+
+if(!subjects.length||subjects.some(s=>!s.subject||!Number.isFinite(s.obtained)||!Number.isFinite(s.total)||s.total<=0||s.obtained<0||s.obtained>s.total)){
+$("scoreMessage").textContent="सभी विषयों के नाम और सही अंक भरें।";
+return;
+}
+
+try{
+const ref=doc(db,"students",uid);
+const snap=await getDoc(ref);
+if(!snap.exists())throw new Error("विद्यार्थी नहीं मिला।");
+
+const d=snap.data();
+const calc=calculateSubjects(subjects);
+
+const card={
+id:"SC-"+Date.now(),title,exam,subjects,
+obtained:calc.obtained,total:calc.total,
+percentage:calc.percentage,grade:calc.grade,
+result:calc.result,
+date:new Date().toLocaleDateString("en-IN")
+};
+
+await updateDoc(ref,{scoreCards:[...(d.scoreCards||[]),card]});
+
+$("scoreMessage").textContent="Score Card सेव हो गया।";
+$("scoreTitle").value="";
+$("scoreExam").value="";
+$("scoreSubjects").innerHTML="";
+addSubject("scoreSubjects","scorePreview");
+addSubject("scoreSubjects","scorePreview");
+updateSubjectPreview("scoreSubjects","scorePreview");
+await loadStudents();
+
+}catch(e){
+$("scoreMessage").textContent="त्रुटि: "+e.message;
+}
+};
+
+/* SAVE FINAL RESULT */
+$("saveFinalResult").onclick=async()=>{
+if(!requirePermission("results"))return;
+
+const uid=$("finalStudent").value;
+const exam=$("finalExam").value.trim();
+const session=$("finalSession").value.trim();
+const subjects=readSubjects("finalSubjects");
+
+if(!uid||!exam||!session){
+$("finalMessage").textContent="विद्यार्थी, परीक्षा और सत्र भरें।";
+return;
+}
+
+if(!subjects.length||subjects.some(s=>!s.subject||!Number.isFinite(s.obtained)||!Number.isFinite(s.total)||s.total<=0||s.obtained<0||s.obtained>s.total)){
+$("finalMessage").textContent="सभी विषयों के नाम और सही अंक भरें।";
+return;
+}
+
+try{
+const ref=doc(db,"students",uid);
+const snap=await getDoc(ref);
+if(!snap.exists())throw new Error("विद्यार्थी नहीं मिला।");
+
+const d=snap.data();
+const calc=calculateSubjects(subjects);
+
+const result={
+id:"FR-"+Date.now(),exam,session,subjects,
+obtained:calc.obtained,total:calc.total,
+percentage:calc.percentage,grade:calc.grade,
+result:calc.result,
+date:new Date().toLocaleDateString("en-IN")
+};
+
+await updateDoc(ref,{finalResults:[...(d.finalResults||[]),result]});
+
+$("finalMessage").textContent="Final Result सेव हो गया।";
+$("finalExam").value="";
+$("finalSession").value="";
+$("finalSubjects").innerHTML="";
+addSubject("finalSubjects","finalPreview");
+addSubject("finalSubjects","finalPreview");
+updateSubjectPreview("finalSubjects","finalPreview");
+await loadStudents();
+
+}catch(e){
+$("finalMessage").textContent="त्रुटि: "+e.message;
+}
+};
+
+/* RESULT CARD HTML */
+function resultCardHTML(student,card,type){
+const subjects=card.subjects||[];
+const calc=calculateSubjects(subjects);
+
+const rows=subjects.map((s,i)=>`
+<tr>
+<td>${i+1}</td>
+<td>${safe(s.subject)}</td>
+<td>${safe(s.obtained)}</td>
+<td>${safe(s.total)}</td>
+</tr>`).join("");
+
+return `
+<div class="result-card">
+<div class="school-title">Maurya Vinay Classes</div>
+<h2>${type==="score"?"SCORE CARD":"FINAL RESULT"}</h2>
+<h3>${safe(card.title||card.exam)}</h3>
+
+<div class="student-details">
+<div><b>विद्यार्थी:</b> ${safe(student.name)}</div>
+<div><b>Student ID:</b> ${safe(student.studentId)}</div>
+<div><b>पिता का नाम:</b> ${safe(student.father)}</div>
+<div><b>कक्षा:</b> ${safe(student.cls)}</div>
+<div><b>परीक्षा:</b> ${safe(card.exam||card.title)}</div>
+<div><b>सत्र:</b> ${safe(card.session||"-")}</div>
+<div><b>तारीख:</b> ${safe(card.date)}</div>
+</div>
+
+<table>
+<thead><tr><th>क्र.</th><th>विषय</th><th>प्राप्तांक</th><th>पूर्णांक</th></tr></thead>
+<tbody>${rows}</tbody>
+</table>
+
+<div class="result-summary">
+<b>कुल प्राप्तांक:</b> ${calc.obtained}<br>
+<b>कुल पूर्णांक:</b> ${calc.total}<br>
+<b>प्रतिशत:</b> ${calc.percentage}%<br>
+<b>ग्रेड:</b> ${calc.grade}<br>
+<b>परिणाम:</b> ${calc.result}
+</div>
+
+<div class="signature">
+<div>अभिभावक के हस्ताक्षर</div>
+<div>प्रधानाचार्य / Admin</div>
+</div>
+</div>`;
+}
+
+function printOneCard(student,card,type){
+const w=window.open("","_blank");
+if(!w)return alert("Print खोलने के लिए popup अनुमति दें।");
+
+const html=`<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8">
+<title>Maurya Vinay Classes Result</title>
+<style>
+body{font-family:Arial;padding:15px;color:#172554}
+.result-card{border:4px double #1e40af;padding:25px;max-width:850px;margin:auto}
+.school-title{text-align:center;color:#1e40af;font-size:27px;font-weight:bold}
+h2,h3{text-align:center}
+.student-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
+table{width:100%;border-collapse:collapse;margin:20px 0}
+th,td{border:1px solid #64748b;padding:10px;text-align:center}
+.result-summary{background:#eff6ff;padding:15px;line-height:2}
+.signature{display:flex;justify-content:space-between;margin-top:60px}
+</style></head><body>
+${resultCardHTML(student,card,type)}
+<script>window.onload=()=>window.print();<\/script>
+</body></html>`;
+
+w.document.open();
+w.document.write(html);
+w.document.close();
+}
+
+function showSavedCards(student,field){
+const cards=student[field]||[];
+if(!cards.length)return alert("अभी कोई कार्ड उपलब्ध नहीं है।");
+
+const type=field==="scoreCards"?"score":"final";
+const w=window.open("","_blank");
+if(!w)return alert("कार्ड खोलने के लिए popup अनुमति दें।");
+
+const html=`<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8">
+<title>Student Results</title>
+<style>
+body{font-family:Arial;padding:15px;background:#f1f5f9}
+.result-card{background:white;border:3px double #1e40af;padding:20px;margin:20px auto;max-width:850px}
+.school-title{text-align:center;font-size:25px;color:#1e40af;font-weight:bold}
+h2,h3{text-align:center}
+.student-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+table{width:100%;border-collapse:collapse}
+td,th{border:1px solid #888;padding:8px;text-align:center}
+.result-summary{background:#eff6ff;padding:12px;line-height:2}
+.signature{display:flex;justify-content:space-between;margin-top:40px}
+button{padding:12px;background:#1d4ed8;color:white;border:0;border-radius:7px;margin:10px}
+@media print{button{display:none}}
+</style></head><body>
+<h2>विद्यार्थी रिजल्ट कार्ड</h2>
+${cards.map(c=>`<div><button onclick="window.print()">इस कार्ड को प्रिंट / PDF करें</button>${resultCardHTML(student,c,type)}</div>`).join("")}
+</body></html>`;
+
+w.document.open();
+w.document.write(html);
+w.document.close();
+}
+
+/* TEACHER STUDENT SAVE */
+$("teacherSaveStudent").onclick=async()=>{
+if(!currentUser||!currentTeacher)return;
+
+const uid=$("teacherStudentUid").value.trim();
+const id=$("teacherStudentId").value.trim().toUpperCase();
+const name=$("teacherStudentName").value.trim();
+const pass=$("teacherStudentPassword").value;
+
+if(!id||!name){
+$("teacherSaveMessage").textContent="Student ID और नाम जरूरी हैं।";
+return;
+}
+
+$("teacherSaveStudent").disabled=true;
+
+try{
+let studentUID=uid;
+let oldData={};
+
+if(!studentUID){
+if(pass.length<6)throw new Error("Password कम से कम 6 अक्षर का होना चाहिए।");
+
+const ca=getAuth(makeSecondaryApp("teacherStudentCreator"));
+const created=await createUserWithEmailAndPassword(ca,studentEmail(id),pass);
+studentUID=created.user.uid;
+await signOut(ca);
+}else{
+const old=await getDoc(doc(db,"students",studentUID));
+if(!old.exists()||old.data().createdBy!==currentUser.uid)
+throw new Error("आप इस विद्यार्थी को एडिट नहीं कर सकते।");
+
+oldData=old.data();
+if(oldData.studentId!==id)
+throw new Error("मौजूदा Student ID नहीं बदल सकते।");
+}
+
+await setDoc(doc(db,"students",studentUID),{
+studentId:id,
+name,
+father:$("teacherFather").value.trim(),
+address:$("teacherAddress").value.trim(),
+cls:currentTeacher.assignedClass,
+phone:$("teacherPhone").value.trim(),
+fee:Number(oldData.fee||0),
+paid:Number(oldData.paid||0),
+payments:oldData.payments||[],
+createdBy:uid?oldData.createdBy:currentUser.uid,
+createdByTeacherId:uid?oldData.createdByTeacherId:currentTeacher.teacherId,
+attendance:oldData.attendance||[],
+results:oldData.results||[],
+scoreCards:oldData.scoreCards||[],
+finalResults:oldData.finalResults||[],
+createdAt:oldData.createdAt||new Date().toISOString(),
+updatedAt:new Date().toISOString()
+},{merge:true});
+
+$("teacherSaveMessage").textContent="विद्यार्थी सेव हो गया।";
+clearTeacherStudentForm();
+await loadTeacherStudents();
+
+}catch(e){
+$("teacherSaveMessage").textContent="त्रुटि: "+e.message;
+}finally{
+$("teacherSaveStudent").disabled=false;
+}
+};
+
 $("teacherCancelEdit").onclick=clearTeacherStudentForm;
-async function loadTeacherStudents(){try{const snap=await getDocs(query(collection(db,"students"),where("createdBy","==",currentUser.uid)));teacherStudents=snap.docs.map(s=>({uid:s.id,...s.data()}));displayTeacherStudents(teacherStudents)}catch(e){$("teacherStudentList").textContent="त्रुटि: "+e.message}}
-function displayTeacherStudents(a){const box=$("teacherStudentList");box.innerHTML="";if(!a.length){box.textContent="आपने अभी कोई विद्यार्थी नहीं जोड़ा।";return}a.forEach(s=>{const d=document.createElement("div");d.className="item";d.innerHTML=`<b>${esc(s.name)}</b><br>ID: ${esc(s.studentId)} | कक्षा: ${esc(s.cls)}<br>पिता: ${esc(s.father)}<br><div class="actions"><button data-edit="${s.uid}">एडिट</button><button data-att="${s.uid}">उपस्थिति</button><button data-test="${s.uid}">टेस्ट रिजल्ट</button></div>`;box.appendChild(d)})}
-$("teacherSearchStudent").oninput=()=>displayTeacherStudents(teacherStudents.filter(s=>(s.name||"").toLowerCase().includes($("teacherSearchStudent").value.toLowerCase())||(s.studentId||"").toLowerCase().includes($("teacherSearchStudent").value.toLowerCase())));
-$("teacherStudentList").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const s=teacherStudents.find(x=>x.uid===(b.dataset.edit||b.dataset.att||b.dataset.test));if(!s)return;const ref=doc(db,"students",s.uid);try{if(b.dataset.edit){$("teacherStudentUid").value=s.uid;$("teacherStudentId").value=s.studentId;$("teacherStudentId").disabled=true;$("teacherStudentName").value=s.name||"";$("teacherFather").value=s.father||"";$("teacherAddress").value=s.address||"";$("teacherPhone").value=s.phone||"";$("teacherStudentClass").value=s.cls||"";show("teacherCancelEdit");return}if(b.dataset.att){const date=prompt("तारीख:",new Date().toLocaleDateString("en-IN")),status=(prompt("P=उपस्थित, A=अनुपस्थित, L=छुट्टी","P")||"").toUpperCase();if(date&&["P","A","L"].includes(status))await updateDoc(ref,{attendance:[...(s.attendance||[]),{date,status}]})}if(b.dataset.test){const subject=prompt("विषय:"),test=prompt("टेस्ट:");if(subject&&test){const obtained=Number(prompt("प्राप्त अंक:")),total=Number(prompt("कुल अंक:"));if(total>0&&obtained>=0&&obtained<=total)await updateDoc(ref,{results:[...(s.results||[]),{subject,test,obtained,total,date:new Date().toLocaleDateString("en-IN")}]})}}await loadTeacherStudents()}catch(e){alert(e.message)}};
-function renderStudent(d){const due=Math.max(0,Number(d.fee||0)-Number(d.paid||0));$("myRecord").innerHTML=`<div class="item"><b>नाम:</b> ${esc(d.name)}<br><b>ID:</b> ${esc(d.studentId)}<br><b>पिता:</b> ${esc(d.father)}<br><b>कक्षा:</b> ${esc(d.cls)}<br><b>पता:</b> ${esc(d.address)}</div><h3>उपस्थिति</h3>${(d.attendance||[]).map(x=>`<div class="item">${esc(x.date)} — ${x.status==="P"?"उपस्थित":x.status==="A"?"अनुपस्थित":"छुट्टी"}</div>`).join("")||"अभी रिकॉर्ड नहीं है।"}<h3>टेस्ट रिजल्ट</h3>${(d.results||[]).map(x=>`<div class="item">${esc(x.subject)} | ${esc(x.test)}: ${esc(x.obtained)}/${esc(x.total)}</div>`).join("")||"अभी रिजल्ट नहीं है।"}<h3>Score Cards</h3>${(d.scoreCards||[]).map((c,i)=>cardHTML(d,c,"score")+`<button data-score="${i}">प्रिंट / PDF</button>`).join("")||"अभी कार्ड नहीं है।"}<h3>Final Results</h3>${(d.finalResults||[]).map((c,i)=>cardHTML(d,c,"final")+`<button data-final="${i}">प्रिंट / PDF</button>`).join("")||"अभी रिजल्ट नहीं है।"}<h3>फीस विवरण</h3><div class="item">कुल फीस ₹${esc(d.fee||0)}<br>जमा फीस ₹${esc(d.paid||0)}<br>बाकी फीस ₹${due}</div><h3>फीस रसीदें</h3>${(d.payments||[]).map((p,i)=>`<div class="item">रसीद ${esc(p.receiptNo)} | जमा ₹${esc(p.amount)} | ${esc(p.date)}<button data-receipt="${i}">रसीद प्रिंट</button></div>`).join("")||"अभी भुगतान नहीं है।"}`}
-$("myRecord").onclick=e=>{const b=e.target.closest("button");if(!b||!currentStudent)return;if(b.dataset.score!==undefined)printCard(currentStudent,currentStudent.scoreCards[Number(b.dataset.score)],"score");if(b.dataset.final!==undefined)printCard(currentStudent,currentStudent.finalResults[Number(b.dataset.final)],"final");if(b.dataset.receipt!==undefined)printReceipt(currentStudent,currentStudent.payments[Number(b.dataset.receipt)])};
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(console.warn));
+
+/* TEACHER STUDENT LIST */
+async function loadTeacherStudents(){
+$("teacherStudentList").textContent="लोड हो रहा है...";
+
+try{
+const snap=await getDocs(query(collection(db,"students"),where("createdBy","==",currentUser.uid)));
+teacherStudents=snap.docs.map(s=>({uid:s.id,...s.data()}));
+displayTeacherStudents(teacherStudents);
+}catch(e){
+$("teacherStudentList").textContent="त्रुटि: "+e.message;
+}
+}
+
+$("teacherSearchStudent").oninput=()=>{
+const q=$("teacherSearchStudent").value.toLowerCase().trim();
+displayTeacherStudents(teacherStudents.filter(s=>
+String(s.name||"").toLowerCase().includes(q)||
+String(s.studentId||"").toLowerCase().includes(q)
+));
+};
+
+function displayTeacherStudents(arr){
+const box=$("teacherStudentList");
+box.innerHTML="";
+
+if(!arr.length){
+box.textContent="आपने अभी कोई विद्यार्थी नहीं जोड़ा है।";
+return;
+}
+
+arr.forEach(d=>{
+const div=document.createElement("div");
+div.className="item";
+
+div.innerHTML=`
+<b>${safe(d.name)}</b><br>
+Student ID: ${safe(d.studentId)}<br>
+पिता: ${safe(d.father)}<br>
+कक्षा: ${safe(d.cls)}<br>
+पता: ${safe(d.address)}<br>
+मोबाइल / WhatsApp: ${safe(d.phone)}
+<div class="actions">
+<button data-tstudent-edit="${d.uid}">जानकारी एडिट</button>
+<button data-tstudent-att="${d.uid}">उपस्थिति</button>
+<button data-tstudent-result="${d.uid}">टेस्ट रिजल्ट</button>
+<button data-tstudent-wa-number="${d.uid}">WhatsApp नंबर बदलें</button>
+<button class="success" data-tstudent-wa-reminder="${d.uid}">WhatsApp Reminder</button>
+</div>`;
+box.appendChild(div);
+});
+}
+
+$("teacherStudentList").onclick=async e=>{
+const b=e.target.closest("button");
+if(!b||!currentUser||!currentTeacher)return;
+
+const uid=b.dataset.tstudentEdit||b.dataset.tstudentAtt||
+b.dataset.tstudentResult||b.dataset.tstudentWaNumber||
+b.dataset.tstudentWaReminder;
+
+if(!uid)return;
+
+try{
+const ref=doc(db,"students",uid);
+const snap=await getDoc(ref);
+
+if(!snap.exists()||snap.data().createdBy!==currentUser.uid)
+throw new Error("यह विद्यार्थी आपका नहीं है।");
+
+const d={uid,...snap.data()};
+
+if(b.dataset.tstudentWaNumber){
+await changeWhatsAppNumber(ref,d);
+await loadTeacherStudents();
+return;
+}
+
+if(b.dataset.tstudentWaReminder){
+openFeeReminder(d);
+return;
+}
+
+if(b.dataset.tstudentEdit){
+$("teacherStudentUid").value=uid;
+$("teacherStudentId").value=d.studentId||"";
+$("teacherStudentId").disabled=true;
+$("teacherStudentName").value=d.name||"";
+$("teacherFather").value=d.father||"";
+$("teacherAddress").value=d.address||"";
+$("teacherPhone").value=d.phone||"";
+$("teacherStudentClass").value=d.cls||"";
+$("teacherStudentPassword").value="";
+$("teacherStudentHeading").textContent="विद्यार्थी एडिट करें";
+$("teacherSaveStudent").textContent="अपडेट करें";
+show("teacherCancelEdit");
+window.scrollTo({top:0,behavior:"smooth"});
+return;
+}
+
+if(b.dataset.tstudentAtt){
+const date=prompt("तारीख लिखें:",new Date().toLocaleDateString("en-IN"));
+if(!date)return;
+
+const status=prompt("P=उपस्थित, A=अनुपस्थित, L=छुट्टी","P");
+if(!status)return;
+
+const code=status.toUpperCase();
+if(!["P","A","L"].includes(code))return alert("P, A या L लिखें।");
+
+const arr=[...(d.attendance||[])];
+const i=arr.findIndex(x=>x.date===date);
+if(i>=0)arr[i]={date,status:code};
+else arr.push({date,status:code});
+
+await updateDoc(ref,{attendance:arr});
+alert("उपस्थिति सेव हो गई।");
+
+}else if(b.dataset.tstudentResult){
+const subject=prompt("विषय लिखें:");
+if(!subject)return;
+const test=prompt("टेस्ट का नाम:");
+if(!test)return;
+
+const obtained=Number(prompt("प्राप्त अंक:"));
+const total=Number(prompt("कुल अंक:"));
+
+if(!Number.isFinite(obtained)||!Number.isFinite(total)||total<=0||obtained<0||obtained>total)
+return alert("अंक सही भरें।");
+
+await updateDoc(ref,{
+results:[...(d.results||[]),{
+subject,test,obtained,total,
+date:new Date().toLocaleDateString("en-IN")
+}]
+});
+alert("टेस्ट रिजल्ट सेव हो गया।");
+}
+
+await loadTeacherStudents();
+
+}catch(err){
+alert("त्रुटि: "+err.message);
+}
+};
+
+/* STUDENT DASHBOARD */
+function renderStudent(d){
+const payments=d.payments||[];
+const attendance=d.attendance||[];
+const results=d.results||[];
+const scores=d.scoreCards||[];
+const finals=d.finalResults||[];
+const due=Math.max(0,Number(d.fee||0)-Number(d.paid||0));
+
+let html=`
+<div class="item">
+<b>नाम:</b> ${safe(d.name)}<br>
+<b>Student ID:</b> ${safe(d.studentId)}<br>
+<b>पिता:</b> ${safe(d.father)}<br>
+<b>कक्षा:</b> ${safe(d.cls)}<br>
+<b>पता:</b> ${safe(d.address)}<br>
+<b>मोबाइल:</b> ${safe(d.phone)}
+</div>
+
+<h3>उपस्थिति</h3>
+${attendance.map(x=>`<div class="item">${safe(x.date)} — ${x.status==="P"?"उपस्थित":x.status==="A"?"अनुपस्थित":"छुट्टी"}</div>`).join("")||"अभी रिकॉर्ड नहीं है।"}
+
+<h3>टेस्ट रिजल्ट</h3>
+${results.map(x=>`<div class="item">${safe(x.subject)} | ${safe(x.test)}<br>प्राप्तांक: ${safe(x.obtained)} / ${safe(x.total)}<br>तारीख: ${safe(x.date)}</div>`).join("")||"अभी रिजल्ट नहीं है।"}
+
+<h3>मेरे Score Cards</h3>`;
+
+if(scores.length){
+scores.forEach((c,i)=>{
+html+=`<div class="item">${resultCardHTML(d,c,"score")}
+<button class="success no-print" data-student-score="${i}">Score Card प्रिंट / PDF करें</button></div>`;
+});
+}else{
+html+=`<div class="item">अभी Score Card उपलब्ध नहीं है।</div>`;
+}
+
+html+=`<h3>मेरे Final Result Cards</h3>`;
+
+if(finals.length){
+finals.forEach((c,i)=>{
+html+=`<div class="item">${resultCardHTML(d,c,"final")}
+<button class="success no-print" data-student-final="${i}">Final Result प्रिंट / PDF करें</button></div>`;
+});
+}else{
+html+=`<div class="item">अभी Final Result उपलब्ध नहीं है।</div>`;
+}
+
+html+=`
+<h3>फीस विवरण</h3>
+<div class="item">
+<b>कुल फीस:</b> ₹${safe(d.fee||0)}<br>
+<b>जमा फीस:</b> ₹${safe(d.paid||0)}<br>
+<b>बाकी फीस:</b> ₹${due}
+</div>
+<h3>मेरी फीस रसीदें</h3>`;
+
+if(payments.length){
+payments.forEach((p,i)=>{
+html+=`<div class="item">
+<b>रसीद नंबर:</b> ${safe(p.receiptNo||"-")}<br>
+<b>इस बार जमा:</b> ₹${safe(p.amount)}<br>
+<b>भुगतान की तारीख:</b> ${safe(p.date)} ${safe(p.time||"")}<br>
+<b>कुल जमा फीस:</b> ₹${safe(p.paidAfter)}<br>
+<b>बाकी फीस:</b> ₹${safe(p.dueAfter)}<br>
+<button class="success no-print" data-student-receipt="${i}">फीस रसीद प्रिंट / PDF करें</button>
+</div>`;
+});
+}else{
+html+=`<div class="item">अभी भुगतान रिकॉर्ड नहीं है।</div>`;
+}
+
+$("myRecord").innerHTML=html;
+}
+
+$("myRecord").onclick=e=>{
+const b=e.target.closest("button");
+if(!b||!currentStudent)return;
+
+if(b.dataset.studentScore!==undefined){
+const card=currentStudent.scoreCards?.[Number(b.dataset.studentScore)];
+if(card)printOneCard(currentStudent,card,"score");
+}
+
+if(b.dataset.studentFinal!==undefined){
+const card=currentStudent.finalResults?.[Number(b.dataset.studentFinal)];
+if(card)printOneCard(currentStudent,card,"final");
+}
+
+if(b.dataset.studentReceipt!==undefined){
+const payment=currentStudent.payments?.[Number(b.dataset.studentReceipt)];
+if(payment)printReceipt(currentStudent,payment);
+}
+};
+
+/* SERVICE WORKER */
+if("serviceWorker" in navigator){
+window.addEventListener("load",()=>{
+navigator.serviceWorker.register("./service-worker.js")
+.catch(err=>console.warn("Service worker:",err));
+});
+}
 </script>
+
 <script type="module" src="./branding.js"></script>
 </body>
 </html>
