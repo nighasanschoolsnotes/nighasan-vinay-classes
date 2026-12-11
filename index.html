@@ -282,6 +282,26 @@ const db=getFirestore(app);
 const ADMIN_UID="yAEagdzfxCcr7FQtN5z5spricNK2";
 const $=id=>document.getElementById(id);
 
+let isSuperAdmin = false;
+let isAdminSession = false;
+
+let adminPermissions = {
+  students: false,
+  teachers: false,
+  fees: false,
+  attendance: false,
+  tests: false,
+  results: false,
+  reports: false,
+  whatsapp: false
+};
+
+function hasPermission(permission) {
+  return isSuperAdmin ||
+    (isAdminSession && adminPermissions[permission] === true);
+}
+
+  
 let currentUser=null,currentTeacher=null,currentStudent=null;
 let allStudents=[],teacherStudents=[];
 
