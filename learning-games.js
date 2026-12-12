@@ -132,14 +132,16 @@ function addStyles() {
       padding:15px;
       margin-top:12px
     }
-    #nvcGames .nvc-option{
-      display:block;
-      width:100%;
-      text-align:left;
-      margin:8px 0;
-      background:white;
-      border:1px solid #ccd6e8
-    }
+   #nvcGames .nvc-option{
+  display:block;
+  width:100%;
+  text-align:left;
+  margin:8px 0;
+  background:white;
+  color:#102a70 !important;
+  font-weight:700;
+  border:1px solid #ccd6e8
+}
     #nvcGames .nvc-primary{
       background:#102a70;
       color:white
