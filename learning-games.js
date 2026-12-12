@@ -17,41 +17,62 @@ const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+const TOTAL_QUESTIONS = 30;
+
 const rand = n => Math.floor(Math.random() * n);
 const pick = a => a[rand(a.length)];
 
 function shuffle(a) {
-  return [...a].sort(() => Math.random() - 0.5);
+  const result = [...a];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = rand(i + 1);
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
 }
 
 function makeQ(question, correct, wrong) {
-  const opts = shuffle([...new Set([String(correct), ...wrong.map(String)])]).slice(0, 4);
-  return [question, opts, opts.indexOf(String(correct))];
+  correct = String(correct);
+  const options = [...new Set([correct, ...wrong.map(String)])];
+
+  const fillers = [
+    "इनमें से कोई नहीं",
+    "सही विकल्प नहीं",
+    "अन्य उत्तर",
+    "इनमें से सभी"
+  ];
+
+  for (const f of fillers) {
+    if (options.length >= 4) break;
+    if (!options.includes(f) && f !== correct) options.push(f);
+  }
+
+  const opts = shuffle(options.slice(0, 4));
+  return [question, opts, opts.indexOf(correct)];
 }
 
 function uniqueQuestions(generator) {
   const result = [];
   const seen = new Set();
 
-  for (let i = 0; result.length < 100 && i < 10000; i++) {
+  for (let i = 0; result.length < TOTAL_QUESTIONS && i < 10000; i++) {
     const q = generator(i);
-    const key = q[0];
-
-    if (!seen.has(key)) {
-      seen.add(key);
+    if (!seen.has(q[0])) {
+      seen.add(q[0]);
       result.push(q);
     }
   }
 
-  if (result.length !== 100) {
-    throw new Error("गेम में 100 अलग प्रश्न नहीं बन पाए।");
+  if (result.length !== TOTAL_QUESTIONS) {
+    throw new Error("गेम में 30 अलग प्रश्न नहीं बन पाए।");
   }
 
   return result;
 }
 
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-const hindi = "अ आ इ ई उ ऊ ऋ ए ऐ ओ औ अं अः क ख ग घ च छ ज झ ट ठ ड ढ त थ द ध न प फ ब भ म य र ल व श ष स ह".split(" ");
+
+const hindi = "अ आ इ ई उ ऊ ऋ ए ऐ ओ औ अं अः क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह क्ष त्र ज्ञ".split(" ");
 
 const englishWords = [
   ["APPLE","सेब"],["BALL","गेंद"],["CAT","बिल्ली"],
@@ -63,11 +84,7 @@ const englishWords = [
   ["FLOWER","फूल"],["RIVER","नदी"],["ORANGE","संतरा"],
   ["BANANA","केला"],["GRAPES","अंगूर"],["PENCIL","पेंसिल"],
   ["ERASER","रबड़"],["WINDOW","खिड़की"],["GARDEN","बगीचा"],
-  ["MOTHER","माता"],["FATHER","पिता"],["SISTER","बहन"],
-  ["BROTHER","भाई"],["FRIEND","मित्र"],["MARKET","बाजार"],
-  ["MONKEY","बंदर"],["TIGER","बाघ"],["LION","शेर"],
-  ["HORSE","घोड़ा"],["ELEPHANT","हाथी"],["TRAIN","रेल"],
-  ["PLANE","विमान"],["CLOUD","बादल"],["RAIN","बारिश"]
+  ["MOTHER","माता"],["FATHER","पिता"],["SISTER","बहन"]
 ];
 
 const pictures = [
@@ -78,33 +95,28 @@ const pictures = [
   ["🥭","आम"],["🍇","अंगूर"],["🍊","संतरा"],
   ["🍉","तरबूज"],["🥕","गाजर"],["🥔","आलू"],
   ["🚗","कार"],["🚌","बस"],["🚲","साइकिल"],
-  ["🚂","रेलगाड़ी"],["✈️","हवाई जहाज"],
-  ["🏠","घर"],["🏫","विद्यालय"],["📚","किताबें"],
-  ["⚽","फुटबॉल"],["🏏","बल्ला"]
+  ["🚂","रेलगाड़ी"],["✈️","हवाई जहाज"],["🏠","घर"],
+  ["🏫","विद्यालय"],["📚","किताबें"],["⚽","फुटबॉल"],
+  ["🏏","बल्ला"],["🌳","पेड़"],["🌻","सूरजमुखी"]
 ];
 
 const synonyms = [
   ["सूरज","रवि"],["जल","पानी"],["आकाश","गगन"],
   ["पृथ्वी","धरती"],["वन","जंगल"],["मित्र","दोस्त"],
   ["घर","मकान"],["आग","अग्नि"],["चंद्रमा","चाँद"],
-  ["वायु","हवा"],["खुशी","प्रसन्नता"],
-  ["सुंदर","खूबसूरत"],["नदी","सरिता"],
-  ["समुद्र","सागर"],["राजा","नरेश"],
-  ["कमल","पंकज"],["पुस्तक","किताब"]
+  ["वायु","हवा"],["खुशी","प्रसन्नता"],["सुंदर","खूबसूरत"],
+  ["नदी","सरिता"],["समुद्र","सागर"],["राजा","नरेश"]
 ];
 
 const antonyms = [
   ["दिन","रात"],["ऊपर","नीचे"],["अच्छा","बुरा"],
   ["बड़ा","छोटा"],["नया","पुराना"],["गर्म","ठंडा"],
   ["सुख","दुःख"],["सत्य","असत्य"],["आगे","पीछे"],
-  ["पास","दूर"],["उजाला","अँधेरा"],
-  ["मोटा","पतला"],["कठिन","सरल"],
-  ["जीत","हार"],["खुला","बंद"],
-  ["मीठा","कड़वा"],["तेज","धीमा"],["अमीर","गरीब"]
+  ["पास","दूर"],["उजाला","अँधेरा"],["मोटा","पतला"],
+  ["कठिन","सरल"],["जीत","हार"],["खुला","बंद"]
 ];
 
 const colors = ["लाल","नीला","हरा","पीला","काला","सफेद","गुलाबी","नारंगी","बैंगनी","भूरा"];
-const shapes = ["गोला","वर्ग","आयत","त्रिभुज","अंडाकार","तारा","अर्धवृत्त"];
 
 const gk = [
   ["भारत की राजधानी क्या है?","नई दिल्ली",["मुंबई","लखनऊ","कोलकाता"]],
@@ -123,16 +135,26 @@ const gk = [
   ["कंप्यूटर का दिमाग किसे कहते हैं?","CPU",["माउस","कीबोर्ड","मॉनिटर"]],
   ["एक दिन में कितने घंटे होते हैं?","24",["12","18","36"]],
   ["एक घंटे में कितने मिनट होते हैं?","60",["30","45","100"]],
-  ["साल में कितने मौसम माने जाते हैं?","मुख्यतः 6",["2","3","12"]],
-  ["पृथ्वी का उपग्रह कौन है?","चंद्रमा",["सूर्य","मंगल","शुक्र"]],
-  ["भारत का राष्ट्रीय गान किसने लिखा?","रवीन्द्रनाथ टैगोर",["प्रेमचंद","महात्मा गांधी","बंकिमचंद्र"]],
-  ["भारत का स्वतंत्रता दिवस कब मनाया जाता है?","15 अगस्त",["26 जनवरी","2 अक्टूबर","14 नवंबर"]]
+  ["पृथ्वी का प्राकृतिक उपग्रह कौन है?","चंद्रमा",["सूर्य","मंगल","शुक्र"]],
+  ["भारत का राष्ट्रगान किसने लिखा?","रवीन्द्रनाथ टैगोर",["प्रेमचंद","महात्मा गांधी","बंकिमचंद्र"]],
+  ["भारत का स्वतंत्रता दिवस कब मनाया जाता है?","15 अगस्त",["26 जनवरी","2 अक्टूबर","14 नवंबर"]],
+  ["भारत का गणतंत्र दिवस कब मनाया जाता है?","26 जनवरी",["15 अगस्त","2 अक्टूबर","5 सितंबर"]],
+  ["भारत की मुद्रा क्या है?","रुपया",["डॉलर","यूरो","पाउंड"]],
+  ["ताजमहल किस शहर में है?","आगरा",["दिल्ली","जयपुर","लखनऊ"]],
+  ["भारत का सबसे बड़ा राज्य क्षेत्रफल के अनुसार कौन है?","राजस्थान",["उत्तर प्रदेश","बिहार","गोवा"]],
+  ["किस ग्रह को लाल ग्रह कहते हैं?","मंगल",["शुक्र","बुध","शनि"]],
+  ["सौरमंडल का सबसे बड़ा ग्रह कौन है?","बृहस्पति",["पृथ्वी","मंगल","बुध"]],
+  ["भारत का राष्ट्रीय वृक्ष कौन-सा है?","बरगद",["नीम","आम","पीपल"]],
+  ["किस खेल में बल्ले का उपयोग होता है?","क्रिकेट",["फुटबॉल","कबड्डी","हॉकी"]],
+  ["किस जानवर को रेगिस्तान का जहाज कहते हैं?","ऊँट",["घोड़ा","हाथी","गाय"]],
+  ["किस दिन को शिक्षक दिवस मनाया जाता है?","5 सितंबर",["14 नवंबर","15 अगस्त","2 अक्टूबर"]],
+  ["भारत के पहले प्रधानमंत्री कौन थे?","जवाहरलाल नेहरू",["महात्मा गांधी","सरदार पटेल","डॉ. राजेंद्र प्रसाद"]]
 ];
 
 function mathGame() {
   return uniqueQuestions(i => {
-    const a = 2 + (i * 7 % 90);
-    const b = 2 + (i * 11 % 40);
+    const a = 5 + i * 3;
+    const b = 2 + i;
     const type = i % 4;
     let q, ans;
 
@@ -143,91 +165,88 @@ function mathGame() {
       ans = a;
       q = `${a + b} - ${b} कितना होगा?`;
     } else if (type === 2) {
-      const x = 2 + i % 12;
-      const y = 2 + Math.floor(i / 12) % 10;
+      const x = 2 + i % 10;
+      const y = 2 + Math.floor(i / 10);
       ans = x * y;
       q = `${x} × ${y} कितना होगा?`;
     } else {
       const d = 2 + i % 8;
-      ans = 2 + i % 20;
+      ans = 3 + i;
       q = `${ans * d} ÷ ${d} कितना होगा?`;
     }
 
-    return makeQ(q, ans, [ans + 2, ans + 5, ans + 7]);
+    return makeQ(q, ans, [ans + 2, ans + 5, Math.max(0, ans - 2)]);
   });
 }
 
 function abcGame() {
   return uniqueQuestions(i => {
-    const n = i % 25;
-    const v = Math.floor(i / 25);
-    const correct = letters[n + 1];
+    let q, correct;
 
-    const q = v % 2 === 0
-      ? `${letters[n]} के बाद कौन-सा अक्षर आता है? प्रश्न ${v + 1}`
-      : `${correct} से पहले कौन-सा अक्षर आता है? प्रश्न ${v + 1}`;
+    if (i < 25) {
+      q = `${letters[i]} के बाद कौन-सा अक्षर आता है?`;
+      correct = letters[i + 1];
+    } else {
+      const n = i - 24;
+      q = `${letters[n]} से पहले कौन-सा अक्षर आता है?`;
+      correct = letters[n - 1];
+    }
 
     return makeQ(q, correct, [
-      letters[(n + 2) % 26],
-      letters[(n + 3) % 26],
-      letters[(n + 4) % 26]
+      letters[(letters.indexOf(correct) + 2) % 26],
+      letters[(letters.indexOf(correct) + 3) % 26],
+      letters[(letters.indexOf(correct) + 4) % 26]
     ]);
   });
 }
 
 function spellingGame() {
   return uniqueQuestions(i => {
-    const w = englishWords[i % englishWords.length][0];
-    const variation = Math.floor(i / englishWords.length) + 1;
+    const w = englishWords[i][0];
     const wrong = w.split("").reverse().join("");
-
     return makeQ(
-      `"${w}" की सही spelling चुनें। प्रश्न ${variation}`,
+      `"${w}" की सही spelling चुनें।`,
       w,
-      [wrong, w + "S", w + "E"]
+      [wrong, w + "S", w.slice(0, -1)]
     );
   });
 }
 
 function hindiGame() {
   return uniqueQuestions(i => {
-    const n = i % (hindi.length - 1);
+    const n = i;
     const correct = hindi[n + 1];
-    const variation = Math.floor(i / (hindi.length - 1)) + 1;
 
     return makeQ(
-      `"${hindi[n]}" के बाद कौन-सा अक्षर आता है? प्रश्न ${variation}`,
+      `"${hindi[n]}" के बाद कौन-सा अक्षर आता है?`,
       correct,
-      [hindi[(n + 2) % hindi.length], hindi[(n + 3) % hindi.length], hindi[(n + 4) % hindi.length]]
+      [hindi[n + 2], hindi[n + 3], hindi[n + 4]]
     );
   });
 }
 
 function tableGame() {
   return uniqueQuestions(i => {
-    const a = 2 + i % 19;
-    const b = 2 + Math.floor(i / 19);
+    const a = 2 + i % 10;
+    const b = 1 + Math.floor(i / 10);
     const ans = a * b;
 
     return makeQ(
       `${a} का ${b} से गुणा कितना होगा?`,
       ans,
-      [ans + a, ans + b, ans + 5]
+      [ans + a, ans + b + 1, ans + 5]
     );
   });
 }
 
 function pictureGame() {
   return uniqueQuestions(i => {
-    const p = pictures[i % pictures.length];
-    const variation = Math.floor(i / pictures.length) + 1;
-    const wrong = shuffle(pictures.filter(x => x[1] !== p[1])).slice(0, 3).map(x => x[1]);
+    const p = pictures[i];
+    const wrong = shuffle(
+      pictures.filter(x => x[1] !== p[1])
+    ).slice(0, 3).map(x => x[1]);
 
-    return makeQ(
-      `${p[0]} यह कौन-सी चीज है? प्रश्न ${variation}`,
-      p[1],
-      wrong
-    );
+    return makeQ(`${p[0]} यह कौन-सी चीज है?`, p[1], wrong);
   });
 }
 
@@ -246,12 +265,11 @@ function memoryGame() {
   ];
 
   return uniqueQuestions(i => {
-    const s = sequences[i % sequences.length];
-    const n = i % 3;
-    const variation = Math.floor(i / sequences.length) + 1;
+    const s = sequences[i % 10];
+    const n = Math.floor(i / 10);
 
     return makeQ(
-      `${s.join(" – ")} में ${n + 1}वें स्थान पर क्या है? प्रश्न ${variation}`,
+      `${s.join(" – ")} में ${n + 1}वें स्थान पर क्या है?`,
       s[n],
       s.filter(x => x !== s[n]).concat(["अन्य"])
     );
@@ -260,17 +278,18 @@ function memoryGame() {
 
 function matchingGame() {
   return uniqueQuestions(i => {
-    const isSyn = i % 2 === 0;
+    const isSyn = i < 15;
+    const p = isSyn ? synonyms[i] : antonyms[i - 15];
     const list = isSyn ? synonyms : antonyms;
-    const p = list[i % list.length];
-    const variation = Math.floor(i / list.length) + 1;
 
-    const wrong = shuffle(list.filter(x => x[1] !== p[1])).slice(0, 3).map(x => x[1]);
+    const wrong = shuffle(
+      list.filter(x => x[1] !== p[1])
+    ).slice(0, 3).map(x => x[1]);
 
     return makeQ(
       isSyn
-        ? `"${p[0]}" का समान अर्थ वाला शब्द चुनें। प्रश्न ${variation}`
-        : `"${p[0]}" का विलोम शब्द चुनें। प्रश्न ${variation}`,
+        ? `"${p[0]}" का समान अर्थ वाला शब्द चुनें।`
+        : `"${p[0]}" का विलोम शब्द चुनें।`,
       p[1],
       wrong
     );
@@ -278,58 +297,66 @@ function matchingGame() {
 }
 
 function colorGame() {
+  const colorQuestions = [
+    ["घास का सामान्य रंग क्या है?","हरा"],
+    ["दूध का रंग क्या है?","सफेद"],
+    ["कोयले का रंग क्या है?","काला"],
+    ["साफ आसमान सामान्यतः कैसा दिखता है?","नीला"],
+    ["पके टमाटर का रंग क्या होता है?","लाल"],
+    ["नींबू का सामान्य रंग क्या होता है?","पीला"],
+    ["गुलाब का एक सामान्य रंग कौन-सा है?","गुलाबी"],
+    ["गाजर का सामान्य रंग क्या होता है?","नारंगी"],
+    ["बैंगन का सामान्य रंग क्या होता है?","बैंगनी"],
+    ["चॉकलेट का सामान्य रंग क्या होता है?","भूरा"],
+    ["बर्फ का रंग कैसा दिखाई देता है?","सफेद"],
+    ["पत्तियों का सामान्य रंग क्या है?","हरा"],
+    ["कोयले की राख का रंग कैसा हो सकता है?","काला"],
+    ["संतरे का सामान्य रंग क्या है?","नारंगी"],
+    ["पके आम का एक सामान्य रंग क्या हो सकता है?","पीला"]
+  ];
+
+  const shapeQuestions = [
+    ["तीन भुजाओं वाली आकृति कौन-सी है?","त्रिभुज"],
+    ["चार बराबर भुजाओं वाली आकृति कौन-सी है?","वर्ग"],
+    ["गेंद जैसी आकृति को क्या कहते हैं?","गोला"],
+    ["अंडे जैसी आकृति कौन-सी है?","अंडाकार"],
+    ["आमने-सामने की भुजाएँ बराबर वाली आकृति कौन-सी है?","आयत"],
+    ["तारे जैसी आकृति को क्या कहते हैं?","तारा"],
+    ["आधे गोले जैसी आकृति क्या कहलाती है?","अर्धवृत्त"],
+    ["वर्ग में कितनी भुजाएँ होती हैं?","चार"],
+    ["त्रिभुज में कितनी भुजाएँ होती हैं?","तीन"],
+    ["आयत में कितने कोने होते हैं?","चार"],
+    ["गोले का उदाहरण क्या है?","गेंद"],
+    ["घड़ी का सामान्य आकार कैसा हो सकता है?","गोल"],
+    ["रोटी का सामान्य आकार कैसा होता है?","गोल"],
+    ["किताब का पन्ना सामान्यतः किस आकार का होता है?","आयत"],
+    ["सड़क संकेत में तीन कोनों वाली आकृति कौन-सी है?","त्रिभुज"]
+  ];
+
   return uniqueQuestions(i => {
-    if (i % 2 === 0) {
-      const examples = [
-        ["घास का सामान्य रंग क्या है?","हरा"],
-        ["दूध का रंग क्या है?","सफेद"],
-        ["कोयले का रंग क्या है?","काला"],
-        ["साफ आसमान सामान्यतः कैसा दिखता है?","नीला"],
-        ["पके टमाटर का रंग क्या होता है?","लाल"],
-        ["नींबू का सामान्य रंग क्या होता है?","पीला"]
-      ];
-
-      const p = examples[Math.floor(i / 2) % examples.length];
-      const v = Math.floor(i / 12) + 1;
-
+    if (i < 15) {
+      const p = colorQuestions[i];
       return makeQ(
-        `${p[0]} प्रश्न ${v}`,
+        p[0],
         p[1],
         shuffle(colors.filter(x => x !== p[1])).slice(0, 3)
       );
     }
 
-    const s = shapes[Math.floor(i / 2) % shapes.length];
-    const descriptions = {
-      "गोला":"गेंद जैसी आकृति",
-      "वर्ग":"चार बराबर भुजाओं वाली आकृति",
-      "आयत":"आमने-सामने की भुजाएँ बराबर",
-      "त्रिभुज":"तीन भुजाओं वाली आकृति",
-      "अंडाकार":"अंडे जैसी आकृति",
-      "तारा":"तारे जैसी आकृति",
-      "अर्धवृत्त":"आधे गोले जैसी आकृति"
-    };
-
-    const v = Math.floor(i / 14) + 1;
-
+    const p = shapeQuestions[i - 15];
+    const shapeOptions = ["त्रिभुज","वर्ग","गोला","आयत","अंडाकार","तारा","अर्धवृत्त","चार","तीन","गेंद"];
     return makeQ(
-      `${descriptions[s]} कौन-सी आकृति है? प्रश्न ${v}`,
-      s,
-      shuffle(shapes.filter(x => x !== s)).slice(0, 3)
+      p[0],
+      p[1],
+      shuffle(shapeOptions.filter(x => x !== p[1])).slice(0, 3)
     );
   });
 }
 
 function gkGame() {
   return uniqueQuestions(i => {
-    const p = gk[i % gk.length];
-    const v = Math.floor(i / gk.length) + 1;
-
-    return makeQ(
-      `${p[0]} प्रश्न ${v}`,
-      p[1],
-      p[2]
-    );
+    const p = gk[i];
+    return makeQ(p[0], p[1], p[2]);
   });
 }
 
@@ -508,14 +535,14 @@ function menu(root) {
   root.innerHTML = `
     <div class="nvc-box">
       <h2>🎮 खेल-खेल में पढ़ाई</h2>
-      <p class="nvc-muted">हर गेम में 100 प्रश्न हैं।</p>
+      <p class="nvc-muted">हर गेम में 30 अलग-अलग प्रश्न हैं।</p>
       ${soundMarkup()}
       <div class="nvc-grid">
         ${games.map((g, i) => `
           <button class="nvc-card" data-game="${i}">
             <div style="font-size:26px">${g.icon}</div>
             ${g.title}
-            <small style="display:block">100 प्रश्न</small>
+            <small style="display:block">30 प्रश्न</small>
           </button>
         `).join("")}
       </div>
@@ -558,7 +585,7 @@ function showQuestion() {
     <div class="nvc-box">
       <h3>${current.icon} ${current.title}</h3>
       ${soundMarkup()}
-      <p class="nvc-muted">प्रश्न ${index + 1} / 100</p>
+      <p class="nvc-muted">प्रश्न ${index + 1} / ${TOTAL_QUESTIONS}</p>
       ${liveScoreMarkup()}
       <h3>${q[0]}</h3>
       <div id="nvcOptions">
@@ -637,9 +664,9 @@ async function finishGame() {
         <div class="nvc-score-item nvc-correct">✅ सही: ${finalScore}</div>
         <div class="nvc-score-item nvc-wrong">❌ गलत: ${finalWrong}</div>
         <div class="nvc-score-item">📝 हल किए: ${finalAttempted}</div>
-        <div class="nvc-score-item">🏆 कुल प्रश्न: 100</div>
+        <div class="nvc-score-item">🏆 कुल प्रश्न: ${TOTAL_QUESTIONS}</div>
       </div>
-      <p>${finalScore >= 80 ? "शानदार प्रदर्शन!" : "अच्छी कोशिश! अभ्यास जारी रखें।"}</p>
+      <p>${finalScore >= 24 ? "शानदार प्रदर्शन!" : "अच्छी कोशिश! अभ्यास जारी रखें।"}</p>
       ${soundMarkup()}
       <button id="nvcAgain" class="nvc-primary">फिर से खेलें</button>
       <button id="nvcBack">सभी खेल</button>
@@ -656,7 +683,7 @@ async function finishGame() {
           score: finalScore,
           wrong: finalWrong,
           attempted: finalAttempted,
-          total: 100,
+          total: TOTAL_QUESTIONS,
           playedAt: new Date().toISOString()
         })
       });
