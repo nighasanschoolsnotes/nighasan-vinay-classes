@@ -1771,7 +1771,14 @@ ${attendance.map(x=>`<div class="item">${safe(x.date)} — ${x.status==="P"?"उ
 <h3>टेस्ट रिजल्ट</h3>
 ${results.map(x=>`<div class="item">${safe(x.subject)} | ${safe(x.test)}<br>प्राप्तांक: ${safe(x.obtained)} / ${safe(x.total)}<br>तारीख: ${safe(x.date)}</div>`).join("")||"अभी रिजल्ट नहीं है।"}
 
-<h3>मेरे Score Cards</h3>`;
+
+html+=`
+<div class="item">
+<button type="button" class="secondary no-print" id="toggleScoreResults">
+Score Card देखने के लिए यहाँ क्लिक करें
+</button>
+<div id="studentScoreResults" class="hidden">
+`;
 
 if(scores.length){
 scores.forEach((c,i)=>{
@@ -1782,7 +1789,16 @@ html+=`<div class="item">${resultCardHTML(d,c,"score")}
 html+=`<div class="item">अभी Score Card उपलब्ध नहीं है।</div>`;
 }
 
-html+=`<h3>मेरे Final Result Cards</h3>`;
+html+=`
+</div>
+</div>
+
+<div class="item">
+<button type="button" class="secondary no-print" id="toggleFinalResults">
+Final Result देखने के लिए यहाँ क्लिक करें
+</button>
+<div id="studentFinalResults" class="hidden">
+`;
 
 if(finals.length){
 finals.forEach((c,i)=>{
@@ -1792,6 +1808,11 @@ html+=`<div class="item">${resultCardHTML(d,c,"final")}
 }else{
 html+=`<div class="item">अभी Final Result उपलब्ध नहीं है।</div>`;
 }
+
+html+=`
+</div>
+</div>
+`;
 
 html+=`
 <h3>फीस विवरण</h3>
