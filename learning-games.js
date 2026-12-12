@@ -142,6 +142,15 @@ function addStyles() {
   font-weight:700;
   border:1px solid #ccd6e8
 }
+#nvcGames .nvc-option,
+#nvcGames .nvc-option *{
+  color:#102a70 !important;
+  -webkit-text-fill-color:#102a70 !important;
+  background-color:#ffffff !important;
+  font-size:18px !important;
+  font-weight:700 !important;
+  opacity:1 !important;
+}
     #nvcGames .nvc-primary{
       background:#102a70;
       color:white
