@@ -1747,6 +1747,7 @@ alert("त्रुटि: "+err.message);
 };
 
 /* STUDENT DASHBOARD */
+
 function renderStudent(d){
 const payments=d.payments||[];
 const attendance=d.attendance||[];
@@ -1770,7 +1771,7 @@ ${attendance.map(x=>`<div class="item">${safe(x.date)} — ${x.status==="P"?"उ
 
 <h3>टेस्ट रिजल्ट</h3>
 ${results.map(x=>`<div class="item">${safe(x.subject)} | ${safe(x.test)}<br>प्राप्तांक: ${safe(x.obtained)} / ${safe(x.total)}<br>तारीख: ${safe(x.date)}</div>`).join("")||"अभी रिजल्ट नहीं है।"}
-
+`;
 
 html+=`
 <div class="item">
@@ -1800,21 +1801,27 @@ Final Result देखने के लिए यहाँ क्लिक क�
 <div id="studentFinalResults" class="hidden">
 `;
 
-<h3>टेस्ट रिजल्ट</h3>
-${results.map(x=>`<div class="item">${safe(x.subject)} | ${safe(x.test)}<br>प्राप्तांक: ${safe(x.obtained)} / ${safe(x.total)}<br>तारीख: ${safe(x.date)}</div>`).join("")||"अभी रिजल्ट नहीं है।"}
-`;
+if(finals.length){
+finals.forEach((c,i)=>{
+html+=`<div class="item">${resultCardHTML(d,c,"final")}
+<button class="success no-print" data-student-final="${i}">Final Result प्रिंट / PDF करें</button></div>`;
+});
+}else{
+html+=`<div class="item">अभी Final Result उपलब्ध नहीं है।</div>`;
+}
 
 html+=`
-<div class="item">
+</div>
+</div>
 
-html+=`
 <h3>फीस विवरण</h3>
 <div class="item">
 <b>कुल फीस:</b> ₹${safe(d.fee||0)}<br>
 <b>जमा फीस:</b> ₹${safe(d.paid||0)}<br>
 <b>बाकी फीस:</b> ₹${due}
 </div>
-<h3>मेरी फीस रसीदें</h3>`;
+<h3>मेरी फीस रसीदें</h3>
+`;
 
 if(payments.length){
 payments.forEach((p,i)=>{
@@ -1832,12 +1839,15 @@ html+=`<div class="item">अभी भुगतान रिकॉर्ड न�
 }
 
 $("myRecord").innerHTML=html;
- window.dispatchEvent(new CustomEvent("nvc-student-ready",{
-  detail:d
+
+window.dispatchEvent(new CustomEvent("nvc-student-ready",{
+detail:d
 }));
+
 $("myRecord").onclick=e=>{
 const b=e.target.closest("button");
 if(!b||!currentStudent)return;
+
 if(b.id==="toggleScoreResults"){
 const box=$("studentScoreResults");
 if(box.classList.contains("hidden")){
@@ -1879,6 +1889,7 @@ if(payment)printReceipt(currentStudent,payment);
 };
 
 }
+
 
 /* SERVICE WORKER */
 if("serviceWorker" in navigator){
