@@ -1818,9 +1818,8 @@ html+=`<div class="item">अभी भुगतान रिकॉर्ड न�
 }
 
 $("myRecord").innerHTML=html;
-}
-window.dispatchEvent(new CustomEvent("nvc-student-ready",{
-detail:d
+ window.dispatchEvent(new CustomEvent("nvc-student-ready",{
+  detail:d
 }));
 $("myRecord").onclick=e=>{
 const b=e.target.closest("button");
