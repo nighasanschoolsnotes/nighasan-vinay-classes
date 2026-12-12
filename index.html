@@ -1845,7 +1845,6 @@ $("myRecord").innerHTML=html;
 $("myRecord").onclick=e=>{
 const b=e.target.closest("button");
 if(!b||!currentStudent)return;
-
 if(b.id==="toggleScoreResults"){
 const box=$("studentScoreResults");
 if(box.classList.contains("hidden")){
