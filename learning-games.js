@@ -241,12 +241,24 @@ function renderQuestion() {
       <h3>${q[0]}</h3>
 
       <div id="nvcOptions">
-        ${q[1].map((option, i) => `
-          <button class="nvc-option" data-answer="${i}">
-            ${option}
-          </button>
-        `).join("")}
-      </div>
+  ${q[1].map((option, i) => `
+    <button
+      type="button"
+      class="nvc-option"
+      data-answer="${i}"
+      style="color:#102a70 !important;
+      -webkit-text-fill-color:#102a70 !important;
+      background:#ffffff !important;
+      font-size:20px !important;
+      font-weight:bold !important;
+      min-height:65px;">
+      <span style="color:#102a70 !important;
+      -webkit-text-fill-color:#102a70 !important;">
+        ${option}
+      </span>
+    </button>
+  `).join("")}
+</div>
 
       <p id="nvcFeedback" aria-live="polite"></p>
 
