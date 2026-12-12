@@ -1846,6 +1846,30 @@ $("myRecord").onclick=e=>{
 const b=e.target.closest("button");
 if(!b||!currentStudent)return;
 
+if(b.id==="toggleScoreResults"){
+const box=$("studentScoreResults");
+if(box.classList.contains("hidden")){
+show("studentScoreResults");
+b.textContent="Score Card छिपाएँ";
+}else{
+hide("studentScoreResults");
+b.textContent="Score Card देखने के लिए यहाँ क्लिक करें";
+}
+return;
+}
+
+if(b.id==="toggleFinalResults"){
+const box=$("studentFinalResults");
+if(box.classList.contains("hidden")){
+show("studentFinalResults");
+b.textContent="Final Result छिपाएँ";
+}else{
+hide("studentFinalResults");
+b.textContent="Final Result देखने के लिए यहाँ क्लिक करें";
+}
+return;
+}
+
 if(b.dataset.studentScore!==undefined){
 const card=currentStudent.scoreCards?.[Number(b.dataset.studentScore)];
 if(card)printOneCard(currentStudent,card,"score");
