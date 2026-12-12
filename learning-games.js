@@ -1,4 +1,3 @@
-
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, doc, arrayUnion, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
@@ -17,184 +16,393 @@ const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const games = [
-  { title: "गणित की गणना", icon: "🔢", questions: [
-    ["5 + 3 = ?", ["7","8","9"], 1],
-    ["12 - 4 = ?", ["6","8","9"], 1],
-    ["3 × 4 = ?", ["7","12","14"], 1],
-    ["20 ÷ 5 = ?", ["2","4","5"], 1],
-    ["15 + 10 = ?", ["20","25","30"], 1]
-  ]},
-  { title: "ABCD पहचानो", icon: "🔤", questions: [
-    ["A के बाद कौन-सा अक्षर आता है?", ["B","C","D"], 0],
-    ["D से पहले कौन-सा अक्षर है?", ["B","C","E"], 1],
-    ["अंग्रेजी वर्णमाला का पहला अक्षर?", ["Z","A","M"], 1],
-    ["कौन-सा एक स्वर है?", ["B","E","T"], 1],
-    ["C के बाद कौन आता है?", ["D","A","F"], 0]
-  ]},
-  { title: "Spelling बनाओ", icon: "📝", questions: [
-    ["CAT की सही spelling चुनें", ["CTA","CAT","ACT"], 1],
-    ["BOOK की सही spelling चुनें", ["BOOK","BOKO","BOOkK"], 0],
-    ["APPLE की सही spelling चुनें", ["APLE","APPLE","EPPAL"], 1],
-    ["SCHOOL की सही spelling चुनें", ["SCOOL","SCHOOL","SHCOOL"], 1],
-    ["MANGO की सही spelling चुनें", ["MANGO","MANOG","MAGNO"], 0]
-  ]},
-  { title: "हिंदी वर्णमाला", icon: "अ", questions: [
-    ["अ के बाद कौन-सा स्वर आता है?", ["आ","इ","ई"], 0],
-    ["क के बाद कौन-सा अक्षर आता है?", ["ग","ख","घ"], 1],
-    ["हिंदी का पहला स्वर कौन-सा है?", ["अ","क","च"], 0],
-    ["ट के बाद कौन आता है?", ["ठ","ड","ढ"], 0],
-    ["च के बाद कौन आता है?", ["ज","छ","झ"], 1]
-  ]},
-  { title: "पहाड़ा गेम", icon: "✖️", questions: [
-    ["2 × 5 = ?", ["10","12","15"], 0],
-    ["3 × 4 = ?", ["7","12","14"], 1],
-    ["5 × 6 = ?", ["25","30","35"], 1],
-    ["4 × 4 = ?", ["12","16","20"], 1],
-    ["10 × 3 = ?", ["13","30","33"], 1]
-  ]},
-  { title: "तस्वीर पहचानो", icon: "🖼️", questions: [
-    ["🐘 यह कौन-सा जानवर है?", ["हाथी","घोड़ा","बिल्ली"], 0],
-    ["🍎 यह कौन-सा फल है?", ["केला","सेब","आम"], 1],
-    ["🐟 यह क्या है?", ["मछली","पक्षी","कुत्ता"], 0],
-    ["🌞 यह क्या है?", ["चाँद","तारा","सूरज"], 2],
-    ["🚗 यह क्या है?", ["बस","कार","साइकिल"], 1]
-  ]},
-  { title: "याददाश्त गेम", icon: "🧠", questions: [
-    ["पहला रंग लाल था। कौन-सा रंग था?", ["नीला","लाल","हरा"], 1],
-    ["आम, सेब, केला। दूसरा फल?", ["आम","सेब","केला"], 1],
-    ["2, 4, 6। आखिरी संख्या?", ["4","6","8"], 1],
-    ["A, B, C। बीच का अक्षर?", ["A","B","C"], 1],
-    ["सोमवार, मंगलवार, बुधवार। पहला दिन?", ["सोमवार","मंगलवार","बुधवार"], 0]
-  ]},
-  { title: "शब्द मिलान", icon: "🔗", questions: [
-    ["सूरज का समान अर्थ वाला शब्द?", ["रवि","जल","पेड़"], 0],
-    ["दिन का उल्टा शब्द?", ["सुबह","रात","दोपहर"], 1],
-    ["जल का अर्थ क्या है?", ["आग","पानी","हवा"], 1],
-    ["राजा का स्त्रीलिंग?", ["रानी","राजकुमारी","महाराजा"], 0],
-    ["पुस्तक का दूसरा शब्द?", ["किताब","कलम","कागज"], 0]
-  ]},
-  { title: "रंग और आकृति", icon: "🎨", questions: [
-    ["घास का रंग क्या होता है?", ["लाल","हरा","नीला"], 1],
-    ["आसमान सामान्यतः किस रंग का दिखता है?", ["नीला","पीला","काला"], 0],
-    ["गेंद जैसी आकृति?", ["वर्ग","त्रिभुज","गोला"], 2],
-    ["तीन भुजाओं वाली आकृति?", ["वृत्त","त्रिभुज","वर्ग"], 1],
-    ["दूध का रंग?", ["सफेद","हरा","लाल"], 0]
-  ]},
-  { title: "सामान्य ज्ञान", icon: "🌍", questions: [
-    ["भारत की राजधानी क्या है?", ["मुंबई","नई दिल्ली","लखनऊ"], 1],
-    ["राष्ट्रीय पक्षी कौन है?", ["मोर","तोता","कबूतर"], 0],
-    ["एक सप्ताह में कितने दिन होते हैं?", ["5","6","7"], 2],
-    ["साल में कितने महीने होते हैं?", ["10","12","11"], 1],
-    ["भारत का राष्ट्रीय पशु कौन है?", ["शेर","बाघ","हाथी"], 1]
-  ]}
+const R = n => Math.floor(Math.random() * n);
+const P = a => a[R(a.length)];
+
+const S = a => {
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--) {
+    let j = R(i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+const Q = (q, opts, correct) => {
+  let answer = String(opts[correct]);
+  let o = S(opts.map(String));
+  return [q, o, o.indexOf(answer)];
+};
+
+const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+const hv = ["अ","आ","इ","ई","उ","ऊ","ऋ","ए","ऐ","ओ","औ","अं","अः"];
+const hc = "क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह".split(" ");
+
+const words = [
+"APPLE","BALL","CAT","DOG","BOOK","PEN","SUN","MOON",
+"TREE","FISH","BIRD","MILK","WATER","SCHOOL","MANGO",
+"TABLE","CHAIR","HOUSE","FLOWER","RIVER","ORANGE",
+"BANANA","GRAPES","PENCIL","ERASER","WINDOW","GARDEN",
+"MOTHER","FATHER","SISTER","BROTHER","FRIEND","MARKET",
+"MONKEY","TIGER","LION","HORSE","ELEPHANT","TRAIN",
+"PLANE","CLOUD","RAIN","STAR","EARTH","GREEN","BLACK",
+"WHITE","YELLOW","PURPLE","PINK","BROWN","CIRCLE",
+"SQUARE","TRIANGLE","MONDAY","SUNDAY","SUMMER","WINTER",
+"COMPUTER","TEACHER","STUDENT","COUNTRY","VILLAGE",
+"FAMILY","DOCTOR","NURSE","POLICE","GUITAR","CRICKET",
+"FOOTBALL","KITCHEN","BEDROOM","PICTURE","LIBRARY","PAPER"
 ];
 
-let currentGame = null;
-let questionIndex = 0;
-let score = 0;
-let answered = false;
+const pics = [
+["🐘","हाथी"],["🐎","घोड़ा"],["🐈","बिल्ली"],
+["🐕","कुत्ता"],["🐄","गाय"],["🦁","शेर"],
+["🐅","बाघ"],["🐒","बंदर"],["🐟","मछली"],
+["🐦","पक्षी"],["🍎","सेब"],["🍌","केला"],
+["🥭","आम"],["🍇","अंगूर"],["🍊","संतरा"],
+["🍉","तरबूज"],["🥕","गाजर"],["🥔","आलू"],
+["🚗","कार"],["🚌","बस"],["🚲","साइकिल"],
+["🚂","रेलगाड़ी"],["✈️","हवाई जहाज"],
+["🏠","घर"],["🏫","विद्यालय"],["📚","किताबें"],
+["⚽","फुटबॉल"],["🏏","बल्ला"]
+];
 
-function getClassNumber(value) {
-  const match = String(value || "").match(/\d+/);
-  return match ? Number(match[0]) : 0;
+const syn = [
+["सूरज","रवि"],["जल","पानी"],["आकाश","गगन"],
+["पृथ्वी","धरती"],["वन","जंगल"],["मित्र","दोस्त"],
+["घर","मकान"],["आग","अग्नि"],["चंद्रमा","चाँद"],
+["वायु","हवा"],["खुशी","प्रसन्नता"],
+["सुंदर","खूबसूरत"],["नदी","सरिता"],
+["समुद्र","सागर"],["राजा","नरेश"],
+["कमल","पंकज"],["पुस्तक","किताब"]
+];
+
+const ant = [
+["दिन","रात"],["ऊपर","नीचे"],["अच्छा","बुरा"],
+["बड़ा","छोटा"],["नया","पुराना"],["गर्म","ठंडा"],
+["सुख","दुःख"],["सत्य","असत्य"],["आगे","पीछे"],
+["पास","दूर"],["उजाला","अँधेरा"],
+["मोटा","पतला"],["कठिन","सरल"],
+["जीत","हार"],["खुला","बंद"],
+["मीठा","कड़वा"],["तेज","धीमा"],["अमीर","गरीब"]
+];
+
+const gk = [
+["भारत की राजधानी क्या है?",["नई दिल्ली","मुंबई","लखनऊ"],0],
+["भारत का राष्ट्रीय पक्षी कौन है?",["मोर","तोता","कबूतर"],0],
+["भारत का राष्ट्रीय पशु कौन है?",["बाघ","शेर","हाथी"],0],
+["एक सप्ताह में कितने दिन होते हैं?",["7","5","6"],0],
+["एक वर्ष में कितने महीने होते हैं?",["12","10","11"],0],
+["सूर्य किस दिशा से निकलता है?",["पूर्व","पश्चिम","उत्तर"],0],
+["भारत का राष्ट्रीय फूल कौन-सा है?",["कमल","गुलाब","गेंदा"],0],
+["पानी का रासायनिक सूत्र क्या है?",["H₂O","CO₂","O₂"],0],
+["हम किस ग्रह पर रहते हैं?",["पृथ्वी","मंगल","बृहस्पति"],0],
+["इंद्रधनुष में कितने रंग होते हैं?",["7","5","8"],0],
+["सबसे बड़ा स्थलीय जानवर कौन है?",["हाथी","घोड़ा","ऊँट"],0],
+["मानव शरीर में रक्त पंप कौन करता है?",["हृदय","फेफड़े","मस्तिष्क"],0],
+["भारत का राष्ट्रीय फल कौन-सा है?",["आम","सेब","केला"],0],
+["कंप्यूटर का दिमाग किसे कहते हैं?",["CPU","माउस","कीबोर्ड"],0]
+];
+
+const colors = [
+"लाल","नीला","हरा","पीला","काला",
+"सफेद","गुलाबी","नारंगी","बैंगनी","भूरा"
+];
+
+const shapes = [
+"गोला","वर्ग","आयत","त्रिभुज",
+"अंडाकार","तारा","अर्धवृत्त"
+];
+
+function math() {
+  return Array.from({length:500},(_,i)=>{
+    let a=1+R(100),b=1+R(50),x,y,q,ans;
+
+    if(i%4===0){
+      ans=a+b;
+      q=`${a} + ${b} = ?`;
+      x=ans+1;
+      y=Math.max(0,ans-1);
+    } else if(i%4===1){
+      a=Math.max(a,b);
+      b=Math.min(a,b);
+      ans=a-b;
+      q=`${a} - ${b} = ?`;
+      x=ans+1;
+      y=ans+2;
+    } else if(i%4===2){
+      a=1+R(20);
+      b=1+R(12);
+      ans=a*b;
+      q=`${a} × ${b} = ?`;
+      x=ans+1;
+      y=ans+2;
+    } else {
+      b=1+R(10);
+      a=b*(1+R(12));
+      ans=a/b;
+      q=`${a} ÷ ${b} = ?`;
+      x=ans+1;
+      y=Math.max(0,ans-1);
+    }
+
+    return Q(q,[ans,x,y],0);
+  });
 }
 
-function addStyles() {
-  if (document.getElementById("nvcGamesStyle")) return;
+function abc() {
+  return Array.from({length:500},(_,i)=>{
+    let n=R(24);
 
-  const style = document.createElement("style");
-  style.id = "nvcGamesStyle";
-  style.textContent = `
-    #nvcGames{margin-top:18px}
-    #nvcGames .nvc-game-grid{
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
-      gap:10px
-    }
-    #nvcGames button{
-      cursor:pointer;
-      border:0;
-      border-radius:12px;
-      padding:12px;
-      font-size:15px
-    }
-    #nvcGames .nvc-game-card{
-      background:#eef3ff;
-      color:#102a70;
-      font-weight:700;
-      border:1px solid #d5e0ff
-    }
-    #nvcGames .nvc-game-box{
-      background:#f7f9ff;
-      border:1px solid #dce5ff;
-      border-radius:14px;
-      padding:15px;
-      margin-top:12px
-    }
-   #nvcGames .nvc-option{
-  display:block;
-  width:100%;
-  text-align:left;
-  margin:8px 0;
-  background:white;
-  color:#102a70 !important;
-  font-weight:700;
-  border:1px solid #ccd6e8
-}
-#nvcGames .nvc-option,
-#nvcGames .nvc-option *{
-  color:#102a70 !important;
-  -webkit-text-fill-color:#102a70 !important;
-  background-color:#ffffff !important;
-  font-size:18px !important;
-  font-weight:700 !important;
-  opacity:1 !important;
-}
-    #nvcGames .nvc-primary{
-      background:#102a70;
-      color:white
-    }
-    #nvcGames .nvc-muted{
-      color:#526078;
-      font-size:13px
-    }
-  `;
-  document.head.appendChild(style);
+    return i%2
+      ? Q(`${letters[n+1]} से पहले कौन आता है?`,
+        [letters[n],letters[(n+2)%26],letters[(n+3)%26]],0)
+      : Q(`${letters[n]} के बाद कौन आता है?`,
+        [letters[n+1],letters[(n+2)%26],letters[(n+3)%26]],0);
+  });
 }
 
-function mountGames(record) {
-  const cls = getClassNumber(record.cls || record.class);
-  const panel = document.getElementById("studentPanel");
+function spelling() {
+  return Array.from({length:500},(_,i)=>{
+    let w=words[i%words.length];
+    let a=w.split("").reverse().join("");
+    let b=w.slice(1)+w[0];
 
-  if (!panel || cls < 1 || cls > 5) return;
+    if(a===w) a=w+"S";
+    if(b===w) b=w+"E";
 
-  addStyles();
+    return Q(`"${w}" की सही spelling चुनें।`,[w,a,b],0);
+  });
+}
 
-  let root = document.getElementById("nvcGames");
+function hindi() {
+  return Array.from({length:500},(_,i)=>{
+    let a=i%2?hc:hv;
+    let n=R(a.length-1);
 
-  if (!root) {
-    root = document.createElement("div");
-    root.id = "nvcGames";
-    panel.appendChild(root);
+    return Q(`${a[n]} के बाद कौन-सा अक्षर आता है?`,
+      [a[n+1],a[(n+2)%a.length],a[(n+3)%a.length]],0);
+  });
+}
+
+function tables() {
+  return Array.from({length:500},()=>{
+    let a=2+R(18);
+    let b=1+R(12);
+    let v=a*b;
+
+    return Q(`${a} × ${b} = ?`,[v,v+a,Math.max(0,v-b)],0);
+  });
+}
+
+function pictures() {
+  return Array.from({length:500},()=>{
+    let x=P(pics);
+    let d=S(pics.filter(y=>y[1]!==x[1]))
+      .slice(0,2).map(y=>y[1]);
+
+    return Q(`${x[0]} यह क्या है?`,[x[1],...d],0);
+  });
+}
+
+function memory() {
+  let seq=[
+    ["लाल","नीला","हरा"],
+    ["आम","सेब","केला"],
+    ["2","4","6"],
+    ["A","B","C"],
+    ["सोमवार","मंगलवार","बुधवार"],
+    ["गाय","बकरी","घोड़ा"],
+    ["क","ख","ग"],
+    ["जनवरी","फरवरी","मार्च"]
+  ];
+
+  return Array.from({length:500},()=>{
+    let s=P(seq);
+    let n=R(3);
+    let d=S(s.filter(x=>x!==s[n])).slice(0,2);
+
+    return Q(
+      `${s.join(", ")} — ${n+1}वें स्थान पर क्या है?`,
+      [s[n],...d],0
+    );
+  });
+}
+
+function matching() {
+  return Array.from({length:500},(_,i)=>{
+    let list=i%2?syn:ant;
+    let p=P(list);
+    let d=S(list.filter(x=>x[1]!==p[1]))
+      .slice(0,2).map(x=>x[1]);
+
+    return Q(
+      i%2
+        ? `${p[0]} का समान अर्थ वाला शब्द चुनें।`
+        : `${p[0]} का विलोम शब्द चुनें।`,
+      [p[1],...d],0
+    );
+  });
+}
+
+function colorGame() {
+  return Array.from({length:500},(_,i)=>{
+    if(i%2===0){
+      let f=P([
+        ["घास का सामान्य रंग क्या है?","हरा"],
+        ["दूध का रंग क्या है?","सफेद"],
+        ["कोयले का रंग क्या है?","काला"],
+        ["साफ आसमान कैसा दिखता है?","नीला"],
+        ["टमाटर सामान्यतः किस रंग का होता है?","लाल"],
+        ["नींबू सामान्यतः किस रंग का होता है?","पीला"]
+      ]);
+
+      let d=S(colors.filter(x=>x!==f[1])).slice(0,2);
+      return Q(f[0],[f[1],...d],0);
+    }
+
+    let s=P(shapes);
+
+    let desc={
+      "गोला":"गेंद जैसी आकृति",
+      "वर्ग":"चार बराबर भुजाओं वाली आकृति",
+      "आयत":"आमने-सामने की भुजाएँ बराबर",
+      "त्रिभुज":"तीन भुजाओं वाली आकृति",
+      "अंडाकार":"अंडे जैसी आकृति",
+      "तारा":"तारे जैसी आकृति",
+      "अर्धवृत्त":"आधे गोले जैसी आकृति"
+    };
+
+    return Q(
+      `${desc[s]} कौन-सी है?`,
+      [s,...S(shapes.filter(x=>x!==s)).slice(0,2)],
+      0
+    );
+  });
+}
+
+function general() {
+  return Array.from({length:500},(_,i)=>{
+    let q=gk[i%gk.length];
+    return Q(q[0],q[1],q[2]);
+  });
+}
+
+const games = [
+  ["गणित की गणना","🔢",math],
+  ["ABCD पहचानो","🔤",abc],
+  ["Spelling बनाओ","📝",spelling],
+  ["हिंदी वर्णमाला","अ",hindi],
+  ["पहाड़ा गेम","✖️",tables],
+  ["तस्वीर पहचानो","🖼️",pictures],
+  ["याददाश्त गेम","🧠",memory],
+  ["शब्द मिलान","🔗",matching],
+  ["रंग और आकृति","🎨",colorGame],
+  ["सामान्य ज्ञान","🌍",general]
+].map(([title,icon,fn])=>({
+  title,
+  icon,
+  questions:fn()
+}));
+
+let current=null;
+let index=0;
+let score=0;
+let answered=false;
+
+function classNo(v) {
+  let m=String(v||"").match(/\d+/);
+  return m?+m[0]:0;
+}
+
+function styles() {
+  if(document.getElementById("nvcGamesStyle")) return;
+
+  let s=document.createElement("style");
+  s.id="nvcGamesStyle";
+
+  s.textContent=`
+  #nvcGames{margin-top:18px}
+
+  #nvcGames .nvc-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
+    gap:10px
   }
 
-  renderGameMenu(root);
+  #nvcGames button{
+    cursor:pointer;
+    border:0;
+    border-radius:12px;
+    padding:12px;
+    font-size:16px
+  }
+
+  #nvcGames .nvc-card{
+    background:#eef3ff;
+    color:#102a70;
+    font-weight:bold;
+    border:1px solid #d5e0ff
+  }
+
+  #nvcGames .nvc-box{
+    background:#f7f9ff;
+    color:#102a70;
+    border:1px solid #dce5ff;
+    border-radius:14px;
+    padding:15px;
+    margin-top:12px
+  }
+
+  #nvcGames .nvc-option{
+    display:block;
+    width:100%;
+    min-height:62px;
+    text-align:left;
+    margin:8px 0;
+    background:#fff!important;
+    color:#102a70!important;
+    -webkit-text-fill-color:#102a70!important;
+    font-weight:bold;
+    font-size:19px!important;
+    border:1px solid #ccd6e8
+  }
+
+  #nvcGames .nvc-primary{
+    background:#102a70;
+    color:white
+  }
+
+  #nvcGames .nvc-muted{
+    color:#526078;
+    font-size:13px
+  }
+
+  #nvcGames #nvcExit,
+  #nvcGames #nvcBack{
+    background:#e8ebf2;
+    color:#102a70
+  }
+  `;
+
+  document.head.appendChild(s);
 }
 
-function renderGameMenu(root) {
-  root.innerHTML = `
-    <div class="card nvc-game-box">
+function menu(root) {
+  root.innerHTML=`
+    <div class="nvc-box">
       <h2>🎮 खेल-खेल में पढ़ाई</h2>
+
       <p class="nvc-muted">
-        अपनी कक्षा के अनुसार मजेदार खेल खेलें और अंक प्राप्त करें।
+        हर खेल में 500 प्रश्न हैं।
       </p>
 
-      <div class="nvc-game-grid">
-        ${games.map((g, i) => `
-          <button class="nvc-game-card" data-game="${i}">
+      <div class="nvc-grid">
+        ${games.map((g,i)=>`
+          <button class="nvc-card" data-game="${i}">
             <div style="font-size:26px">${g.icon}</div>
             ${g.title}
+            <small style="display:block">500 प्रश्न</small>
           </button>
         `).join("")}
       </div>
@@ -203,175 +411,181 @@ function renderGameMenu(root) {
     </div>
   `;
 
-  root.querySelectorAll("[data-game]").forEach(button => {
-    button.addEventListener("click", () => {
-      startGame(Number(button.dataset.game));
-    });
+  root.querySelectorAll("[data-game]").forEach(b=>{
+    b.onclick=()=>start(+b.dataset.game);
   });
 }
 
-function startGame(index) {
-  currentGame = games[index];
-  questionIndex = 0;
-  score = 0;
-  renderQuestion();
+function start(i) {
+  current=games[i];
+  current.questions=S(current.questions);
+  index=0;
+  score=0;
+  showQ();
 }
 
-function renderQuestion() {
-  const area = document.getElementById("nvcGameArea");
+function showQ() {
+  let area=document.getElementById("nvcGameArea");
 
-  if (!area || !currentGame) return;
+  if(!area||!current) return;
 
-  if (questionIndex >= currentGame.questions.length) {
-    finishGame();
+  if(index>=current.questions.length){
+    finish();
     return;
   }
 
-  answered = false;
-  const q = currentGame.questions[questionIndex];
+  answered=false;
 
-  area.innerHTML = `
-    <div class="nvc-game-box">
-      <h3>${currentGame.icon} ${currentGame.title}</h3>
+  let q=current.questions[index];
+
+  area.innerHTML=`
+    <div class="nvc-box">
+      <h3>${current.icon} ${current.title}</h3>
 
       <p class="nvc-muted">
-        प्रश्न ${questionIndex + 1} / ${currentGame.questions.length}
+        प्रश्न ${index+1} / 500
       </p>
 
       <h3>${q[0]}</h3>
 
       <div id="nvcOptions">
-  ${q[1].map((option, i) => `
-    <button
-      type="button"
-      class="nvc-option"
-      data-answer="${i}"
-      style="color:#102a70 !important;
-      -webkit-text-fill-color:#102a70 !important;
-      background:#ffffff !important;
-      font-size:20px !important;
-      font-weight:bold !important;
-      min-height:65px;">
-      <span style="color:#102a70 !important;
-      -webkit-text-fill-color:#102a70 !important;">
-        ${option}
-      </span>
-    </button>
-  `).join("")}
-</div>
+        ${q[1].map((v,i)=>`
+          <button type="button" class="nvc-option" data-a="${i}">
+            <span>${v}</span>
+          </button>
+        `).join("")}
+      </div>
 
-      <p id="nvcFeedback" aria-live="polite"></p>
+      <p id="nvcFeedback"></p>
 
       <button id="nvcNext" class="nvc-primary" style="display:none">
         अगला प्रश्न
       </button>
 
-      <button id="nvcExit" style="background:#e8ebf2;margin-left:6px">
+      <button id="nvcExit">
         खेल बंद करें
       </button>
     </div>
   `;
 
-  area.querySelectorAll("[data-answer]").forEach(button => {
-    button.addEventListener("click", () => {
-      chooseAnswer(Number(button.dataset.answer));
-    });
+  area.querySelectorAll("[data-a]").forEach(b=>{
+    b.onclick=()=>answer(+b.dataset.a);
   });
 
-  document.getElementById("nvcNext").addEventListener("click", () => {
-    questionIndex++;
-    renderQuestion();
-  });
+  document.getElementById("nvcNext").onclick=()=>{
+    index++;
+    showQ();
+  };
 
-  document.getElementById("nvcExit").addEventListener("click", () => {
-    currentGame = null;
-    renderGameMenu(document.getElementById("nvcGames"));
-  });
+  document.getElementById("nvcExit").onclick=()=>{
+    current=null;
+    menu(document.getElementById("nvcGames"));
+  };
 }
 
-function chooseAnswer(selected) {
-  if (answered) return;
+function answer(n) {
+  if(answered) return;
 
-  answered = true;
-  const q = currentGame.questions[questionIndex];
-  const feedback = document.getElementById("nvcFeedback");
+  answered=true;
 
-  if (selected === q[2]) {
+  let q=current.questions[index];
+  let f=document.getElementById("nvcFeedback");
+
+  if(n===q[2]){
     score++;
-    feedback.textContent = "✅ बहुत अच्छा! सही जवाब।";
-    feedback.style.color = "green";
+    f.textContent="✅ बहुत अच्छा! सही जवाब।";
+    f.style.color="green";
   } else {
-    feedback.textContent = `❌ सही जवाब: ${q[1][q[2]]}`;
-    feedback.style.color = "#b42318";
+    f.textContent=`❌ सही जवाब: ${q[1][q[2]]}`;
+    f.style.color="#b42318";
   }
 
-  document.querySelectorAll("#nvcOptions button").forEach(button => {
-    button.disabled = true;
+  document.querySelectorAll("#nvcOptions button").forEach(b=>{
+    b.disabled=true;
   });
 
-  document.getElementById("nvcNext").style.display = "inline-block";
+  document.getElementById("nvcNext").style.display="inline-block";
 }
 
-async function finishGame() {
-  const area = document.getElementById("nvcGameArea");
+async function finish() {
+  let done=current;
+  let area=document.getElementById("nvcGameArea");
 
-  area.innerHTML = `
-    <div class="nvc-game-box">
+  area.innerHTML=`
+    <div class="nvc-box">
       <h3>🎉 खेल पूरा हुआ!</h3>
-      <h2>${score} / ${currentGame.questions.length} अंक</h2>
-      <p>${score >= 4 ? "शानदार प्रदर्शन!" : "अच्छी कोशिश! अभ्यास जारी रखें।"}</p>
-      <p id="nvcSaveStatus" class="nvc-muted">
-        स्कोर सेव किया जा रहा है...
+
+      <h2>${score} / 500 अंक</h2>
+
+      <p>
+        ${score>=400
+          ?"शानदार प्रदर्शन!"
+          :"अच्छी कोशिश! अभ्यास जारी रखें।"}
       </p>
-      <button id="nvcAgain" class="nvc-primary">फिर से खेलें</button>
-      <button id="nvcBack" style="background:#e8ebf2;margin-left:6px">
+
+      <button id="nvcAgain" class="nvc-primary">
+        फिर से खेलें
+      </button>
+
+      <button id="nvcBack">
         सभी खेल
       </button>
     </div>
   `;
 
-  const gameName = currentGame.title;
+  // स्कोर सेव करने की कोशिश होगी।
+  // सेव न होने पर भी विद्यार्थी को कोई Firebase error नहीं दिखेगा।
+  try {
+    if(auth.currentUser){
+      await updateDoc(
+        doc(db,"students",auth.currentUser.uid),
+        {
+          gameScores:arrayUnion({
+            game:done.title,
+            score,
+            total:500,
+            playedAt:new Date().toISOString()
+          })
+        }
+      );
+    }
+  } catch(e) {
+    console.warn("Game score save skipped",e);
+  }
 
-  const result = {
-    game: gameName,
-    score: score,
-    total: currentGame.questions.length,
-    playedAt: new Date().toISOString()
+  document.getElementById("nvcAgain").onclick=()=>{
+    current=done;
+    current.questions=S(current.questions);
+    index=0;
+    score=0;
+    showQ();
   };
 
-  try {
-    if (!auth.currentUser) {
-      throw new Error("विद्यार्थी लॉगिन नहीं है");
-    }
-
-    await updateDoc(doc(db, "students", auth.currentUser.uid), {
-      gameScores: arrayUnion(result)
-    });
-
-    document.getElementById("nvcSaveStatus").textContent =
-      "✅ आपका स्कोर सेव हो गया।";
-
-  } catch (error) {
-    console.error("Game score save error:", error);
-
-    document.getElementById("nvcSaveStatus").textContent =
-      "स्कोर सेव नहीं हो पाया। Firebase Rules में gameScores की अनुमति जाँचें।";
-  }
-
-  document.getElementById("nvcAgain").addEventListener("click", () => {
-    questionIndex = 0;
-    score = 0;
-    renderQuestion();
-  });
-
-  document.getElementById("nvcBack").addEventListener("click", () => {
-    currentGame = null;
-    renderGameMenu(document.getElementById("nvcGames"));
-  });
+  document.getElementById("nvcBack").onclick=()=>{
+    current=null;
+    menu(document.getElementById("nvcGames"));
+  };
 }
 
-window.addEventListener("nvc-student-ready", event => {
-  if (event.detail) {
-    mountGames(event.detail);
+function mount(record) {
+  let c=classNo(record.cls||record.class);
+  let panel=document.getElementById("studentPanel");
+
+  if(!panel||c<1||c>5) return;
+
+  styles();
+
+  let root=document.getElementById("nvcGames");
+
+  if(!root){
+    root=document.createElement("div");
+    root.id="nvcGames";
+    panel.appendChild(root);
   }
+
+  menu(root);
+}
+
+window.addEventListener("nvc-student-ready",e=>{
+  if(e.detail) mount(e.detail);
 });
