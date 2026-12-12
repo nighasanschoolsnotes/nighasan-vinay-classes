@@ -37,6 +37,7 @@ const Q = (q, opts, correct) => {
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 const hv = ["अ","आ","इ","ई","उ","ऊ","ऋ","ए","ऐ","ओ","औ","अं","अः"];
+
 const hc = "क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह".split(" ");
 
 const words = [
@@ -308,7 +309,125 @@ const games = [
 let current=null;
 let index=0;
 let score=0;
+let wrongScore=0;
+let attempted=0;
 let answered=false;
+
+/* आवाज और हल्का बैकग्राउंड संगीत */
+
+let soundOn=true;
+let audioCtx=null;
+let musicTimer=null;
+let musicStep=0;
+
+function speakGame(message) {
+  if(!soundOn || !("speechSynthesis" in window)) return;
+
+  try {
+    window.speechSynthesis.cancel();
+
+    const speech=new SpeechSynthesisUtterance(message);
+    speech.lang="hi-IN";
+    speech.rate=0.92;
+    speech.pitch=1.05;
+    speech.volume=0.85;
+
+    window.speechSynthesis.speak(speech);
+  } catch(e) {
+    console.warn("Speech unavailable",e);
+  }
+}
+
+function playMusicNote() {
+  if(!soundOn || !audioCtx) return;
+
+  try {
+    const notes=[523.25,659.25,587.33,783.99,659.25,587.33,523.25,440];
+
+    const osc=audioCtx.createOscillator();
+    const gain=audioCtx.createGain();
+    const now=audioCtx.currentTime;
+
+    osc.type="sine";
+    osc.frequency.value=notes[musicStep%notes.length];
+
+    gain.gain.setValueAtTime(0.0001,now);
+    gain.gain.exponentialRampToValueAtTime(0.018,now+0.06);
+    gain.gain.exponentialRampToValueAtTime(0.0001,now+0.32);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now+0.34);
+
+    musicStep++;
+  } catch(e) {
+    console.warn("Music unavailable",e);
+  }
+}
+
+function startGameMusic() {
+  if(!soundOn) return;
+
+  try {
+    const AudioContext=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContext) return;
+
+    if(!audioCtx) audioCtx=new AudioContext();
+
+    if(audioCtx.state==="suspended") audioCtx.resume();
+
+    if(musicTimer) return;
+
+    playMusicNote();
+    musicTimer=setInterval(playMusicNote,650);
+  } catch(e) {
+    console.warn("Audio unavailable",e);
+  }
+}
+
+function stopGameMusic() {
+  if(musicTimer) {
+    clearInterval(musicTimer);
+    musicTimer=null;
+  }
+}
+
+function stopGameSound() {
+  stopGameMusic();
+
+  if("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+function soundButtonMarkup() {
+  return `
+    <button type="button" id="nvcSoundToggle" class="nvc-sound">
+      ${soundOn?"🔊 आवाज़ चालू":"🔇 आवाज़ बंद"}
+    </button>
+  `;
+}
+
+function bindSoundButton(root) {
+  const btn=root.querySelector("#nvcSoundToggle");
+
+  if(!btn) return;
+
+  btn.onclick=()=>{
+    soundOn=!soundOn;
+
+    if(soundOn) {
+      startGameMusic();
+      speakGame("आवाज़ चालू हो गई");
+    } else {
+      stopGameSound();
+    }
+
+    btn.textContent=soundOn?"🔊 आवाज़ चालू":"🔇 आवाज़ बंद";
+  };
+}
 
 function classNo(v) {
   let m=String(v||"").match(/\d+/);
@@ -383,12 +502,90 @@ function styles() {
     background:#e8ebf2;
     color:#102a70
   }
+
+  #nvcGames .nvc-sound{
+    background:#e5f5e9;
+    color:#176b35;
+    border:1px solid #b8e2c2;
+    margin:5px 0 10px
+  }
+
+  #nvcGames .nvc-live-score{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin:12px 0;
+  }
+
+  #nvcGames .nvc-score-item{
+    background:#fff;
+    border:1px solid #dce5ff;
+    border-radius:10px;
+    padding:10px;
+    font-weight:bold;
+    text-align:center;
+  }
+
+  #nvcGames .nvc-correct{color:green}
+  #nvcGames .nvc-wrong{color:#b42318}
+  #nvcGames .nvc-total{color:#102a70}
+  #nvcGames .nvc-points{color:#6b46c1}
   `;
 
   document.head.appendChild(s);
 }
 
+/* तुरंत स्कोर दिखाने वाला भाग */
+
+function liveScoreMarkup() {
+  return `
+    <div id="nvcLiveScore" class="nvc-live-score">
+      <div class="nvc-score-item nvc-correct">
+        ✅ सही जवाब: ${score}
+      </div>
+
+      <div class="nvc-score-item nvc-wrong">
+        ❌ गलत जवाब: ${wrongScore}
+      </div>
+
+      <div class="nvc-score-item nvc-total">
+        📝 हल किए: ${attempted}
+      </div>
+
+      <div class="nvc-score-item nvc-points">
+        🏆 स्कोर: ${score} / ${attempted}
+      </div>
+    </div>
+  `;
+}
+
+function updateLiveScore() {
+  const liveScore=document.getElementById("nvcLiveScore");
+
+  if(!liveScore) return;
+
+  liveScore.innerHTML=`
+    <div class="nvc-score-item nvc-correct">
+      ✅ सही जवाब: ${score}
+    </div>
+
+    <div class="nvc-score-item nvc-wrong">
+      ❌ गलत जवाब: ${wrongScore}
+    </div>
+
+    <div class="nvc-score-item nvc-total">
+      📝 हल किए: ${attempted}
+    </div>
+
+    <div class="nvc-score-item nvc-points">
+      🏆 स्कोर: ${score} / ${attempted}
+    </div>
+  `;
+}
+
 function menu(root) {
+  if(!root) return;
+
   root.innerHTML=`
     <div class="nvc-box">
       <h2>🎮 खेल-खेल में पढ़ाई</h2>
@@ -396,6 +593,8 @@ function menu(root) {
       <p class="nvc-muted">
         हर खेल में 500 प्रश्न हैं।
       </p>
+
+      ${soundButtonMarkup()}
 
       <div class="nvc-grid">
         ${games.map((g,i)=>`
@@ -411,6 +610,8 @@ function menu(root) {
     </div>
   `;
 
+  bindSoundButton(root);
+
   root.querySelectorAll("[data-game]").forEach(b=>{
     b.onclick=()=>start(+b.dataset.game);
   });
@@ -419,8 +620,13 @@ function menu(root) {
 function start(i) {
   current=games[i];
   current.questions=S(current.questions);
+
   index=0;
   score=0;
+  wrongScore=0;
+  attempted=0;
+
+  startGameMusic();
   showQ();
 }
 
@@ -429,7 +635,7 @@ function showQ() {
 
   if(!area||!current) return;
 
-  if(index>=current.questions.length){
+  if(index>=current.questions.length) {
     finish();
     return;
   }
@@ -440,11 +646,16 @@ function showQ() {
 
   area.innerHTML=`
     <div class="nvc-box">
+
       <h3>${current.icon} ${current.title}</h3>
+
+      ${soundButtonMarkup()}
 
       <p class="nvc-muted">
         प्रश्न ${index+1} / 500
       </p>
+
+      ${liveScoreMarkup()}
 
       <h3>${q[0]}</h3>
 
@@ -456,7 +667,7 @@ function showQ() {
         `).join("")}
       </div>
 
-      <p id="nvcFeedback"></p>
+      <p id="nvcFeedback" aria-live="polite"></p>
 
       <button id="nvcNext" class="nvc-primary" style="display:none">
         अगला प्रश्न
@@ -465,8 +676,11 @@ function showQ() {
       <button id="nvcExit">
         खेल बंद करें
       </button>
+
     </div>
   `;
+
+  bindSoundButton(area);
 
   area.querySelectorAll("[data-a]").forEach(b=>{
     b.onclick=()=>answer(+b.dataset.a);
@@ -478,6 +692,7 @@ function showQ() {
   };
 
   document.getElementById("nvcExit").onclick=()=>{
+    stopGameSound();
     current=null;
     menu(document.getElementById("nvcGames"));
   };
@@ -487,18 +702,31 @@ function answer(n) {
   if(answered) return;
 
   answered=true;
+  attempted++;
 
   let q=current.questions[index];
   let f=document.getElementById("nvcFeedback");
 
-  if(n===q[2]){
+  if(n===q[2]) {
     score++;
+
     f.textContent="✅ बहुत अच्छा! सही जवाब।";
     f.style.color="green";
+
+    speakGame("वाह! Very Good! शाबाश!");
+
   } else {
+    wrongScore++;
+
     f.textContent=`❌ सही जवाब: ${q[1][q[2]]}`;
     f.style.color="#b42318";
+
+    speakGame("कोई बात नहीं। फिर से कोशिश करो। तुम अच्छा कर रहे हो!");
   }
+
+  /* हर जवाब के तुरंत बाद स्कोर अपडेट */
+
+  updateLiveScore();
 
   document.querySelectorAll("#nvcOptions button").forEach(b=>{
     b.disabled=true;
@@ -509,19 +737,54 @@ function answer(n) {
 
 async function finish() {
   let done=current;
+  let finalScore=score;
+  let finalWrong=wrongScore;
+  let finalAttempted=attempted;
+
+  stopGameMusic();
+
+  speakGame(
+    finalScore>=400
+      ?"शानदार प्रदर्शन! तुमने बहुत अच्छा किया।"
+      :"खेल पूरा हुआ। अच्छी कोशिश! अभ्यास जारी रखो।"
+  );
+
   let area=document.getElementById("nvcGameArea");
 
   area.innerHTML=`
     <div class="nvc-box">
+
       <h3>🎉 खेल पूरा हुआ!</h3>
 
-      <h2>${score} / 500 अंक</h2>
+      <h2>${finalScore} / ${finalAttempted} अंक</h2>
+
+      <div class="nvc-live-score">
+
+        <div class="nvc-score-item nvc-correct">
+          ✅ सही: ${finalScore}
+        </div>
+
+        <div class="nvc-score-item nvc-wrong">
+          ❌ गलत: ${finalWrong}
+        </div>
+
+        <div class="nvc-score-item nvc-total">
+          📝 हल किए: ${finalAttempted}
+        </div>
+
+        <div class="nvc-score-item nvc-points">
+          🏆 कुल प्रश्न: 500
+        </div>
+
+      </div>
 
       <p>
-        ${score>=400
+        ${finalScore>=400
           ?"शानदार प्रदर्शन!"
           :"अच्छी कोशिश! अभ्यास जारी रखें।"}
       </p>
+
+      ${soundButtonMarkup()}
 
       <button id="nvcAgain" class="nvc-primary">
         फिर से खेलें
@@ -530,19 +793,24 @@ async function finish() {
       <button id="nvcBack">
         सभी खेल
       </button>
+
     </div>
   `;
 
-  // स्कोर सेव करने की कोशिश होगी।
-  // सेव न होने पर भी विद्यार्थी को कोई Firebase error नहीं दिखेगा।
+  bindSoundButton(area);
+
+  /* स्कोर Firebase में सेव करना */
+
   try {
-    if(auth.currentUser){
+    if(auth.currentUser) {
       await updateDoc(
         doc(db,"students",auth.currentUser.uid),
         {
           gameScores:arrayUnion({
             game:done.title,
-            score,
+            score:finalScore,
+            wrong:finalWrong,
+            attempted:finalAttempted,
             total:500,
             playedAt:new Date().toISOString()
           })
@@ -556,12 +824,18 @@ async function finish() {
   document.getElementById("nvcAgain").onclick=()=>{
     current=done;
     current.questions=S(current.questions);
+
     index=0;
     score=0;
+    wrongScore=0;
+    attempted=0;
+
+    startGameMusic();
     showQ();
   };
 
   document.getElementById("nvcBack").onclick=()=>{
+    stopGameSound();
     current=null;
     menu(document.getElementById("nvcGames"));
   };
@@ -577,7 +851,7 @@ function mount(record) {
 
   let root=document.getElementById("nvcGames");
 
-  if(!root){
+  if(!root) {
     root=document.createElement("div");
     root.id="nvcGames";
     panel.appendChild(root);
