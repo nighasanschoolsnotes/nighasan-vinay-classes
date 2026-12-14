@@ -405,8 +405,8 @@ async function loadHeaderAds(){
 try{
 const snap=await getDocs(collection(db,"advertisements"));
 headerAdsData=snap.docs.map(d=>({id:d.id,...d.data()}))
-.filter(a=>a.active!==false && isValidGitHubRawUrl(a.imageUrl))
-.sort((a,b)=>Number(a.order??0)-Number(b.order??0))
+.filter(a=>a.active===true && isValidGitHubRawUrl(a.imageUrl))
+.sort((a,b)=>Number(a.order||0)-Number(b.order||0))
 .slice(0,10);
 if(headerAdTimer){clearInterval(headerAdTimer);headerAdTimer=null;}
 headerAdIndex=0;
@@ -436,7 +436,7 @@ box.textContent="पोस्टर लोड हो रहे हैं...";
 try{
 const snap=await getDocs(collection(db,"advertisements"));
 const ads=snap.docs.map(d=>({id:d.id,...d.data()}))
-.sort((a,b)=>Number(a.order??0)-Number(b.order??0));
+.sort((a,b)=>Number(a.order||0)-Number(b.order||0));
 box.replaceChildren();
 if(!ads.length){
 box.textContent="अभी कोई पोस्टर नहीं जोड़ा गया है।";
@@ -512,12 +512,7 @@ $("adMessage").textContent="पोस्टर सफलतापूर्वक
 await loadAdManagement();
 await loadHeaderAds();
 }catch(e){
-$("adMessage").textContent =
-  "Error Code: " + (e.code || "Unknown") +
-  " | Message: " + e.message +
-  " | Login UID: " + (currentUser?.uid || "Not logged in");
-
-console.error("Poster Save Error:", e);
+$("adMessage").textContent="पोस्टर नहीं जुड़ा: "+e.message;
 }finally{
 btn.disabled=false;
 }
@@ -544,7 +539,11 @@ return;
 }
 await updateDoc(ref,{
 title:title.trim(),
-imageUrl:imageUrl.trim()
+imageUrl:imageUrl.trim(),
+active:ad.active===true,
+order:Number.isInteger(ad.order)?ad.order:0,
+createdAt:ad.createdAt,
+createdBy:ad.createdBy
 });
 $("adMessage").textContent="पोस्टर अपडेट हो गया।";
 }else{
