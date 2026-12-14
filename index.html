@@ -14,6 +14,15 @@ body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172554}
 header{background:linear-gradient(120deg,#102a70,#2563eb);color:white;padding:24px 12px;text-align:center}
 header h1{margin:0}
 header p{margin:7px 0 0}
+#headerAds{display:none;max-width:1000px;margin:0 auto}
+#headerAdImage{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:10px}
+#headerAds .ad-caption{margin:8px 0 0;font-weight:bold}
+#headerDefaultContent{display:block}
+#adManageList .ad-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#adManageList .ad-info{display:flex;gap:10px;align-items:center;min-width:0;flex:1}
+#adManageList img{width:100px;height:66px;object-fit:cover;border-radius:7px;background:#e2e8f0}
+#adManageList .ad-actions{display:flex;gap:6px;min-width:130px}
+#adManageList .ad-actions button{width:auto;flex:1;margin:2px;padding:9px;font-size:13px}
 main{max-width:1100px;margin:20px auto;padding:12px}
 .card{background:white;padding:18px;border-radius:14px;margin-bottom:16px;box-shadow:0 3px 14px #0001}
 input,select,button,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
@@ -56,9 +65,15 @@ small{color:#64748b}
 
 <body>
 <header>
+<div id="headerDefaultContent">
 <h1>Nighasan Vinay Classes</h1>
 <p>Coaching Management System</p>
 <p>आपकी मेहनत मेरी सफलता</p>
+</div>
+<div id="headerAds" aria-live="polite">
+<img id="headerAdImage" src="" alt="Coaching advertisement">
+<p id="headerAdCaption" class="ad-caption"></p>
+</div>
 </header>
 
 <main>
@@ -93,6 +108,19 @@ small{color:#64748b}
 <div class="card hidden" id="adminManagement">
 <h2>Normal Admin Management</h2>
 <p>यह सुविधा केवल Super Admin के लिए है।</p>
+
+<hr>
+<h3>Header Poster Management</h3>
+<p>अधिकतम 10 पोस्टर जोड़ें। पोस्टर की इमेज पहले GitHub पर अपलोड करें और उसका Raw URL यहाँ डालें।</p>
+<label>पोस्टर का नाम</label>
+<input id="adTitle" maxlength="100" placeholder="Admission Open 2027">
+<label>GitHub Raw Image URL</label>
+<input id="adImageUrl" type="url" placeholder="https://raw.githubusercontent.com/username/repo/main/poster.jpg">
+<button type="button" id="addAdBtn" class="success">पोस्टर जोड़ें</button>
+<p id="adMessage" class="message"></p>
+<h3>मौजूदा पोस्टर</h3>
+<div id="adManageList">पोस्टर लोड हो रहे हैं...</div>
+<hr>
 
 <label>Admin का नाम</label>
 <input id="newAdminName" placeholder="नाम">
@@ -322,6 +350,207 @@ tests:false,results:false,reports:false,whatsapp:false
 function show(id){$(id)?.classList.remove("hidden")}
 function hide(id){$(id)?.classList.add("hidden")}
 
+/* HEADER POSTER CAROUSEL */
+let headerAdsData=[];
+let headerAdIndex=0;
+let headerAdTimer=null;
+
+function isValidGitHubRawUrl(value){
+try{
+const u=new URL(String(value||"").trim());
+return u.protocol==="https:" &&
+u.hostname==="raw.githubusercontent.com" &&
+u.pathname.length>1;
+}catch(e){
+return false;
+}
+}
+
+function showHeaderAd(index){
+const image=$("headerAdImage");
+const caption=$("headerAdCaption");
+const defaultContent=$("headerDefaultContent");
+const adsBox=$("headerAds");
+if(!image||!caption||!defaultContent||!adsBox)return;
+
+if(!headerAdsData.length){
+adsBox.style.display="none";
+defaultContent.style.display="block";
+image.removeAttribute("src");
+caption.textContent="";
+return;
+}
+
+const ad=headerAdsData[index];
+if(!ad){
+adsBox.style.display="none";
+defaultContent.style.display="block";
+return;
+}
+
+image.onerror=()=>{
+adsBox.style.display="none";
+defaultContent.style.display="block";
+};
+image.onload=()=>{
+defaultContent.style.display="none";
+adsBox.style.display="block";
+};
+image.alt=ad.title||"Coaching advertisement";
+caption.textContent=ad.title||"";
+image.src=ad.imageUrl;
+}
+
+async function loadHeaderAds(){
+try{
+const snap=await getDocs(collection(db,"advertisements"));
+headerAdsData=snap.docs.map(d=>({id:d.id,...d.data()}))
+.filter(a=>isValidGitHubRawUrl(a.imageUrl))
+.sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")))
+.slice(0,10);
+if(headerAdTimer){clearInterval(headerAdTimer);headerAdTimer=null;}
+headerAdIndex=0;
+if(!headerAdsData.length){
+showHeaderAd(0);
+return;
+}
+showHeaderAd(0);
+if(headerAdsData.length>1){
+headerAdTimer=setInterval(()=>{
+headerAdIndex=(headerAdIndex+1)%headerAdsData.length;
+showHeaderAd(headerAdIndex);
+},5000);
+}
+}catch(e){
+console.warn("Header posters load नहीं हुए:",e);
+headerAdsData=[];
+showHeaderAd(0);
+}
+}
+
+async function loadAdManagement(){
+if(!isSuperAdmin)return;
+const box=$("adManageList");
+if(!box)return;
+box.textContent="पोस्टर लोड हो रहे हैं...";
+try{
+const snap=await getDocs(collection(db,"advertisements"));
+const ads=snap.docs.map(d=>({id:d.id,...d.data()}))
+.sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")));
+box.replaceChildren();
+if(!ads.length){
+box.textContent="अभी कोई पोस्टर नहीं जोड़ा गया है।";
+return;
+}
+ads.forEach(ad=>{
+const row=document.createElement("div");
+row.className="item ad-row";
+const info=document.createElement("div");
+info.className="ad-info";
+const img=document.createElement("img");
+img.alt="Poster preview";
+img.referrerPolicy="no-referrer";
+if(isValidGitHubRawUrl(ad.imageUrl))img.src=ad.imageUrl;
+else img.alt="अमान्य इमेज URL";
+const details=document.createElement("div");
+const title=document.createElement("b");
+title.textContent=ad.title||"बिना नाम का पोस्टर";
+const url=document.createElement("small");
+url.textContent=ad.imageUrl||"URL उपलब्ध नहीं";
+details.append(title,document.createElement("br"),url);
+info.append(img,details);
+
+const actions=document.createElement("div");
+actions.className="ad-actions";
+const edit=document.createElement("button");
+edit.type="button";
+edit.textContent="एडिट / बदलें";
+edit.dataset.adEdit=ad.id;
+const remove=document.createElement("button");
+remove.type="button";
+remove.className="danger";
+remove.textContent="हटाएँ";
+remove.dataset.adDelete=ad.id;
+actions.append(edit,remove);
+row.append(info,actions);
+box.appendChild(row);
+});
+}catch(e){
+box.textContent="पोस्टर लोड नहीं हुए: "+e.message;
+}
+}
+
+$("addAdBtn").onclick=async()=>{
+if(!isSuperAdmin)return alert("केवल Super Admin पोस्टर जोड़ सकता है।");
+const title=$("adTitle").value.trim();
+const imageUrl=$("adImageUrl").value.trim();
+if(!title||!imageUrl){
+$("adMessage").textContent="पोस्टर का नाम और URL दोनों भरें।";
+return;
+}
+if(!isValidGitHubRawUrl(imageUrl)){
+$("adMessage").textContent="केवल https://raw.githubusercontent.com/ वाला सही Raw URL डालें।";
+return;
+}
+const btn=$("addAdBtn");
+btn.disabled=true;
+try{
+const snap=await getDocs(collection(db,"advertisements"));
+if(snap.size>=10)throw new Error("अधिकतम 10 पोस्टर ही रख सकते हैं।");
+const ref=doc(collection(db,"advertisements"));
+await setDoc(ref,{
+title,imageUrl,
+createdAt:new Date().toISOString(),
+updatedAt:new Date().toISOString()
+});
+$("adTitle").value="";
+$("adImageUrl").value="";
+$("adMessage").textContent="पोस्टर सफलतापूर्वक जोड़ दिया गया।";
+await loadAdManagement();
+await loadHeaderAds();
+}catch(e){
+$("adMessage").textContent="पोस्टर नहीं जुड़ा: "+e.message;
+}finally{
+btn.disabled=false;
+}
+};
+
+$("adManageList").onclick=async e=>{
+const btn=e.target.closest("button");
+if(!btn||!isSuperAdmin)return;
+const id=btn.dataset.adEdit||btn.dataset.adDelete;
+if(!id)return;
+const ref=doc(db,"advertisements",id);
+try{
+if(btn.dataset.adEdit){
+const snap=await getDoc(ref);
+if(!snap.exists())throw new Error("यह पोस्टर अब उपलब्ध नहीं है।");
+const ad=snap.data();
+const title=prompt("पोस्टर का नाम:",ad.title||"");
+if(title===null)return;
+const imageUrl=prompt("नया GitHub Raw Image URL:",ad.imageUrl||"");
+if(imageUrl===null)return;
+if(!title.trim()||!isValidGitHubRawUrl(imageUrl)){
+alert("नाम और सही GitHub Raw URL भरें।");
+return;
+}
+await updateDoc(ref,{
+title:title.trim(),imageUrl:imageUrl.trim(),
+updatedAt:new Date().toISOString()
+});
+$("adMessage").textContent="पोस्टर अपडेट हो गया।";
+}else{
+if(!confirm("क्या यह पोस्टर हटाना चाहते हैं?"))return;
+await deleteDoc(ref);
+$("adMessage").textContent="पोस्टर हटा दिया गया।";
+}
+await loadAdManagement();
+await loadHeaderAds();
+}catch(err){
+alert("पोस्टर अपडेट नहीं हुआ: "+err.message);
+}
+};
+
 function safe(v){
 return String(v??"").replace(/[&<>"']/g,c=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -445,6 +674,7 @@ await applyAdminInterface();
 await loadStudents();
 await loadTeachers();
 await loadAdmins();
+await loadAdManagement();
 return;
 }
 
@@ -1890,6 +2120,9 @@ if(payment)printReceipt(currentStudent,payment);
 
 }
 
+
+/* Public header posters are visible before login too. */
+loadHeaderAds();
 
 /* SERVICE WORKER */
 if("serviceWorker" in navigator){
