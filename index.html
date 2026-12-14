@@ -512,7 +512,12 @@ $("adMessage").textContent="पोस्टर सफलतापूर्वक
 await loadAdManagement();
 await loadHeaderAds();
 }catch(e){
-$("adMessage").textContent="पोस्टर नहीं जुड़ा: "+e.message;
+$("adMessage").textContent =
+  "Error Code: " + (e.code || "Unknown") +
+  " | Message: " + e.message +
+  " | Login UID: " + (currentUser?.uid || "Not logged in");
+
+console.error("Poster Save Error:", e);
 }finally{
 btn.disabled=false;
 }
