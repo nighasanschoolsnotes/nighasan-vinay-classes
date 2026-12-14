@@ -307,7 +307,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";    
 import {    
  getFirestore,doc,getDoc,setDoc,getDocs,collection,query,where,    
- updateDoc,deleteDoc    
+ updateDoc,deleteDoc,serverTimestamp    
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";    
     
 /* FIREBASE CONFIG */    
@@ -405,8 +405,8 @@ async function loadHeaderAds(){
 try{
 const snap=await getDocs(collection(db,"advertisements"));
 headerAdsData=snap.docs.map(d=>({id:d.id,...d.data()}))
-.filter(a=>isValidGitHubRawUrl(a.imageUrl))
-.sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")))
+.filter(a=>a.active!==false && isValidGitHubRawUrl(a.imageUrl))
+.sort((a,b)=>Number(a.order??0)-Number(b.order??0))
 .slice(0,10);
 if(headerAdTimer){clearInterval(headerAdTimer);headerAdTimer=null;}
 headerAdIndex=0;
@@ -436,7 +436,7 @@ box.textContent="पोस्टर लोड हो रहे हैं...";
 try{
 const snap=await getDocs(collection(db,"advertisements"));
 const ads=snap.docs.map(d=>({id:d.id,...d.data()}))
-.sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")));
+.sort((a,b)=>Number(a.order??0)-Number(b.order??0));
 box.replaceChildren();
 if(!ads.length){
 box.textContent="अभी कोई पोस्टर नहीं जोड़ा गया है।";
@@ -499,9 +499,12 @@ const snap=await getDocs(collection(db,"advertisements"));
 if(snap.size>=10)throw new Error("अधिकतम 10 पोस्टर ही रख सकते हैं।");
 const ref=doc(collection(db,"advertisements"));
 await setDoc(ref,{
-title,imageUrl,
-createdAt:new Date().toISOString(),
-updatedAt:new Date().toISOString()
+title,
+imageUrl,
+active:true,
+order:snap.size,
+createdAt:serverTimestamp(),
+createdBy:currentUser.uid
 });
 $("adTitle").value="";
 $("adImageUrl").value="";
@@ -535,8 +538,8 @@ alert("नाम और सही GitHub Raw URL भरें।");
 return;
 }
 await updateDoc(ref,{
-title:title.trim(),imageUrl:imageUrl.trim(),
-updatedAt:new Date().toISOString()
+title:title.trim(),
+imageUrl:imageUrl.trim()
 });
 $("adMessage").textContent="पोस्टर अपडेट हो गया।";
 }else{
