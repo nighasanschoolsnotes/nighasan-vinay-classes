@@ -1080,7 +1080,7 @@ function moneyINR(value){return "₹"+Number(value||0).toLocaleString("en-IN",{m
 function dateToMonthKey(value){
  const v=String(value||"").trim();
  if(/^\\d{4}-\\d{2}/.test(v))return v.slice(0,7);
- const m=v.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/);
+ const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
  return m?m[3]+"-"+String(m[2]).padStart(2,"0"):"";
 }
 async function loadFinanceReport(){
@@ -1124,7 +1124,7 @@ $("exportFinance").onclick=()=>{
  if(!isSuperAdmin||!financeReportCache)return alert("पहले रिपोर्ट लोड करें।");
  const r=financeReportCache;
  const rows=[["विवरण","राशि"],["महीना",r.month],["कुल जमा फीस",r.totalCollected],["बाकी फीस",r.totalDue],["चुने महीने की फीस",r.monthFees],["Teacher Salary",r.monthSalary],["Coaching Expenses",r.monthExpenses],["महीने का शेष",r.balance]];
- const csv="\\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
+ const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="Maurya-Vinay-Financial-Report-"+r.month+".csv";a.click();URL.revokeObjectURL(url);
 };
