@@ -134,6 +134,31 @@ small{color:#64748b}
 .student-status{font-weight:bold}
 @media(max-width:550px){.student-profile-grid{grid-template-columns:1fr}.student-summary-grid{grid-template-columns:1fr 1fr}}
 @media print{.no-print{display:none!important}}
+
+/* Little Learners phone homework */
+.kid-homework{background:linear-gradient(145deg,#fff7ed,#eff6ff);border:2px solid #bfdbfe;border-radius:18px;padding:14px;overflow:hidden}
+.kid-hero{text-align:center;padding:12px;border-radius:16px;background:linear-gradient(120deg,#fef3c7,#dbeafe)}
+.kid-bounce{display:inline-block;font-size:36px;animation:kidBounce 1.8s infinite}
+@keyframes kidBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.kid-progress{height:12px;background:#dbeafe;border-radius:20px;overflow:hidden;margin:10px 0}
+.kid-progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#84cc16);transition:width .35s;border-radius:20px}
+.kid-task-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.kid-task{background:white;border:2px solid #dbeafe;border-radius:14px;padding:12px;min-width:0;text-align:center}
+.kid-task .kid-icon{font-size:30px;display:block;margin-bottom:5px}
+.kid-task b{display:block;color:#1e3a8a}
+.kid-task small{display:block;min-height:30px;margin:4px 0}
+.kid-task button{font-size:14px;padding:10px 6px;margin:4px 0}
+.kid-play{background:white;border:2px solid #93c5fd;border-radius:16px;padding:14px;margin-top:14px;text-align:center}
+.kid-question{font-size:22px;font-weight:800;color:#1e3a8a;margin:12px 0;line-height:1.5}
+.kid-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.kid-options button{background:#eff6ff;color:#1e3a8a;border:2px solid #bfdbfe;font-size:19px;min-height:54px;margin:0}
+.kid-options button:active{transform:scale(.97)}
+.kid-feedback{font-size:17px;font-weight:bold;min-height:30px;margin:10px 0}
+.kid-win{animation:kidWin .55s ease}
+@keyframes kidWin{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.kid-tip{background:#f0fdf4;padding:10px;border-radius:10px;font-size:13px;margin-top:10px}
+@media(max-width:420px){.kid-task-grid{grid-template-columns:1fr 1fr}.kid-task{padding:9px}.kid-question{font-size:19px}}
+
 </style>
 </head>
 
@@ -466,6 +491,7 @@ small{color:#64748b}
   <div class="admin-stat"><b id="teacherTodayPresent">0</b><span>आज उपस्थित</span></div>
   <div class="admin-stat"><b id="teacherTestCount">0</b><span>कुल टेस्ट रिकॉर्ड</span></div>
   <div class="admin-stat"><b id="teacherAverage">—</b><span>औसत टेस्ट प्रतिशत</span></div>
+<div class="admin-stat"><b id="teacherGameStat">0 गेम | 0 सही | 0 गलत</b><span>गेम Homework रिपोर्ट</span></div>
 </div>
 </div>
 
@@ -537,6 +563,24 @@ small{color:#64748b}
   <div class="card">
     <h3>मेरा होमवर्क / असाइनमेंट</h3>
     <div id="studentHomeworkList">होमवर्क लोड हो रहा है...</div>
+    <div class="kid-homework" id="kidHomeworkZone">
+      <div class="kid-hero">
+        <span class="kid-bounce">🧸📚</span>
+        <h3>खेल-खेल में होमवर्क</h3>
+        <p>चित्र देखो, सही जवाब चुनो और सितारे कमाओ!</p>
+        <b id="kidProgressText">0 / 8 गतिविधियाँ पूरी</b>
+        <div class="kid-progress"><span id="kidProgressBar"></span></div>
+      </div>
+      <div class="kid-task-grid" id="kidTaskList"></div>
+      <div class="kid-play hidden" id="kidPlayArea" aria-live="polite">
+        <div id="kidPlayIcon" style="font-size:48px">🌈</div>
+        <div class="kid-question" id="kidQuestion"></div>
+        <div class="kid-options" id="kidOptions"></div>
+        <div class="kid-feedback" id="kidFeedback"></div>
+        <button type="button" class="secondary" id="kidBackBtn">← सभी होमवर्क</button>
+      </div>
+      <div class="kid-tip">📱 यह होमवर्क मोबाइल पर उँगली से किया जा सकता है। छोटे बच्चों के लिए अभिभावक शुरुआत में साथ बैठें। पूरे किए गए खेल इसी फोन के ब्राउज़र में सेव रहेंगे।</div>
+    </div>
   </div>
   <div class="card">
     <h3>मेरी पढ़ाई की प्रगति</h3>
@@ -1771,6 +1815,7 @@ Student ID: ${safe(d.studentId)}<br>
 कुल फीस: ₹${safe(d.fee||0)}<br>
 जमा फीस: ₹${safe(d.paid||0)}<br>
 बाकी फीस: ₹${due}
+${renderGameProgressHTML(d.gameScores)}
 <div class="actions">${buttons}</div>`;
 box.appendChild(div);
 });
@@ -2370,8 +2415,11 @@ String(s.studentId||"").toLowerCase().includes(q)
 function renderTeacherOverview(arr){
 const put=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
 const today=new Date().toLocaleDateString("en-IN");
-let present=0,tests=0,totalPct=0,pctCount=0;
+let present=0,tests=0,totalPct=0,pctCount=0,gameRuns=0,gameCorrect=0,gameWrong=0;
 arr.forEach(s=>{
+ (Array.isArray(s.gameScores)?s.gameScores:[]).forEach(g=>{
+  gameRuns++;gameCorrect+=Number(g.score)||0;gameWrong+=Number(g.wrong)||0;
+ });
  (Array.isArray(s.attendance)?s.attendance:[]).forEach(a=>{
    if(a.date===today&&a.status==="P")present++;
  });
@@ -2385,6 +2433,26 @@ put("teacherOwnCount",String(arr.length));
 put("teacherTodayPresent",String(present));
 put("teacherTestCount",String(tests));
 put("teacherAverage",pctCount?Math.round(totalPct/pctCount)+"%":"—");
+const gameStat=$("teacherGameStat");
+if(gameStat)gameStat.textContent=`${gameRuns} गेम | ${gameCorrect} सही | ${gameWrong} गलत`;
+}
+
+function renderGameProgressHTML(scores){
+const rows=Array.isArray(scores)?scores:[];
+if(!rows.length)return '<div class="item"><b>गेम Homework:</b> अभी कोई गेम रिपोर्ट सेव नहीं हुई है।</div>';
+const latest=rows.slice(-8).reverse();
+const totalPlayed=rows.length;
+const correct=rows.reduce((n,x)=>n+(Number(x.score)||0),0);
+const attempted=rows.reduce((n,x)=>n+(Number(x.attempted)||0),0);
+const wrong=rows.reduce((n,x)=>n+(Number(x.wrong)||0),0);
+return `<div class="item" style="background:#f0f9ff;border-color:#93c5fd">
+<b>🎮 गेम Homework Progress</b><br>
+कुल खेले गए गेम: <b>${totalPlayed}</b> | सही जवाब: <b>${correct}</b> | गलत जवाब: <b>${wrong}</b><br>
+कुल प्रयास: <b>${attempted}</b>
+${latest.map(x=>`<div style="border-top:1px solid #bfdbfe;margin-top:7px;padding-top:7px">
+<b>${safe(x.game||"Learning Game")}</b> — सही ${Number(x.score)||0}, गलत ${Number(x.wrong)||0}, प्रयास ${Number(x.attempted)||0}
+<br><small>${safe(x.playedAt||"")}</small></div>`).join("")}
+</div>`;
 }
 
 function displayTeacherStudents(arr){
@@ -2407,6 +2475,7 @@ Student ID: ${safe(d.studentId)}<br>
 कक्षा: ${safe(d.cls)}<br>
 पता: ${safe(d.address)}<br>
 मोबाइल / WhatsApp: ${safe(d.phone)}
+${renderGameProgressHTML(d.gameScores)}
 <div class="actions">
 <button data-tstudent-edit="${d.uid}">जानकारी एडिट</button>
 <button data-tstudent-att="${d.uid}">उपस्थिति</button>
@@ -2658,6 +2727,47 @@ const c=currentStudent.finalResults?.[Number(b.dataset.studentFinal)];if(c)print
 const p=currentStudent.payments?.[Number(b.dataset.studentReceipt)];if(p)printReceipt(currentStudent,p);
 }
 };
+
+// छोटे बच्चों के लिए फोन पर हल होने वाली इंटरैक्टिव गतिविधियाँ
+const kidActivities=[
+ {id:"colors",icon:"🎨",title:"रंग पहचानो",desc:"रंगों के नाम सीखें",q:"🍎 सेब का रंग कौन-सा होता है?",opts:["लाल 🔴","नीला 🔵","हरा 🟢","पीला 🟡"],a:0,ok:"बहुत बढ़िया! सेब लाल होता है।"},
+ {id:"count",icon:"🔢",title:"गिनती सीखो",desc:"चित्र गिनकर जवाब दो",q:"🍓 🍓 🍓 कितनी स्ट्रॉबेरी हैं?",opts:["1","2","3","4"],a:2,ok:"शाबाश! कुल 3 स्ट्रॉबेरी हैं।"},
+ {id:"shapes",icon:"🔺",title:"आकार पहचानो",desc:"आकारों के नाम जानें",q:"⚽ गेंद किस आकार जैसी है?",opts:["वर्ग","गोल","त्रिकोण","आयत"],a:1,ok:"सही! गेंद गोल होती है।"},
+ {id:"swar",icon:"अ",title:"हिंदी स्वर",desc:"स्वर पहचानने का खेल",q:"इनमें से स्वर कौन-सा है?",opts:["क","अ","म","त"],a:1,ok:"बहुत अच्छे! अ हिंदी का स्वर है।"},
+ {id:"abc",icon:"🔤",title:"English ABC",desc:"अक्षर पहचानें",q:"A के बाद कौन-सा अक्षर आता है?",opts:["C","D","B","E"],a:2,ok:"Great! A के बाद B आता है।"},
+ {id:"animals",icon:"🐄",title:"जानवर पहचानो",desc:"जानवरों की आवाज सीखें",q:"कौन-सा जानवर 'म्याऊँ' करता है?",opts:["कुत्ता 🐶","बिल्ली 🐱","गाय 🐄","घोड़ा 🐴"],a:1,ok:"बिल्कुल सही! बिल्ली म्याऊँ करती है।"},
+ {id:"numbers",icon:"➕",title:"छोटी जोड़",desc:"आसान गणित का सवाल",q:"2 + 1 = कितना?",opts:["2","3","4","5"],a:1,ok:"शानदार! 2 + 1 = 3।"},
+ {id:"nature",icon:"🌱",title:"हमारा पर्यावरण",desc:"अच्छी आदतें सीखें",q:"पौधों को बढ़ने के लिए क्या चाहिए?",opts:["पानी और धूप","चॉकलेट","खिलौने","जूते"],a:0,ok:"बहुत खूब! पौधों को पानी और धूप चाहिए।"}
+];
+const kidKey="nvc_kid_homework_"+(currentUser?.uid||"student");
+let kidDone=[];try{kidDone=JSON.parse(localStorage.getItem(kidKey)||"[]");if(!Array.isArray(kidDone))kidDone=[];}catch(e){kidDone=[];}
+const kidList=$("kidTaskList"),kidPlay=$("kidPlayArea");
+function paintKidTasks(){
+ if(!kidList)return;
+ kidList.innerHTML=kidActivities.map((a,i)=>`<div class="kid-task"><span class="kid-icon">${a.icon}</span><b>${a.title}</b><small>${a.desc}</small>${kidDone.includes(a.id)?'<div style="color:#15803d;font-weight:bold">⭐ पूरा हुआ</div>':`<button type="button" class="success" data-kid-open="${a.id}">खेलें ▶</button>`}</div>`).join("");
+ const count=kidDone.length;$("kidProgressText").textContent=count+" / "+kidActivities.length+" गतिविधियाँ पूरी";$("kidProgressBar").style.width=(count/kidActivities.length*100)+"%";
+}
+function openKidActivity(id){
+ const a=kidActivities.find(x=>x.id===id);if(!a)return;
+ kidPlay.classList.remove("hidden");kidList.classList.add("hidden");
+ $("kidPlayIcon").textContent=a.icon;$("kidQuestion").textContent=a.q;$("kidFeedback").textContent="";
+ $("kidOptions").innerHTML=a.opts.map((o,i)=>`<button type="button" data-kid-answer="${i}" data-kid-id="${a.id}">${o}</button>`).join("");
+}
+if(kidList&&!kidList.dataset.bound){
+ kidList.addEventListener("click",e=>{const b=e.target.closest("[data-kid-open]");if(b)openKidActivity(b.dataset.kidOpen);});kidList.dataset.bound="1";
+ $("kidOptions").addEventListener("click",e=>{
+  const b=e.target.closest("[data-kid-answer]");if(!b)return;
+  const a=kidActivities.find(x=>x.id===b.dataset.kidId);if(!a)return;
+  const feedback=$("kidFeedback");
+  if(Number(b.dataset.kidAnswer)===a.a){
+   feedback.textContent="⭐ शाबाश! "+a.ok;feedback.style.color="#15803d";kidPlay.classList.remove("kid-win");void kidPlay.offsetWidth;kidPlay.classList.add("kid-win");
+   if(!kidDone.includes(a.id)){kidDone.push(a.id);try{localStorage.setItem(kidKey,JSON.stringify(kidDone));}catch(err){}paintKidTasks();}
+   Array.from($("kidOptions").querySelectorAll("button")).forEach(x=>x.disabled=true);
+  }else{feedback.textContent="कोई बात नहीं 😊 फिर से कोशिश करो!";feedback.style.color="#b45309";b.style.background="#fef3c7";}
+ });
+ $("kidBackBtn").addEventListener("click",()=>{kidPlay.classList.add("hidden");kidList.classList.remove("hidden");});
+}
+paintKidTasks();
 
 loadStudentNotices();
 
