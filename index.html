@@ -174,6 +174,9 @@ small{color:#64748b}
 <div id="adManageList">पोस्टर लोड हो रहे हैं...</div>
 <hr>
 
+<button type="button" id="addAdminToggle" class="success">+ नया Admin जोड़ें</button>
+<div id="adminFormCard" class="hidden">
+<button type="button" id="closeAdminForm" class="secondary">फॉर्म बंद करें</button>
 <label>Admin का नाम</label>
 <input id="newAdminName" placeholder="नाम">
 
@@ -197,13 +200,13 @@ small{color:#64748b}
 
 <button id="createAdminBtn">Normal Admin बनाएँ</button>
 <button id="cancelAdminEdit" class="secondary hidden">एडिट रद्द करें</button>
-<p id="adminMessage" class="message"></p>
+<p id="adminMessage" class="message"></p>\n</div>
 <h3>Admin सूची</h3>
 <div id="adminList">लोड हो रहा है...</div>
 </div>
 
-<div class="card" id="studentFormCard">
-<h2 id="studentHeading">नया विद्यार्थी जोड़ें</h2>
+<button type="button" id="addStudentToggle" class="success">+ नया विद्यार्थी जोड़ें</button>\n<div class="card hidden" id="studentFormCard">
+<h2 id="studentHeading">नया विद्यार्थी जोड़ें</h2>\n<button type="button" id="closeStudentForm" class="secondary">फॉर्म बंद करें</button>
 <input id="studentUid" type="hidden">
 
 <label>Student ID</label>
@@ -237,8 +240,8 @@ small{color:#64748b}
 <small>पुराने विद्यार्थी की Student ID नहीं बदली जा सकती।</small>
 </div>
 
-<div class="card" id="teacherFormCard">
-<h2>Teacher अकाउंट बनाएँ</h2>
+<button type="button" id="addTeacherToggle" class="success">+ नया Teacher जोड़ें</button>\n<div class="card hidden" id="teacherFormCard">
+<h2>Teacher अकाउंट बनाएँ</h2>\n<button type="button" id="closeTeacherForm" class="secondary">फॉर्म बंद करें</button>
 <input id="teacherUid" type="hidden">
 
 <label>Teacher ID</label>
@@ -401,6 +404,17 @@ tests:false,results:false,reports:false,whatsapp:false
 
 function show(id){$(id)?.classList.remove("hidden")}
 function hide(id){$(id)?.classList.add("hidden")}
+function toggleForm(id,open=true){
+if(open){show(id);$(id)?.scrollIntoView({behavior:"smooth",block:"start"});}
+else hide(id);
+}
+$("addAdminToggle").onclick=()=>{if(isSuperAdmin)toggleForm("adminFormCard");};
+$("closeAdminForm").onclick=()=>toggleForm("adminFormCard",false);
+$("addStudentToggle").onclick=()=>{if(requirePermission("students"))toggleForm("studentFormCard");};
+$("closeStudentForm").onclick=()=>toggleForm("studentFormCard",false);
+$("addTeacherToggle").onclick=()=>{if(requirePermission("teachers"))toggleForm("teacherFormCard");};
+$("closeTeacherForm").onclick=()=>toggleForm("teacherFormCard",false);
+
 
 /* HEADER POSTER CAROUSEL */
 let headerAdsData=[];
@@ -820,15 +834,22 @@ renderStudent(currentStudent);
 }
 
 async function applyAdminInterface(){
-const map={
-studentFormCard:"students",
-studentListCard:"students",
-teacherFormCard:"teachers"
-};
-
+const map={studentListCard:"students"};
 Object.entries(map).forEach(([id,p])=>{
 if(hasPermission(p))show(id);else hide(id);
 });
+
+if(hasPermission("students"))show("addStudentToggle");
+else hide("addStudentToggle");
+hide("studentFormCard");
+
+if(hasPermission("teachers"))show("addTeacherToggle");
+else hide("addTeacherToggle");
+hide("teacherFormCard");
+
+if(isSuperAdmin)show("addAdminToggle");
+else hide("addAdminToggle");
+hide("adminFormCard");
 
 if(!hasPermission("students"))hide("scoreCardForm");
 if(!hasPermission("students"))hide("finalResultForm");
@@ -1219,6 +1240,7 @@ $("teacherClass").value=t.assignedClass||"";
 $("teacherSubject").value=t.subject||"";
 $("teacherPassword").value="";
 show("cancelTeacherEdit");
+show("teacherFormCard");
 $("teacherMessage").textContent="जानकारी बदलकर सेव करें।";
 }else if(b.dataset.ttoggle){
 await updateDoc(ref,{active:!t.active});
