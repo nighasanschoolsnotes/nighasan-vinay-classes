@@ -461,6 +461,12 @@ small{color:#64748b}
 <h2>Teacher Dashboard</h2>
 <p id="teacherInfo"></p>
 <p>आप केवल अपने जोड़े हुए विद्यार्थियों को देख सकते हैं। फीस और रिजल्ट कार्ड का अधिकार Admin के पास है।</p>
+<div class="admin-stats">
+  <div class="admin-stat"><b id="teacherOwnCount">0</b><span>मेरे विद्यार्थी</span></div>
+  <div class="admin-stat"><b id="teacherTodayPresent">0</b><span>आज उपस्थित</span></div>
+  <div class="admin-stat"><b id="teacherTestCount">0</b><span>कुल टेस्ट रिकॉर्ड</span></div>
+  <div class="admin-stat"><b id="teacherAverage">—</b><span>औसत टेस्ट प्रतिशत</span></div>
+</div>
 </div>
 
 <div class="card">
@@ -527,6 +533,14 @@ small{color:#64748b}
   <div class="card">
     <h3>मेरे टेस्ट और रिजल्ट</h3>
     <div id="studentTestList"></div>
+  </div>
+  <div class="card">
+    <h3>मेरा होमवर्क / असाइनमेंट</h3>
+    <div id="studentHomeworkList">होमवर्क लोड हो रहा है...</div>
+  </div>
+  <div class="card">
+    <h3>मेरी पढ़ाई की प्रगति</h3>
+    <div id="studentPerformance"></div>
   </div>
   <div class="card">
     <h3>Score Card और Final Result</h3>
@@ -2339,6 +2353,7 @@ try{
 const snap=await getDocs(query(collection(db,"students"),where("createdBy","==",currentUser.uid)));
 teacherStudents=snap.docs.map(s=>({uid:s.id,...s.data()}));
 displayTeacherStudents(teacherStudents);
+renderTeacherOverview(teacherStudents);
 }catch(e){
 $("teacherStudentList").textContent="त्रुटि: "+e.message;
 }
@@ -2351,6 +2366,26 @@ String(s.name||"").toLowerCase().includes(q)||
 String(s.studentId||"").toLowerCase().includes(q)
 ));
 };
+
+function renderTeacherOverview(arr){
+const put=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+const today=new Date().toLocaleDateString("en-IN");
+let present=0,tests=0,totalPct=0,pctCount=0;
+arr.forEach(s=>{
+ (Array.isArray(s.attendance)?s.attendance:[]).forEach(a=>{
+   if(a.date===today&&a.status==="P")present++;
+ });
+ (Array.isArray(s.results)?s.results:[]).forEach(r=>{
+   tests++;
+   const total=Number(r.total),obtained=Number(r.obtained);
+   if(total>0&&Number.isFinite(obtained)){totalPct+=(obtained/total)*100;pctCount++;}
+ });
+});
+put("teacherOwnCount",String(arr.length));
+put("teacherTodayPresent",String(present));
+put("teacherTestCount",String(tests));
+put("teacherAverage",pctCount?Math.round(totalPct/pctCount)+"%":"—");
+}
 
 function displayTeacherStudents(arr){
 const box=$("teacherStudentList");
@@ -2376,6 +2411,7 @@ Student ID: ${safe(d.studentId)}<br>
 <button data-tstudent-edit="${d.uid}">जानकारी एडिट</button>
 <button data-tstudent-att="${d.uid}">उपस्थिति</button>
 <button data-tstudent-result="${d.uid}">टेस्ट रिजल्ट</button>
+<button class="success" data-tstudent-homework="${d.uid}">होमवर्क दें</button>
 <button data-tstudent-wa-number="${d.uid}">WhatsApp नंबर बदलें</button>
 <button class="success" data-tstudent-wa-reminder="${d.uid}">WhatsApp Reminder</button>
 </div>`;
@@ -2388,8 +2424,8 @@ const b=e.target.closest("button");
 if(!b||!currentUser||!currentTeacher)return;
 
 const uid=b.dataset.tstudentEdit||b.dataset.tstudentAtt||
-b.dataset.tstudentResult||b.dataset.tstudentWaNumber||
-b.dataset.tstudentWaReminder;
+b.dataset.tstudentResult||b.dataset.tstudentHomework||
+b.dataset.tstudentWaNumber||b.dataset.tstudentWaReminder;
 
 if(!uid)return;
 
@@ -2410,6 +2446,22 @@ return;
 
 if(b.dataset.tstudentWaReminder){
 openFeeReminder(d);
+return;
+}
+
+if(b.dataset.tstudentHomework){
+const title=prompt("होमवर्क / असाइनमेंट का शीर्षक लिखें:");
+if(!title||!title.trim())return;
+const details=prompt("होमवर्क का विवरण लिखें:")||"";
+const dueDate=prompt("जमा करने की अंतिम तारीख (DD/MM/YYYY):","")||"";
+const homework=[...(Array.isArray(d.homework)?d.homework:[]),{
+ id:"hw_"+Date.now(),title:title.trim(),details:details.trim(),
+ dueDate,createdAt:new Date().toLocaleDateString("en-IN"),
+ teacherName:currentTeacher.name||"Teacher"
+}];
+await updateDoc(ref,{homework});
+alert("होमवर्क विद्यार्थी के पैनल में प्रकाशित हो गया।");
+await loadTeacherStudents();
 return;
 }
 
@@ -2547,6 +2599,26 @@ $("studentTestList").innerHTML=results.length?results.slice().reverse().map(x=>{
 const pct=Number(x.total)>0?Math.round(Number(x.obtained)/Number(x.total)*100):0;
 return `<div class="item"><b>${safe(x.test||"टेस्ट")}</b><br>विषय: ${safe(x.subject||"—")}<br>अंक: ${safe(x.obtained)} / ${safe(x.total)} (${pct}%)<br><small>${safe(x.date||"")}</small></div>`;
 }).join(""):'<div class="item">अभी कोई टेस्ट रिजल्ट उपलब्ध नहीं है।</div>';
+
+const homework=Array.isArray(d.homework)?d.homework:[];
+$("studentHomeworkList").innerHTML=homework.length?homework.slice().reverse().map(h=>`
+<div class="item">
+<b>${safe(h.title||"होमवर्क")}</b>
+<p>${safe(h.details||"विवरण नहीं दिया गया।")}</p>
+${h.dueDate?`<b>जमा करने की तारीख:</b> ${safe(h.dueDate)}<br>`:""}
+<small>जारी: ${safe(h.createdAt||"")} ${h.teacherName?" | "+safe(h.teacherName):""}</small>
+</div>`).join(""):'<div class="item">अभी कोई होमवर्क / असाइनमेंट नहीं दिया गया है।</div>';
+
+const validResults=results.filter(r=>Number(r.total)>0&&Number.isFinite(Number(r.obtained)));
+const avg=validResults.length?Math.round(validResults.reduce((n,r)=>n+(Number(r.obtained)/Number(r.total))*100,0)/validResults.length):null;
+$("studentPerformance").innerHTML=`
+<div class="student-summary-grid">
+ <div class="student-summary"><span>कुल टेस्ट</span><b>${results.length}</b></div>
+ <div class="student-summary"><span>औसत अंक प्रतिशत</span><b>${avg===null?"—":avg+"%"}</b></div>
+ <div class="student-summary"><span>उपस्थिति</span><b>${percent}%</b></div>
+ <div class="student-summary"><span>होमवर्क</span><b>${homework.length}</b></div>
+</div>
+<p><small>यह रिपोर्ट उपलब्ध उपस्थिति और टेस्ट रिकॉर्ड के आधार पर तैयार होती है।</small></p>`;
 
 function renderCards(){
 $("studentScoreResults").innerHTML=scores.length?scores.map((c,i)=>
