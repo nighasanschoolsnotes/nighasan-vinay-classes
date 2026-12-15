@@ -103,6 +103,9 @@ small{color:#64748b}
 .admin-stat b{display:block;font-size:22px;color:#1e40af;overflow-wrap:anywhere}
 .admin-stat span{font-size:12px;color:#475569}
 .directory-search{margin:8px 0 12px}
+.admin-tool-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.admin-tool-nav button{margin:0;font-size:14px;padding:11px 7px}
+.tool-list .item{font-size:14px}
 @media(min-width:700px){.admin-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .permission-grid label{background:#eff6ff;padding:10px;border-radius:7px}
 .permission-grid input{width:auto;margin-right:6px}
@@ -188,6 +191,50 @@ small{color:#64748b}
 </div>
 </div>
 
+<div class="card" id="adminToolsNav">
+<h2>अन्य Admin सुविधाएँ</h2>
+<div class="admin-tool-nav">
+<button type="button" id="openNoticesPage" class="success">Notice Board</button>
+<button type="button" id="openSalaryPage" class="success">Teacher Salary</button>
+<button type="button" id="openExpensesPage" class="success">Coaching Expenses</button>
+<button type="button" id="openActivityPage" class="success">Activity Log</button>
+</div></div>
+
+<section id="adminToolsPages" class="hidden">
+<div class="card hidden" id="noticesPage">
+<button type="button" class="secondary" data-back-tools>← Admin Dashboard</button>
+<h2>Notice Board</h2>
+<label>सूचना का शीर्षक</label><input id="noticeTitle" maxlength="120" placeholder="कल छुट्टी रहेगी">
+<label>सूचना</label><textarea id="noticeText" maxlength="2000" placeholder="पूरी सूचना लिखें"></textarea>
+<button type="button" id="saveNotice" class="success">सूचना प्रकाशित करें</button>
+<p id="noticeMessage" class="message"></p><h3>पुरानी सूचनाएँ</h3><div id="noticeList" class="tool-list">लोड हो रहा है...</div>
+</div>
+<div class="card hidden" id="salaryPage">
+<button type="button" class="secondary" data-back-tools>← Admin Dashboard</button>
+<h2>Teacher Salary Management</h2>
+<label>Teacher चुनें</label><select id="salaryTeacher"><option value="">Teacher चुनें</option></select>
+<div class="grid"><div><label>महीना</label><input id="salaryMonth" type="month"></div><div><label>वेतन (₹)</label><input id="salaryAmount" type="number" min="0" placeholder="1500"></div></div>
+<label>भुगतान की तारीख</label><input id="salaryDate" type="date">
+<label>नोट</label><input id="salaryNote" maxlength="300" placeholder="मासिक वेतन">
+<button type="button" id="saveSalary" class="success">वेतन भुगतान रिकॉर्ड करें</button>
+<p id="salaryMessage" class="message"></p><h3>वेतन भुगतान रिकॉर्ड</h3><div id="salaryList" class="tool-list">लोड हो रहा है...</div>
+</div>
+<div class="card hidden" id="expensesPage">
+<button type="button" class="secondary" data-back-tools>← Admin Dashboard</button>
+<h2>Coaching Expense Management</h2>
+<label>खर्च का नाम</label><input id="expenseTitle" maxlength="120" placeholder="बिजली बिल / किराया">
+<div class="grid"><div><label>राशि (₹)</label><input id="expenseAmount" type="number" min="0" placeholder="500"></div><div><label>तारीख</label><input id="expenseDate" type="date"></div></div>
+<label>विवरण</label><textarea id="expenseNote" maxlength="500" placeholder="खर्च का विवरण"></textarea>
+<button type="button" id="saveExpense" class="success">खर्च सेव करें</button>
+<p id="expenseMessage" class="message"></p><h3>खर्चों की सूची</h3><div id="expenseList" class="tool-list">लोड हो रहा है...</div>
+</div>
+<div class="card hidden" id="activityPage">
+<button type="button" class="secondary" data-back-tools>← Admin Dashboard</button>
+<h2>Admin Activity Log</h2><p><small>इस नए फीचर के अंदर किए गए कार्यों का रिकॉर्ड यहाँ दिखेगा। पुराने कार्यों का रिकॉर्ड पिछली तारीख से उपलब्ध नहीं होगा।</small></p>
+<div id="activityList" class="tool-list">लोड हो रहा है...</div>
+</div>
+</section>
+
 <section id="studentsDirectoryPage" class="hidden">
 <div class="card">
 <button type="button" class="secondary" data-back-directory>← Admin Dashboard</button>
@@ -254,6 +301,10 @@ small{color:#64748b}
 <label><input type="checkbox" id="perm_results"> रिजल्ट</label>
 <label><input type="checkbox" id="perm_reports"> रिपोर्ट</label>
 <label><input type="checkbox" id="perm_whatsapp"> WhatsApp</label>
+<label><input type="checkbox" id="perm_notices"> Notice Board</label>
+<label><input type="checkbox" id="perm_salary"> Teacher Salary</label>
+<label><input type="checkbox" id="perm_expenses"> Coaching Expenses</label>
+<label><input type="checkbox" id="perm_activity"> Activity Log</label>
 </div>
 
 <button id="createAdminBtn">Normal Admin बनाएँ</button>
@@ -410,7 +461,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";    
 import {    
  getFirestore,doc,getDoc,setDoc,getDocs,collection,query,where,    
- updateDoc,deleteDoc,serverTimestamp    
+ updateDoc,deleteDoc,serverTimestamp,addDoc    
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";    
     
 /* FIREBASE CONFIG */    
@@ -447,12 +498,14 @@ let editingTeacherFromDirectory=false;
 
 const permissionNames=[
 "students","teachers","fees","attendance",
-"tests","results","reports","whatsapp"
+"tests","results","reports","whatsapp",
+"notices","salary","expenses","activity"
 ];
 
 let adminPermissions={
 students:false,teachers:false,fees:false,attendance:false,
-tests:false,results:false,reports:false,whatsapp:false
+tests:false,results:false,reports:false,whatsapp:false,
+notices:false,salary:false,expenses:false,activity:false
 };
 
 function show(id){$(id)?.classList.remove("hidden")}
@@ -471,7 +524,7 @@ $("closeTeacherForm").onclick=()=>toggleForm("teacherFormCard",false);
 function openDirectoryPage(id){
 ["studentsDirectoryPage","teachersDirectoryPage","adminsDirectoryPage"].forEach(hide);
 hide("adminDirectoryNav");hide("adminDashboardSummary");
-hide("adminManagement");hide("addStudentToggle");hide("addTeacherToggle");
+hide("adminManagement");hide("adminToolsNav");hide("adminToolsPages");hide("addStudentToggle");hide("addTeacherToggle");
 hide("studentFormCard");hide("teacherFormCard");hide("scoreCardForm");hide("finalResultForm");
 show(id);
 if(id==="studentsDirectoryPage" && hasPermission("students"))loadStudents();
@@ -482,6 +535,7 @@ window.scrollTo({top:0,behavior:"smooth"});
 function returnToAdminHome(){
 ["studentsDirectoryPage","teachersDirectoryPage","adminsDirectoryPage"].forEach(hide);
 show("adminDirectoryNav");show("adminDashboardSummary");
+if(isSuperAdmin||isAdminSession)show("adminToolsNav");
 if(isSuperAdmin)show("adminManagement");
 if(hasPermission("students"))show("addStudentToggle");
 if(hasPermission("teachers"))show("addTeacherToggle");
@@ -778,7 +832,8 @@ isAdminSession=false;
 currentAdmin=null;
 adminPermissions={
 students:false,teachers:false,fees:false,attendance:false,
-tests:false,results:false,reports:false,whatsapp:false
+tests:false,results:false,reports:false,whatsapp:false,
+notices:false,salary:false,expenses:false,activity:false
 };
 }
 
@@ -888,7 +943,7 @@ $("status").textContent="Normal Admin";
 await applyAdminInterface();
 
 if(hasPermission("students"))await loadStudents();
-if(hasPermission("teachers"))await loadTeachers();
+if(hasPermission("teachers")||hasPermission("salary"))await loadTeachers();
 return;
 }
 
@@ -952,7 +1007,47 @@ hide("adminFormCard");
 
 if(!hasPermission("students"))hide("scoreCardForm");
 if(!hasPermission("students"))hide("finalResultForm");
+applyAdminToolsAccess();
 }
+
+// ADMIN TOOLS: Notice Board, Salary, Expenses and Activity Log
+const toolPageIds=["noticesPage","salaryPage","expensesPage","activityPage"];
+function applyAdminToolsAccess(){
+ const perms={notices:"openNoticesPage",salary:"openSalaryPage",expenses:"openExpensesPage",activity:"openActivityPage"};
+ let any=false;
+ Object.entries(perms).forEach(([p,id])=>{const allowed=hasPermission(p);if(allowed)any=true;const b=$(id);if(b)b.classList.toggle("hidden",!allowed);});
+ const nav=$("adminToolsNav");if(nav)nav.classList.toggle("hidden",!any);
+}
+async function openAdminToolPage(id,permission){
+ if(!requirePermission(permission))return;
+ toolPageIds.forEach(x=>hide(x));hide("adminToolsNav");hide("adminDirectoryNav");hide("adminDashboardSummary");hide("adminManagement");hide("addStudentToggle");hide("addTeacherToggle");hide("studentFormCard");hide("teacherFormCard");hide("scoreCardForm");hide("finalResultForm");
+ show("adminToolsPages");show(id);window.scrollTo({top:0,behavior:"smooth"});
+ if(id==="noticesPage")loadNotices();
+ if(id==="salaryPage"){if(hasPermission("salary"))await loadTeachers();fillSalaryTeachers();loadSalaries();}
+ if(id==="expensesPage")loadExpenses();
+ if(id==="activityPage")loadActivity();
+}
+function backFromAdminTools(){hide("adminToolsPages");toolPageIds.forEach(hide);show("adminToolsNav");show("adminDirectoryNav");show("adminDashboardSummary");if(isSuperAdmin)show("adminManagement");if(hasPermission("students"))show("addStudentToggle");if(hasPermission("teachers"))show("addTeacherToggle");window.scrollTo({top:0,behavior:"smooth"});}
+$("openNoticesPage").onclick=()=>openAdminToolPage("noticesPage","notices");
+$("openSalaryPage").onclick=()=>openAdminToolPage("salaryPage","salary");
+$("openExpensesPage").onclick=()=>openAdminToolPage("expensesPage","expenses");
+$("openActivityPage").onclick=()=>openAdminToolPage("activityPage","activity");
+document.querySelectorAll("[data-back-tools]").forEach(b=>b.onclick=backFromAdminTools);
+async function addActivity(action,details){
+ if(!currentUser)return;
+ try{await addDoc(collection(db,"adminActivityLogs"),{action,details,actorUid:currentUser.uid,actorName:isSuperAdmin?"Super Admin":(currentAdmin?.name||"Admin"),createdAt:serverTimestamp(),createdAtText:new Date().toLocaleString("en-IN")});}catch(e){console.warn("Activity log save failed",e);}
+}
+async function loadActivity(){const box=$("activityList");box.textContent="लोड हो रहा है...";try{const snap=await getDocs(collection(db,"adminActivityLogs"));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.createdAtText||"").localeCompare(String(a.createdAtText||""))).slice(0,150);box.innerHTML=rows.length?"":"अभी कोई Activity रिकॉर्ड नहीं है।";rows.forEach(a=>{const el=document.createElement("div");el.className="item";el.innerHTML=`<b>${safe(a.action)}</b><br>${safe(a.details)}<br><small>${safe(a.actorName)} | ${safe(a.createdAtText||"")}</small>`;box.appendChild(el);});}catch(e){box.textContent="Activity Log लोड नहीं हुआ: "+e.message;}}
+async function loadNotices(){const box=$("noticeList");box.textContent="लोड हो रहा है...";try{const snap=await getDocs(collection(db,"adminNotices"));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.createdAtText||"").localeCompare(String(a.createdAtText||"")));box.innerHTML="";if(!rows.length)box.textContent="अभी कोई सूचना नहीं है।";rows.forEach(n=>{const el=document.createElement("div");el.className="item";el.innerHTML=`<b>${safe(n.title)}</b><p>${safe(n.message)}</p><small>${safe(n.createdByName)} | ${safe(n.createdAtText)}</small><button class="danger" data-delete-notice="${safe(n.id)}">सूचना हटाएँ</button>`;box.appendChild(el);});}catch(e){box.textContent="सूचनाएँ लोड नहीं हुईं: "+e.message;}}
+$("saveNotice").onclick=async()=>{if(!requirePermission("notices"))return;const title=$("noticeTitle").value.trim(),message=$("noticeText").value.trim();if(!title||!message){$("noticeMessage").textContent="शीर्षक और सूचना दोनों भरें।";return;}const b=$("saveNotice");b.disabled=true;try{await addDoc(collection(db,"adminNotices"),{title,message,active:true,createdBy:currentUser.uid,createdByName:isSuperAdmin?"Super Admin":(currentAdmin?.name||"Admin"),createdAt:serverTimestamp(),createdAtText:new Date().toLocaleString("en-IN")});$("noticeTitle").value="";$("noticeText").value="";$("noticeMessage").textContent="सूचना प्रकाशित हो गई।";await addActivity("Notice प्रकाशित",title);await loadNotices();}catch(e){$("noticeMessage").textContent="सेव नहीं हुआ: "+e.message;}finally{b.disabled=false;}};
+$("noticeList").onclick=async e=>{const b=e.target.closest("[data-delete-notice]");if(!b||!requirePermission("notices"))return;if(!confirm("क्या यह सूचना हटानी है?"))return;try{await deleteDoc(doc(db,"adminNotices",b.dataset.deleteNotice));await addActivity("Notice हटाई",b.dataset.deleteNotice);await loadNotices();}catch(err){alert("हटाया नहीं जा सका: "+err.message);}};
+function fillSalaryTeachers(){const sel=$("salaryTeacher");sel.innerHTML='<option value="">Teacher चुनें</option>';allTeachers.forEach(t=>{const o=document.createElement("option");o.value=t.uid;o.textContent=(t.name||"Teacher")+" ("+(t.teacherId||t.uid)+")";sel.appendChild(o);});}
+async function loadSalaries(){const box=$("salaryList");box.textContent="लोड हो रहा है...";try{const snap=await getDocs(collection(db,"teacherSalaryPayments"));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));box.innerHTML="";if(!rows.length)box.textContent="अभी कोई वेतन भुगतान रिकॉर्ड नहीं है।";rows.forEach(x=>{const el=document.createElement("div");el.className="item";el.innerHTML=`<b>${safe(x.teacherName)}</b><br>महीना: ${safe(x.month)} | राशि: ₹${safe(x.amount)}<br>तारीख: ${safe(x.date)}<br><small>${safe(x.note||"")}</small><button class="danger" data-delete-salary="${safe(x.id)}">रिकॉर्ड हटाएँ</button>`;box.appendChild(el);});}catch(e){box.textContent="वेतन रिकॉर्ड लोड नहीं हुआ: "+e.message;}}
+$("saveSalary").onclick=async()=>{if(!requirePermission("salary"))return;const uid=$("salaryTeacher").value,month=$("salaryMonth").value,amount=Number($("salaryAmount").value),date=$("salaryDate").value,note=$("salaryNote").value.trim();const t=allTeachers.find(x=>x.uid===uid);if(!t||!month||!date||!Number.isFinite(amount)||amount<=0){$("salaryMessage").textContent="Teacher, महीना, तारीख और सही राशि भरें।";return;}try{await addDoc(collection(db,"teacherSalaryPayments"),{teacherUid:uid,teacherName:t.name||"Teacher",month,amount,date,note,createdBy:currentUser.uid,createdAt:serverTimestamp()});$("salaryMessage").textContent="वेतन भुगतान रिकॉर्ड सेव हो गया।";await addActivity("Teacher Salary रिकॉर्ड",`${t.name||"Teacher"} - ₹${amount} (${month})`);$("salaryAmount").value="";$("salaryNote").value="";await loadSalaries();}catch(e){$("salaryMessage").textContent="सेव नहीं हुआ: "+e.message;}};
+$("salaryList").onclick=async e=>{const b=e.target.closest("[data-delete-salary]");if(!b||!requirePermission("salary"))return;if(!confirm("क्या यह वेतन रिकॉर्ड हटाना है?"))return;try{await deleteDoc(doc(db,"teacherSalaryPayments",b.dataset.deleteSalary));await addActivity("Salary रिकॉर्ड हटाया",b.dataset.deleteSalary);await loadSalaries();}catch(err){alert("हटाया नहीं जा सका: "+err.message);}};
+async function loadExpenses(){const box=$("expenseList");box.textContent="लोड हो रहा है...";try{const snap=await getDocs(collection(db,"coachingExpenses"));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));const total=rows.reduce((n,x)=>n+Number(x.amount||0),0);box.innerHTML=`<div class="item"><b>कुल दर्ज खर्च: ₹${total.toLocaleString("en-IN")}</b></div>`;if(!rows.length)box.innerHTML+="अभी कोई खर्च दर्ज नहीं है।";rows.forEach(x=>{const el=document.createElement("div");el.className="item";el.innerHTML=`<b>${safe(x.title)}</b><br>राशि: ₹${safe(x.amount)} | तारीख: ${safe(x.date)}<p>${safe(x.note||"")}</p><button class="danger" data-delete-expense="${safe(x.id)}">खर्च हटाएँ</button>`;box.appendChild(el);});}catch(e){box.textContent="खर्च लोड नहीं हुए: "+e.message;}}
+$("saveExpense").onclick=async()=>{if(!requirePermission("expenses"))return;const title=$("expenseTitle").value.trim(),amount=Number($("expenseAmount").value),date=$("expenseDate").value,note=$("expenseNote").value.trim();if(!title||!date||!Number.isFinite(amount)||amount<=0){$("expenseMessage").textContent="खर्च का नाम, सही राशि और तारीख भरें।";return;}try{await addDoc(collection(db,"coachingExpenses"),{title,amount,date,note,createdBy:currentUser.uid,createdAt:serverTimestamp()});$("expenseMessage").textContent="खर्च सेव हो गया।";await addActivity("Coaching खर्च दर्ज",`${title} - ₹${amount}`);$("expenseTitle").value="";$("expenseAmount").value="";$("expenseNote").value="";await loadExpenses();}catch(e){$("expenseMessage").textContent="सेव नहीं हुआ: "+e.message;}};
+$("expenseList").onclick=async e=>{const b=e.target.closest("[data-delete-expense]");if(!b||!requirePermission("expenses"))return;if(!confirm("क्या यह खर्च हटाना है?"))return;try{await deleteDoc(doc(db,"coachingExpenses",b.dataset.deleteExpense));await addActivity("Coaching खर्च हटाया",b.dataset.deleteExpense);await loadExpenses();}catch(err){alert("हटाया नहीं जा सका: "+err.message);}};
 
 onAuthStateChanged(auth,async user=>{
 if(!user){
@@ -1293,7 +1388,7 @@ if(editingTeacherFromDirectory){editingTeacherFromDirectory=false;hide("teacherF
 
 /* TEACHER LIST */
 async function loadTeachers(){
-if(!hasPermission("teachers"))return;
+if(!hasPermission("teachers")&&!hasPermission("salary"))return;
 const box=$("teacherList");box.textContent="लोड हो रहा है...";
 try{
 const snap=await getDocs(collection(db,"teachers"));
