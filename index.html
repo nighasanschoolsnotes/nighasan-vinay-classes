@@ -18,11 +18,58 @@ header p{margin:7px 0 0}
 #headerAdImage{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:10px}
 #headerAds .ad-caption{margin:8px 0 0;font-weight:bold}
 #headerDefaultContent{display:block}
-#adManageList .ad-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-#adManageList .ad-info{display:flex;gap:10px;align-items:center;min-width:0;flex:1}
-#adManageList img{width:100px;height:66px;object-fit:cover;border-radius:7px;background:#e2e8f0}
-#adManageList .ad-actions{display:flex;gap:6px;min-width:130px}
-#adManageList .ad-actions button{width:auto;flex:1;margin:2px;padding:9px;font-size:13px}
+/* Compact poster management list */
+#adManageList .ad-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:8px 10px;
+  align-items:center;
+  padding:9px;
+  margin:8px 0;
+  overflow:hidden;
+}
+#adManageList .ad-info{
+  display:flex;
+  gap:9px;
+  align-items:center;
+  min-width:0;
+  grid-column:1 / -1;
+}
+#adManageList img{
+  display:block;
+  flex:0 0 76px;
+  width:76px;
+  height:54px;
+  object-fit:contain;
+  border-radius:6px;
+  background:#e2e8f0;
+}
+#adManageList .ad-info > div{flex:1;min-width:0}
+#adManageList .ad-info b{display:block;overflow-wrap:anywhere}
+#adManageList .ad-info small{
+  display:block;
+  max-width:100%;
+  margin-top:3px;
+  font-size:11px;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+#adManageList .ad-actions{
+  display:flex;
+  grid-column:1 / -1;
+  gap:7px;
+  min-width:0;
+  width:100%;
+}
+#adManageList .ad-actions button{
+  width:auto;
+  flex:1;
+  min-width:0;
+  margin:0;
+  padding:8px 6px;
+  font-size:13px;
+}
 main{max-width:1100px;margin:20px auto;padding:12px}
 .card{background:white;padding:18px;border-radius:14px;margin-bottom:16px;box-shadow:0 3px 14px #0001}
 input,select,button,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
@@ -54,6 +101,11 @@ small{color:#64748b}
 .permission-grid label{background:#eff6ff;padding:10px;border-radius:7px}
 .permission-grid input{width:auto;margin-right:6px}
 @media(max-width:550px){
+#adManageList .ad-row{padding:8px;gap:7px}
+#adManageList img{flex-basis:68px;width:68px;height:50px}
+#adManageList .ad-info{gap:8px}
+#adManageList .ad-info small{font-size:10px}
+#adManageList .ad-actions button{font-size:12px;padding:8px 4px}
 .grid,.actions{grid-template-columns:1fr}
 .subject-row{grid-template-columns:1fr 1fr}
 .subject-row input:first-child{grid-column:span 2}
