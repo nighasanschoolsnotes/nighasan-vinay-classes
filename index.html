@@ -194,6 +194,7 @@ small{color:#64748b}
 <div class="card" id="adminToolsNav">
 <h2>अन्य Admin सुविधाएँ</h2>
 <div class="admin-tool-nav">
+<button type="button" id="openFeeManagementPage" class="success">Fee Management</button>
 <button type="button" id="openNoticesPage" class="success">Notice Board</button>
 <button type="button" id="openSalaryPage" class="success">Teacher Salary</button>
 <button type="button" id="openExpensesPage" class="success">Coaching Expenses</button>
@@ -202,6 +203,22 @@ small{color:#64748b}
 </div></div>
 
 <section id="adminToolsPages" class="hidden">
+<div class="card hidden" id="feeManagementPage">
+<button type="button" class="secondary" data-back-tools>← Admin Dashboard</button>
+<h2>Fee Management</h2>
+<p>विद्यार्थियों की जमा फीस, बकाया फीस और किस्तों का रिकॉर्ड।</p>
+<div class="admin-stats">
+<div class="admin-stat"><b id="feeMgmtTotal">—</b><span>कुल फीस</span></div>
+<div class="admin-stat"><b id="feeMgmtPaid">—</b><span>कुल जमा</span></div>
+<div class="admin-stat"><b id="feeMgmtDue">—</b><span>कुल बकाया</span></div>
+</div>
+<label>विद्यार्थी / ID से खोजें</label><input id="feeSearchStudent" placeholder="नाम या Student ID लिखें">
+<label>भुगतान की तारीख से खोजें</label><input id="feeSearchDate" type="date">
+<div class="actions"><button type="button" id="clearFeeSearch" class="secondary">खोज हटाएँ</button><button type="button" id="refreshFeeManagement" class="success">रिफ्रेश</button></div>
+<h3>बकाया फीस वाले विद्यार्थी</h3><div id="feeDueList" class="tool-list">लोड हो रहा है...</div>
+<h3>पूरी फीस जमा करने वाले विद्यार्थी</h3><div id="feePaidList" class="tool-list"></div>
+<h3>किस्त / भुगतान इतिहास</h3><div id="feeHistoryList" class="tool-list"></div>
+</div>
 <div class="card hidden" id="noticesPage">
 <button type="button" class="secondary" data-back-tools>← Admin Dashboard</button>
 <h2>Notice Board</h2>
@@ -1032,11 +1049,11 @@ applyAdminToolsAccess();
 }
 
 // ADMIN TOOLS: Notice Board, Salary, Expenses and Activity Log
-const toolPageIds=["noticesPage","salaryPage","expensesPage","activityPage","financePage"];
+const toolPageIds=["feeManagementPage","noticesPage","salaryPage","expensesPage","activityPage","financePage"];
 function applyAdminToolsAccess(){
- const perms={notices:"openNoticesPage",salary:"openSalaryPage",expenses:"openExpensesPage",activity:"openActivityPage"};
+ const perms={fees:"openFeeManagementPage",notices:"openNoticesPage",salary:"openSalaryPage",expenses:"openExpensesPage",activity:"openActivityPage"};
  let any=false;
- Object.entries(perms).forEach(([p,id])=>{const allowed=hasPermission(p);if(allowed)any=true;const b=$(id);if(b)b.classList.toggle("hidden",!allowed);});
+ Object.entries(perms).forEach(([p,id])=>{const allowed=hasPermission(p)&&(p!=="fees"||hasPermission("students"));if(allowed)any=true;const b=$(id);if(b)b.classList.toggle("hidden",!allowed);});
  const financeButton=$("openFinancePage");
  if(financeButton){financeButton.classList.toggle("hidden",!isSuperAdmin);if(isSuperAdmin)any=true;}
  const nav=$("adminToolsNav");if(nav)nav.classList.toggle("hidden",!any);
@@ -1045,6 +1062,7 @@ async function openAdminToolPage(id,permission){
  if(!requirePermission(permission))return;
  toolPageIds.forEach(x=>hide(x));hide("adminToolsNav");hide("adminDirectoryNav");hide("adminDashboardSummary");hide("adminManagement");hide("addStudentToggle");hide("addTeacherToggle");hide("studentFormCard");hide("teacherFormCard");hide("scoreCardForm");hide("finalResultForm");
  show("adminToolsPages");show(id);window.scrollTo({top:0,behavior:"smooth"});
+ if(id==="feeManagementPage"){await loadStudents();renderFeeManagement();}
  if(id==="noticesPage")loadNotices();
  if(id==="salaryPage"){if(hasPermission("salary"))await loadTeachers();fillSalaryTeachers();loadSalaries();}
  if(id==="expensesPage")loadExpenses();
@@ -1052,12 +1070,52 @@ async function openAdminToolPage(id,permission){
  if(id==="financePage")loadFinanceReport();
 }
 function backFromAdminTools(){hide("adminToolsPages");toolPageIds.forEach(hide);show("adminToolsNav");show("adminDirectoryNav");show("adminDashboardSummary");if(isSuperAdmin)show("adminManagement");if(hasPermission("students"))show("addStudentToggle");if(hasPermission("teachers"))show("addTeacherToggle");window.scrollTo({top:0,behavior:"smooth"});}
+$("openFeeManagementPage").onclick=()=>openAdminToolPage("feeManagementPage","fees");
 $("openNoticesPage").onclick=()=>openAdminToolPage("noticesPage","notices");
 $("openSalaryPage").onclick=()=>openAdminToolPage("salaryPage","salary");
 $("openExpensesPage").onclick=()=>openAdminToolPage("expensesPage","expenses");
 $("openActivityPage").onclick=()=>openAdminToolPage("activityPage","activity");
 $("openFinancePage").onclick=()=>{if(!isSuperAdmin)return alert("यह रिपोर्ट केवल Super Admin के लिए है।");openAdminToolPage("financePage","activity");};
 document.querySelectorAll("[data-back-tools]").forEach(b=>b.onclick=backFromAdminTools);
+function renderFeeManagement(){
+ if(!requirePermission("fees")||!requirePermission("students"))return;
+ const students=allStudents||[];
+ const total=students.reduce((n,s)=>n+Math.max(0,Number(s.fee||0)),0);
+ const paid=students.reduce((n,s)=>n+Math.max(0,Number(s.paid||0)),0);
+ const due=Math.max(0,total-paid);
+ $("feeMgmtTotal").textContent=moneyINR(total);
+ $("feeMgmtPaid").textContent=moneyINR(paid);
+ $("feeMgmtDue").textContent=moneyINR(due);
+ const term=($("feeSearchStudent").value||"").trim().toLowerCase();
+ const dateValue=$("feeSearchDate").value;
+ const dateDisplay=dateValue?new Date(dateValue+"T00:00:00").toLocaleDateString("en-IN"):"";
+ const matches=s=>!term||String(s.name||"").toLowerCase().includes(term)||String(s.studentId||"").toLowerCase().includes(term);
+ const dueRows=students.filter(s=>matches(s)&&Number(s.fee||0)>Number(s.paid||0));
+ const paidRows=students.filter(s=>matches(s)&&Number(s.fee||0)>0&&Number(s.paid||0)>=Number(s.fee||0));
+ const dueBox=$("feeDueList"),paidBox=$("feePaidList"),historyBox=$("feeHistoryList");
+ dueBox.innerHTML="";paidBox.innerHTML="";historyBox.innerHTML="";
+ const makeStudentRow=(s)=>{const el=document.createElement("div");el.className="item";const balance=Math.max(0,Number(s.fee||0)-Number(s.paid||0));el.innerHTML=`<b>${safe(s.name||"")}</b> | ID: ${safe(s.studentId||"-")}<br>कक्षा: ${safe(s.cls||"-")}<br>कुल: ${moneyINR(Number(s.fee||0))} | जमा: ${moneyINR(Number(s.paid||0))} | बाकी: <b>${moneyINR(balance)}</b><button type="button" class="success" data-fee-pay="${safe(s.uid)}">फीस जमा करें</button>`;return el;};
+ dueRows.forEach(s=>dueBox.appendChild(makeStudentRow(s)));
+ paidRows.forEach(s=>paidBox.appendChild(makeStudentRow(s)));
+ if(!dueRows.length)dueBox.textContent="इस खोज में कोई बकाया फीस वाला विद्यार्थी नहीं मिला।";
+ if(!paidRows.length)paidBox.textContent="इस खोज में पूरी फीस जमा करने वाला विद्यार्थी नहीं मिला।";
+ const history=[];
+ students.filter(matches).forEach(s=>(Array.isArray(s.payments)?s.payments:[]).forEach(p=>{
+  if(!dateDisplay||p.date===dateDisplay||p.date===dateValue||String(p.date||"").startsWith(dateValue))history.push({s,p});
+ }));
+ history.sort((a,b)=>String(b.p.date||"").localeCompare(String(a.p.date||""))||String(b.p.time||"").localeCompare(String(a.p.time||"")));
+ history.forEach(({s,p})=>{const el=document.createElement("div");el.className="item";el.innerHTML=`<b>${safe(s.name||"")}</b> | ID: ${safe(s.studentId||"-")}<br>रसीद: ${safe(p.receiptNo||"-")} | तारीख: ${safe(p.date||"-")} ${safe(p.time||"")}<br>इस किस्त में जमा: ${moneyINR(Number(p.amount||0))} | कुल जमा: ${moneyINR(Number(p.paidAfter||0))} | बाकी: ${moneyINR(Number(p.dueAfter||0))}`;historyBox.appendChild(el);});
+ if(!history.length)historyBox.textContent="इस खोज के अनुसार कोई भुगतान रिकॉर्ड नहीं मिला।";
+}
+$("feeSearchStudent").addEventListener("input",renderFeeManagement);
+$("feeSearchDate").addEventListener("change",renderFeeManagement);
+$("clearFeeSearch").onclick=()=>{$("feeSearchStudent").value="";$("feeSearchDate").value="";renderFeeManagement();};
+$("refreshFeeManagement").onclick=async()=>{await loadStudents();renderFeeManagement();};
+$("feeDueList").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-fee-pay]");if(!b||!requirePermission("fees"))return;
+ try{const snap=await getDoc(doc(db,"students",b.dataset.feePay));if(!snap.exists())return alert("विद्यार्थी रिकॉर्ड नहीं मिला।");const d={uid:snap.id,...snap.data()};const amount=Number(prompt("कितनी फीस जमा हुई?"));if(!Number.isFinite(amount)||amount<=0)return alert("सही राशि भरें।");const total=Number(d.fee||0),oldPaid=Number(d.paid||0);if(oldPaid+amount>total)return alert("जमा राशि कुल फीस से अधिक है।");const now=new Date();const payment={receiptNo:makeReceiptNumber(),amount,date:now.toLocaleDateString("en-IN"),time:now.toLocaleTimeString("en-IN"),paidAfter:oldPaid+amount,dueAfter:total-oldPaid-amount,totalFee:total};await updateDoc(doc(db,"students",d.uid),{paid:oldPaid+amount,payments:[...(d.payments||[]),payment]});printReceipt(d,payment);await addActivity("फीस जमा की",`${d.name||"विद्यार्थी"} - ₹${amount}`);await loadStudents();renderFeeManagement();}catch(err){alert("फीस रिकॉर्ड सेव नहीं हुआ: "+err.message);}
+});
+
 async function addActivity(action,details){
  if(!currentUser)return;
  try{await addDoc(collection(db,"adminActivityLogs"),{action,details,actorUid:currentUser.uid,actorName:isSuperAdmin?"Super Admin":(currentAdmin?.name||"Admin"),createdAt:serverTimestamp(),createdAtText:new Date().toLocaleString("en-IN")});}catch(e){console.warn("Activity log save failed",e);}
