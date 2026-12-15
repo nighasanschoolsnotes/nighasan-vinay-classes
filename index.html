@@ -120,6 +120,19 @@ small{color:#64748b}
 .subject-row input:first-child{grid-column:span 2}
 .student-details{grid-template-columns:1fr}
 }
+/* Student dashboard */
+.student-hero{background:linear-gradient(125deg,#102a70,#2563eb);color:#fff}
+.student-hero h2,.student-hero p{color:#fff}
+.student-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.student-summary{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px;min-width:0}
+.student-hero .student-summary{background:#ffffff;color:#172554;border:0}
+.student-summary span{display:block;font-size:12px;color:#475569}
+.student-summary b{display:block;font-size:21px;color:#1e40af;margin-top:4px;overflow-wrap:anywhere}
+.student-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.student-profile-cell{padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;overflow-wrap:anywhere}
+.student-profile-cell small{display:block;margin-bottom:4px}
+.student-status{font-weight:bold}
+@media(max-width:550px){.student-profile-grid{grid-template-columns:1fr}.student-summary-grid{grid-template-columns:1fr 1fr}}
 @media print{.no-print{display:none!important}}
 </style>
 </head>
@@ -481,10 +494,61 @@ small{color:#64748b}
 
 <!-- STUDENT PANEL -->
 <section id="studentPanel" class="hidden">
-<div class="card">
-<h2>मेरा रिकॉर्ड</h2>
-<div id="myRecord"></div>
-</div>
+  <div class="card student-hero">
+    <h2>विद्यार्थी डैशबोर्ड</h2>
+    <p id="studentGreeting">आपका स्वागत है।</p>
+    <div class="student-summary-grid">
+      <div class="student-summary"><span>कुल उपस्थिति</span><b id="studentAttendanceStat">—</b></div>
+      <div class="student-summary"><span>बाकी फीस</span><b id="studentDueStat">—</b></div>
+      <div class="student-summary"><span>टेस्ट</span><b id="studentTestsStat">—</b></div>
+      <div class="student-summary"><span>कक्षा</span><b id="studentClassStat">—</b></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>मेरी जानकारी</h3>
+    <div id="studentProfile"></div>
+  </div>
+  <div class="card">
+    <h3>उपस्थिति रिपोर्ट</h3>
+    <div class="grid">
+      <div class="student-summary"><span>उपस्थित</span><b id="studentPresentStat">0</b></div>
+      <div class="student-summary"><span>अनुपस्थित</span><b id="studentAbsentStat">0</b></div>
+    </div>
+    <label for="studentAttendanceMonth">महीने के अनुसार देखें</label>
+    <input id="studentAttendanceMonth" type="month">
+    <div id="studentAttendanceList"></div>
+  </div>
+  <div class="card">
+    <h3>मेरी फीस</h3>
+    <div id="studentFeeSummary"></div>
+    <h3>भुगतान और रसीदें</h3>
+    <div id="studentPaymentList"></div>
+  </div>
+  <div class="card">
+    <h3>मेरे टेस्ट और रिजल्ट</h3>
+    <div id="studentTestList"></div>
+  </div>
+  <div class="card">
+    <h3>Score Card और Final Result</h3>
+    <button type="button" class="secondary" id="toggleScoreResults">Score Card देखें</button>
+    <div id="studentScoreResults" class="hidden"></div>
+    <button type="button" class="secondary" id="toggleFinalResults">Final Result देखें</button>
+    <div id="studentFinalResults" class="hidden"></div>
+  </div>
+  <div class="card">
+    <h3>कोचिंग की सूचनाएँ</h3>
+    <div id="studentNoticeList">सूचनाएँ लोड हो रही हैं...</div>
+  </div>
+  <div class="card">
+    <h3>पासवर्ड बदलें</h3>
+    <label for="studentNewPassword">नया पासवर्ड</label>
+    <input id="studentNewPassword" type="password" minlength="6" autocomplete="new-password" placeholder="कम से कम 6 अक्षर">
+    <label for="studentConfirmPassword">नया पासवर्ड दोबारा लिखें</label>
+    <input id="studentConfirmPassword" type="password" minlength="6" autocomplete="new-password" placeholder="पासवर्ड दोबारा लिखें">
+    <button type="button" id="studentChangePassword" class="success">पासवर्ड अपडेट करें</button>
+    <p id="studentPasswordMessage" class="message" aria-live="polite"></p>
+  </div>
+  <div class="card"><h3>मेरा पूरा रिकॉर्ड</h3><div id="myRecord"></div></div>
 </section>
 
 </section>
@@ -495,7 +559,7 @@ import {initializeApp,getApps}
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";    
 import {    
  getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,    
- signOut,onAuthStateChanged,browserLocalPersistence,setPersistence    
+ signOut,onAuthStateChanged,browserLocalPersistence,setPersistence,updatePassword    
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";    
 import {    
  getFirestore,doc,getDoc,setDoc,getDocs,collection,query,where,    
@@ -2415,147 +2479,149 @@ alert("त्रुटि: "+err.message);
 /* STUDENT DASHBOARD */
 
 function renderStudent(d){
-const payments=d.payments||[];
-const attendance=d.attendance||[];
-const results=d.results||[];
-const scores=d.scoreCards||[];
-const finals=d.finalResults||[];
-const due=Math.max(0,Number(d.fee||0)-Number(d.paid||0));
+const payments=Array.isArray(d.payments)?d.payments:[];
+const attendance=Array.isArray(d.attendance)?d.attendance:[];
+const results=Array.isArray(d.results)?d.results:[];
+const scores=Array.isArray(d.scoreCards)?d.scoreCards:[];
+const finals=Array.isArray(d.finalResults)?d.finalResults:[];
+const total=Math.max(0,Number(d.fee)||0);
+const paid=Math.max(0,Number(d.paid)||0);
+const due=Math.max(0,total-paid);
+const present=attendance.filter(x=>x.status==="P").length;
+const absent=attendance.filter(x=>x.status==="A").length;
+const marked=present+absent;
+const percent=marked?Math.round(present/marked*100):0;
 
-let html=`
-<div class="item">
-<b>नाम:</b> ${safe(d.name)}<br>
-<b>Student ID:</b> ${safe(d.studentId)}<br>
-<b>पिता:</b> ${safe(d.father)}<br>
-<b>कक्षा:</b> ${safe(d.cls)}<br>
-<b>पता:</b> ${safe(d.address)}<br>
-<b>मोबाइल:</b> ${safe(d.phone)}
+$("studentGreeting").textContent="नमस्ते, "+(d.name||"विद्यार्थी")+"! आपकी पढ़ाई और रिकॉर्ड यहाँ उपलब्ध हैं।";
+$("studentAttendanceStat").textContent=percent+"%";
+$("studentDueStat").textContent=moneyINR(due);
+$("studentTestsStat").textContent=String(results.length);
+$("studentClassStat").textContent=d.cls||"—";
+$("studentPresentStat").textContent=String(present);
+$("studentAbsentStat").textContent=String(absent);
+
+const profile=[
+["नाम",d.name],["Student ID",d.studentId],["पिता का नाम",d.father],
+["कक्षा",d.cls],["मोबाइल",d.phone],["पता",d.address]
+];
+$("studentProfile").innerHTML='<div class="student-profile-grid">'+profile.map(([k,v])=>
+`<div class="student-profile-cell"><small>${safe(k)}</small><b>${safe(v||"उपलब्ध नहीं")}</b></div>`
+).join("")+'</div>';
+
+function renderAttendance(){
+const month=$("studentAttendanceMonth").value;
+const rows=attendance.filter(x=>{
+if(!month)return true;
+const parts=String(x.date||"").split("/");
+if(parts.length===3)return parts[2]+"-"+String(parts[1]).padStart(2,"0")===month;
+return String(x.date||"").startsWith(month);
+}).slice().reverse();
+$("studentAttendanceList").innerHTML=rows.length?rows.map(x=>
+`<div class="item"><b>${safe(x.date||"तारीख उपलब्ध नहीं")}</b> — <span class="student-status">${x.status==="P"?"उपस्थित":x.status==="A"?"अनुपस्थित":x.status==="L"?"छुट्टी":"अन्य"}</span></div>`
+).join(""):'<div class="item">इस अवधि का उपस्थिति रिकॉर्ड उपलब्ध नहीं है।</div>';
+}
+if(!$("studentAttendanceMonth").dataset.bound){
+$("studentAttendanceMonth").addEventListener("change",renderAttendance);
+$("studentAttendanceMonth").dataset.bound="1";
+}
+renderAttendance();
+
+$("studentFeeSummary").innerHTML=`
+<div class="student-summary-grid">
+<div class="student-summary"><span>कुल फीस</span><b>${moneyINR(total)}</b></div>
+<div class="student-summary"><span>जमा फीस</span><b>${moneyINR(paid)}</b></div>
+<div class="student-summary"><span>बाकी फीस</span><b>${moneyINR(due)}</b></div>
 </div>
+<p><small>फीस में बदलाव केवल Admin कर सकता है।</small></p>`;
 
-<h3>उपस्थिति</h3>
-${attendance.map(x=>`<div class="item">${safe(x.date)} — ${x.status==="P"?"उपस्थित":x.status==="A"?"अनुपस्थित":"छुट्टी"}</div>`).join("")||"अभी रिकॉर्ड नहीं है।"}
+$("studentPaymentList").innerHTML=payments.length?payments.map((p,i)=>`
+<div class="item">
+<b>रसीद:</b> ${safe(p.receiptNo||"—")}<br>
+<b>तारीख:</b> ${safe(p.date||"—")} ${safe(p.time||"")}<br>
+<b>इस किस्त में जमा:</b> ${moneyINR(p.amount)}<br>
+<b>कुल जमा:</b> ${moneyINR(p.paidAfter)} | <b>बाकी:</b> ${moneyINR(p.dueAfter)}
+<button type="button" class="success no-print" data-student-receipt="${i}">रसीद प्रिंट / PDF करें</button>
+</div>`).join(""):'<div class="item">अभी कोई फीस भुगतान रिकॉर्ड उपलब्ध नहीं है।</div>';
 
-<h3>टेस्ट रिजल्ट</h3>
-${results.map(x=>`<div class="item">${safe(x.subject)} | ${safe(x.test)}<br>प्राप्तांक: ${safe(x.obtained)} / ${safe(x.total)}<br>तारीख: ${safe(x.date)}</div>`).join("")||"अभी रिजल्ट नहीं है।"}
+$("studentTestList").innerHTML=results.length?results.slice().reverse().map(x=>{
+const pct=Number(x.total)>0?Math.round(Number(x.obtained)/Number(x.total)*100):0;
+return `<div class="item"><b>${safe(x.test||"टेस्ट")}</b><br>विषय: ${safe(x.subject||"—")}<br>अंक: ${safe(x.obtained)} / ${safe(x.total)} (${pct}%)<br><small>${safe(x.date||"")}</small></div>`;
+}).join(""):'<div class="item">अभी कोई टेस्ट रिजल्ट उपलब्ध नहीं है।</div>';
+
+function renderCards(){
+$("studentScoreResults").innerHTML=scores.length?scores.map((c,i)=>
+`<div class="item">${resultCardHTML(d,c,"score")}<button type="button" class="success no-print" data-student-score="${i}">Score Card प्रिंट / PDF करें</button></div>`
+).join(""):'<div class="item">अभी Score Card उपलब्ध नहीं है।</div>';
+$("studentFinalResults").innerHTML=finals.length?finals.map((c,i)=>
+`<div class="item">${resultCardHTML(d,c,"final")}<button type="button" class="success no-print" data-student-final="${i}">Final Result प्रिंट / PDF करें</button></div>`
+).join(""):'<div class="item">अभी Final Result उपलब्ध नहीं है।</div>';
+}
+renderCards();
+
+if(!$("toggleScoreResults").dataset.bound){
+$("toggleScoreResults").onclick=()=>{
+const box=$("studentScoreResults");box.classList.toggle("hidden");
+$("toggleScoreResults").textContent=box.classList.contains("hidden")?"Score Card देखें":"Score Card छिपाएँ";
+};
+$("toggleFinalResults").onclick=()=>{
+const box=$("studentFinalResults");box.classList.toggle("hidden");
+$("toggleFinalResults").textContent=box.classList.contains("hidden")?"Final Result देखें":"Final Result छिपाएँ";
+};
+$("toggleScoreResults").dataset.bound="1";
+}
+
+$("myRecord").innerHTML=`
+<h3>मेरी उपस्थिति का सारांश</h3>
+<div class="item">कुल दर्ज दिन: ${marked} | उपस्थित: ${present} | अनुपस्थित: ${absent} | उपस्थिति: ${percent}%</div>
+<h3>मेरे टेस्ट</h3>${$("studentTestList").innerHTML}
 `;
 
-html+=`
-<div class="item">
-<button type="button" class="secondary no-print" id="toggleScoreResults">
-Score Card देखने के लिए यहाँ क्लिक करें
-</button>
-<div id="studentScoreResults" class="hidden">
-`;
-
-if(scores.length){
-scores.forEach((c,i)=>{
-html+=`<div class="item">${resultCardHTML(d,c,"score")}
-<button class="success no-print" data-student-score="${i}">Score Card प्रिंट / PDF करें</button></div>`;
-});
-}else{
-html+=`<div class="item">अभी Score Card उपलब्ध नहीं है।</div>`;
-}
-
-html+=`
-</div>
-</div>
-
-<div class="item">
-<button type="button" class="secondary no-print" id="toggleFinalResults">
-Final Result देखने के लिए यहाँ क्लिक करें
-</button>
-<div id="studentFinalResults" class="hidden">
-`;
-
-if(finals.length){
-finals.forEach((c,i)=>{
-html+=`<div class="item">${resultCardHTML(d,c,"final")}
-<button class="success no-print" data-student-final="${i}">Final Result प्रिंट / PDF करें</button></div>`;
-});
-}else{
-html+=`<div class="item">अभी Final Result उपलब्ध नहीं है।</div>`;
-}
-
-html+=`
-</div>
-</div>
-
-<h3>फीस विवरण</h3>
-<div class="item">
-<b>कुल फीस:</b> ₹${safe(d.fee||0)}<br>
-<b>जमा फीस:</b> ₹${safe(d.paid||0)}<br>
-<b>बाकी फीस:</b> ₹${due}
-</div>
-<h3>मेरी फीस रसीदें</h3>
-`;
-
-if(payments.length){
-payments.forEach((p,i)=>{
-html+=`<div class="item">
-<b>रसीद नंबर:</b> ${safe(p.receiptNo||"-")}<br>
-<b>इस बार जमा:</b> ₹${safe(p.amount)}<br>
-<b>भुगतान की तारीख:</b> ${safe(p.date)} ${safe(p.time||"")}<br>
-<b>कुल जमा फीस:</b> ₹${safe(p.paidAfter)}<br>
-<b>बाकी फीस:</b> ₹${safe(p.dueAfter)}<br>
-<button class="success no-print" data-student-receipt="${i}">फीस रसीद प्रिंट / PDF करें</button>
-</div>`;
-});
-}else{
-html+=`<div class="item">अभी भुगतान रिकॉर्ड नहीं है।</div>`;
-}
-
-$("myRecord").innerHTML=html;
-
-window.dispatchEvent(new CustomEvent("nvc-student-ready",{
-detail:d
-}));
-
-$("myRecord").onclick=e=>{
-const b=e.target.closest("button");
-if(!b||!currentStudent)return;
-
-if(b.id==="toggleScoreResults"){
-const box=$("studentScoreResults");
-if(box.classList.contains("hidden")){
-show("studentScoreResults");
-b.textContent="Score Card छिपाएँ";
-}else{
-hide("studentScoreResults");
-b.textContent="Score Card देखने के लिए यहाँ क्लिक करें";
-}
-return;
-}
-
-if(b.id==="toggleFinalResults"){
-const box=$("studentFinalResults");
-if(box.classList.contains("hidden")){
-show("studentFinalResults");
-b.textContent="Final Result छिपाएँ";
-}else{
-hide("studentFinalResults");
-b.textContent="Final Result देखने के लिए यहाँ क्लिक करें";
-}
-return;
-}
-
+$("studentPanel").onclick=e=>{
+const b=e.target.closest("button");if(!b||!currentStudent)return;
 if(b.dataset.studentScore!==undefined){
-const card=currentStudent.scoreCards?.[Number(b.dataset.studentScore)];
-if(card)printOneCard(currentStudent,card,"score");
-}
-
-if(b.dataset.studentFinal!==undefined){
-const card=currentStudent.finalResults?.[Number(b.dataset.studentFinal)];
-if(card)printOneCard(currentStudent,card,"final");
-}
-
-if(b.dataset.studentReceipt!==undefined){
-const payment=currentStudent.payments?.[Number(b.dataset.studentReceipt)];
-if(payment)printReceipt(currentStudent,payment);
+const c=currentStudent.scoreCards?.[Number(b.dataset.studentScore)];if(c)printOneCard(currentStudent,c,"score");
+}else if(b.dataset.studentFinal!==undefined){
+const c=currentStudent.finalResults?.[Number(b.dataset.studentFinal)];if(c)printOneCard(currentStudent,c,"final");
+}else if(b.dataset.studentReceipt!==undefined){
+const p=currentStudent.payments?.[Number(b.dataset.studentReceipt)];if(p)printReceipt(currentStudent,p);
 }
 };
 
+loadStudentNotices();
 }
 
+async function loadStudentNotices(){
+const box=$("studentNoticeList");if(!box)return;
+box.textContent="सूचनाएँ लोड हो रही हैं...";
+try{
+const snap=await getDocs(collection(db,"adminNotices"));
+const rows=snap.docs.map(x=>({id:x.id,...x.data()}))
+.filter(x=>x.active!==false)
+.sort((a,b)=>String(b.createdAtText||"").localeCompare(String(a.createdAtText||"")));
+box.innerHTML=rows.length?rows.map(n=>
+`<div class="item"><b>${safe(n.title||"सूचना")}</b><p>${safe(n.message||"")}</p><small>${safe(n.createdAtText||"")}</small></div>`
+).join(""):'<div class="item">अभी कोई नई सूचना नहीं है।</div>';
+}catch(e){box.textContent="सूचनाएँ उपलब्ध नहीं हो सकीं। ("+(e.code||"त्रुटि")+")";}
+}
+
+$("studentChangePassword").onclick=async()=>{
+const btn=$("studentChangePassword");
+const pass=$("studentNewPassword").value;
+const confirmPass=$("studentConfirmPassword").value;
+const msg=$("studentPasswordMessage");
+if(!currentUser){msg.textContent="कृपया दोबारा लॉगिन करें।";return;}
+if(pass.length<6){msg.textContent="पासवर्ड कम से कम 6 अक्षर का होना चाहिए।";return;}
+if(pass!==confirmPass){msg.textContent="दोनों पासवर्ड एक जैसे नहीं हैं।";return;}
+btn.disabled=true;msg.textContent="पासवर्ड अपडेट हो रहा है...";
+try{
+await updatePassword(currentUser,pass);
+$("studentNewPassword").value="";$("studentConfirmPassword").value="";
+msg.textContent="पासवर्ड सफलतापूर्वक बदल गया।";
+}catch(e){
+msg.textContent=e.code==="auth/requires-recent-login"?
+"सुरक्षा के लिए दोबारा लॉगिन करके फिर पासवर्ड बदलें।":"पासवर्ड अपडेट नहीं हुआ: "+e.message;
+}finally{btn.disabled=false;}
+};
 
 /* Public header posters are visible before login too. */
 loadHeaderAds();
