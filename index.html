@@ -98,6 +98,12 @@ small{color:#64748b}
 .result-summary{background:#eff6ff;padding:12px;border-radius:8px}
 .signature{display:flex;justify-content:space-between;margin-top:45px}
 .permission-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.admin-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-stat{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:13px;min-width:0}
+.admin-stat b{display:block;font-size:22px;color:#1e40af;overflow-wrap:anywhere}
+.admin-stat span{font-size:12px;color:#475569}
+.directory-search{margin:8px 0 12px}
+@media(min-width:700px){.admin-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .permission-grid label{background:#eff6ff;padding:10px;border-radius:7px}
 .permission-grid input{width:auto;margin-right:6px}
 @media(max-width:550px){
@@ -157,6 +163,20 @@ small{color:#64748b}
 <!-- ADMIN PANEL -->
 <section id="adminPanel" class="hidden">
 
+<!-- ADMIN DASHBOARD SUMMARY -->
+<div class="card" id="adminDashboardSummary">
+<h2>Admin Dashboard Overview</h2>
+<div class="admin-stats">
+  <div class="admin-stat"><b id="statStudents">—</b><span>कुल विद्यार्थी</span></div>
+  <div class="admin-stat"><b id="statTeachers">—</b><span>कुल Teachers</span></div>
+  <div class="admin-stat"><b id="statAdmins">—</b><span>Normal Admin</span></div>
+  <div class="admin-stat"><b id="statFeeCollected">—</b><span>जमा फीस</span></div>
+  <div class="admin-stat"><b id="statFeeDue">—</b><span>बाकी फीस</span></div>
+  <div class="admin-stat"><b id="statAttendance">—</b><span>आज उपस्थित विद्यार्थी</span></div>
+</div>
+<p id="adminStatsNote"><small>आपके Admin permissions के अनुसार उपलब्ध आँकड़े दिखेंगे।</small></p>
+</div>
+
 <!-- ADMIN ONLY DIRECTORY NAVIGATION -->
 <div class="card" id="adminDirectoryNav">
 <h2>रिकॉर्ड मैनेजमेंट</h2>
@@ -181,6 +201,7 @@ small{color:#64748b}
 <div class="card">
 <button type="button" class="secondary" data-back-directory>← Admin Dashboard</button>
 <h2>सभी Teachers की सूची</h2>
+<input id="searchTeacher" class="directory-search" placeholder="नाम, ID, कक्षा या विषय से खोजें">
 <div id="teacherList">लोड हो रहा है...</div>
 </div>
 </section>
@@ -189,6 +210,7 @@ small{color:#64748b}
 <div class="card">
 <button type="button" class="secondary" data-back-directory>← Admin Dashboard</button>
 <h2>सभी Admin की सूची</h2>
+<input id="searchAdmin" class="directory-search" placeholder="नाम या Email से खोजें">
 <div id="adminList">लोड हो रहा है...</div>
 </div>
 </section>
@@ -415,8 +437,13 @@ let currentAdmin=null;
 let isSuperAdmin=false;
 let isAdminSession=false;
 let editingAdminUid=null;
+let editingAdminFromDirectory=false;
 let allStudents=[];
+let allTeachers=[];
+let allAdmins=[];
 let teacherStudents=[];
+let editingStudentFromDirectory=false;
+let editingTeacherFromDirectory=false;
 
 const permissionNames=[
 "students","teachers","fees","attendance",
@@ -443,21 +470,27 @@ $("closeTeacherForm").onclick=()=>toggleForm("teacherFormCard",false);
 
 function openDirectoryPage(id){
 ["studentsDirectoryPage","teachersDirectoryPage","adminsDirectoryPage"].forEach(hide);
-hide("adminDirectoryNav");
+hide("adminDirectoryNav");hide("adminDashboardSummary");
+hide("adminManagement");hide("addStudentToggle");hide("addTeacherToggle");
+hide("studentFormCard");hide("teacherFormCard");hide("scoreCardForm");hide("finalResultForm");
 show(id);
 if(id==="studentsDirectoryPage" && hasPermission("students"))loadStudents();
 if(id==="teachersDirectoryPage" && hasPermission("teachers"))loadTeachers();
 if(id==="adminsDirectoryPage" && isSuperAdmin)loadAdmins();
 window.scrollTo({top:0,behavior:"smooth"});
 }
+function returnToAdminHome(){
+["studentsDirectoryPage","teachersDirectoryPage","adminsDirectoryPage"].forEach(hide);
+show("adminDirectoryNav");show("adminDashboardSummary");
+if(isSuperAdmin)show("adminManagement");
+if(hasPermission("students"))show("addStudentToggle");
+if(hasPermission("teachers"))show("addTeacherToggle");
+window.scrollTo({top:0,behavior:"smooth"});
+}
 $("openStudentsPage").onclick=()=>{if(requirePermission("students"))openDirectoryPage("studentsDirectoryPage");};
 $("openTeachersPage").onclick=()=>{if(requirePermission("teachers"))openDirectoryPage("teachersDirectoryPage");};
 $("openAdminsPage").onclick=()=>{if(isSuperAdmin)openDirectoryPage("adminsDirectoryPage");};
-document.querySelectorAll("[data-back-directory]").forEach(b=>b.onclick=()=>{
-["studentsDirectoryPage","teachersDirectoryPage","adminsDirectoryPage"].forEach(hide);
-show("adminDirectoryNav");
-window.scrollTo({top:0,behavior:"smooth"});
-});
+document.querySelectorAll("[data-back-directory]").forEach(b=>b.onclick=returnToAdminHome);
 
 /* HEADER POSTER CAROUSEL */
 let headerAdsData=[];
@@ -699,6 +732,26 @@ if(!a)a=initializeApp(firebaseConfig,name);
 return a;
 }
 
+function updateAdminStats(){
+  const put=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+  const studentAllowed=hasPermission("students");
+  const teacherAllowed=hasPermission("teachers");
+  put("statStudents",studentAllowed?allStudents.length:"अनुमति नहीं");
+  put("statTeachers",teacherAllowed?allTeachers.length:"अनुमति नहीं");
+  put("statAdmins",isSuperAdmin?allAdmins.length:"केवल Super Admin");
+  if(studentAllowed){
+    const collected=allStudents.reduce((n,s)=>n+Math.max(0,Number(s.paid||0)),0);
+    const due=allStudents.reduce((n,s)=>n+Math.max(0,Number(s.fee||0)-Number(s.paid||0)),0);
+    const today=new Date().toLocaleDateString("en-IN");
+    const present=allStudents.reduce((n,s)=>n+(s.attendance||[]).filter(a=>a.date===today&&a.status==="P").length,0);
+    put("statFeeCollected","₹"+collected.toLocaleString("en-IN"));
+    put("statFeeDue","₹"+due.toLocaleString("en-IN"));
+    put("statAttendance",String(present));
+  }else{
+    put("statFeeCollected","अनुमति नहीं");put("statFeeDue","अनुमति नहीं");put("statAttendance","अनुमति नहीं");
+  }
+}
+
 function hasPermission(p){
 return isSuperAdmin || (isAdminSession && adminPermissions[p]===true);
 }
@@ -925,6 +978,8 @@ currentTeacher=null;
 currentStudent=null;
 currentAdmin=null;
 allStudents=[];
+allTeachers=[];
+allAdmins=[];
 teacherStudents=[];
 $("loginId").value="";
 $("password").value="";
@@ -958,7 +1013,10 @@ $("createAdminBtn").textContent="Normal Admin बनाएँ";
 hide("cancelAdminEdit");
 }
 
-$("cancelAdminEdit").onclick=clearAdminForm;
+$("cancelAdminEdit").onclick=()=>{
+const fromDirectory=editingAdminFromDirectory;clearAdminForm();editingAdminFromDirectory=false;
+if(fromDirectory){hide("adminFormCard");hide("adminManagement");hide("adminDirectoryNav");show("adminsDirectoryPage");}
+};
 
 $("createAdminBtn").onclick=async()=>{
 if(!isSuperAdmin)return alert("केवल Super Admin यह काम कर सकता है।");
@@ -995,8 +1053,10 @@ createdAt:new Date().toISOString()
 await signOut(secondary);
 $("adminMessage").textContent="Normal Admin बन गया।";
 }
+const wasDirectoryEdit=editingAdminFromDirectory;
 clearAdminForm();
 await loadAdmins();
+if(wasDirectoryEdit){editingAdminFromDirectory=false;hide("adminFormCard");hide("adminManagement");hide("adminDirectoryNav");show("adminsDirectoryPage");}
 }catch(e){
 $("adminMessage").textContent="त्रुटि: "+e.message;
 }finally{
@@ -1008,36 +1068,28 @@ async function loadAdmins(){
 if(!isSuperAdmin)return;
 const box=$("adminList");
 box.textContent="लोड हो रहा है...";
-
 try{
 const snap=await getDocs(collection(db,"admins"));
-box.innerHTML="";
-
-if(snap.empty){
-box.textContent="अभी कोई Normal Admin नहीं है।";
-return;
+allAdmins=snap.docs.map(s=>({uid:s.id,...s.data()}));
+displayAdmins(allAdmins);
+updateAdminStats();
+}catch(e){box.textContent="त्रुटि: "+e.message;}
 }
 
-snap.forEach(s=>{
-const a=s.data();
-const div=document.createElement("div");
-div.className="item";
-
-div.innerHTML=`
-<b>${safe(a.name)}</b><br>
-Email: ${safe(a.email)}<br>
-स्थिति: ${a.active?"सक्रिय":"बंद"}<br>
-अनुमतियाँ: ${permissionNames.filter(p=>a.permissions?.[p]).join(", ")||"कोई नहीं"}
-<div class="actions">
-<button data-admin-edit="${s.id}">Permissions एडिट</button>
-<button class="secondary" data-admin-toggle="${s.id}">${a.active?"बंद करें":"चालू करें"}</button>
-</div>`;
+function displayAdmins(arr){
+const box=$("adminList");box.innerHTML="";
+if(!arr.length){box.textContent="कोई Admin नहीं मिला।";return;}
+arr.forEach(a=>{
+const div=document.createElement("div");div.className="item";
+div.innerHTML=`<b>${safe(a.name)}</b><br>Email: ${safe(a.email)}<br>स्थिति: ${a.active?"सक्रिय":"बंद"}<br>अनुमतियाँ: ${permissionNames.filter(p=>a.permissions?.[p]).join(", ")||"कोई नहीं"}<div class="actions"><button data-admin-edit="${a.uid}">Permissions एडिट</button><button class="secondary" data-admin-toggle="${a.uid}">${a.active?"बंद करें":"चालू करें"}</button></div>`;
 box.appendChild(div);
 });
-}catch(e){
-box.textContent="त्रुटि: "+e.message;
 }
-}
+
+$("searchAdmin").oninput=()=>{
+const q=$("searchAdmin").value.toLowerCase().trim();
+displayAdmins(allAdmins.filter(a=>String(a.name||"").toLowerCase().includes(q)||String(a.email||"").toLowerCase().includes(q)));
+};
 
 $("adminList").onclick=async e=>{
 const b=e.target.closest("button");
@@ -1054,6 +1106,7 @@ if(!snap.exists())return;
 const a=snap.data();
 
 if(b.dataset.adminEdit){
+editingAdminFromDirectory=true;
 editingAdminUid=uid;
 $("newAdminName").value=a.name||"";
 $("newAdminEmail").value=a.email||"";
@@ -1162,6 +1215,7 @@ await setDoc(doc(db,"students",studentUID),basic,{merge:true});
 $("saveMessage").textContent="विद्यार्थी सेव हो गया।";
 clearStudentForm();
 await loadStudents();
+if(editingStudentFromDirectory){editingStudentFromDirectory=false;hide("studentFormCard");hide("adminDirectoryNav");show("studentsDirectoryPage");}
 
 }catch(e){
 $("saveMessage").textContent="त्रुटि: "+e.message;
@@ -1170,7 +1224,10 @@ $("saveStudent").disabled=false;
 }
 };
 
-$("cancelStudentEdit").onclick=clearStudentForm;
+$("cancelStudentEdit").onclick=()=>{
+clearStudentForm();
+if(editingStudentFromDirectory){editingStudentFromDirectory=false;hide("studentFormCard");hide("adminDirectoryNav");show("studentsDirectoryPage");}
+};
 
 /* TEACHER SAVE */
 $("saveTeacher").onclick=async()=>{
@@ -1220,6 +1277,7 @@ name,assignedClass:cls,subject,updatedAt:new Date().toISOString()
 $("teacherMessage").textContent="Teacher सेव हो गया।";
 clearTeacherForm();
 await loadTeachers();
+if(editingTeacherFromDirectory){editingTeacherFromDirectory=false;hide("teacherFormCard");hide("adminDirectoryNav");show("teachersDirectoryPage");}
 
 }catch(e){
 $("teacherMessage").textContent="त्रुटि: "+e.message;
@@ -1228,45 +1286,36 @@ $("saveTeacher").disabled=false;
 }
 };
 
-$("cancelTeacherEdit").onclick=clearTeacherForm;
+$("cancelTeacherEdit").onclick=()=>{
+clearTeacherForm();
+if(editingTeacherFromDirectory){editingTeacherFromDirectory=false;hide("teacherFormCard");hide("adminDirectoryNav");show("teachersDirectoryPage");}
+};
 
 /* TEACHER LIST */
 async function loadTeachers(){
 if(!hasPermission("teachers"))return;
-const box=$("teacherList");
-box.textContent="लोड हो रहा है...";
-
+const box=$("teacherList");box.textContent="लोड हो रहा है...";
 try{
 const snap=await getDocs(collection(db,"teachers"));
-box.innerHTML="";
-
-if(snap.empty){
-box.textContent="अभी कोई Teacher नहीं है।";
-return;
+allTeachers=snap.docs.map(s=>({uid:s.id,...s.data()}));
+displayTeachers(allTeachers);updateAdminStats();
+}catch(e){box.textContent="त्रुटि: "+e.message;}
 }
 
-snap.forEach(s=>{
-const t=s.data();
-const div=document.createElement("div");
-div.className="item";
-
-div.innerHTML=`
-<b>${safe(t.name)}</b><br>
-ID: ${safe(t.teacherId)}<br>
-कक्षा: ${safe(t.assignedClass)}<br>
-विषय: ${safe(t.subject)}<br>
-स्थिति: ${t.active?"सक्रिय":"बंद"}
-<div class="actions">
-<button data-tedit="${s.id}">एडिट</button>
-<button class="secondary" data-ttoggle="${s.id}">${t.active?"बंद करें":"चालू करें"}</button>
-<button class="danger" data-tdelete="${s.id}">प्रोफाइल हटाएँ</button>
-</div>`;
+function displayTeachers(arr){
+const box=$("teacherList");box.innerHTML="";
+if(!arr.length){box.textContent="कोई Teacher नहीं मिला।";return;}
+arr.forEach(t=>{
+const div=document.createElement("div");div.className="item";
+div.innerHTML=`<b>${safe(t.name)}</b><br>ID: ${safe(t.teacherId)}<br>कक्षा: ${safe(t.assignedClass)}<br>विषय: ${safe(t.subject)}<br>स्थिति: ${t.active?"सक्रिय":"बंद"}<div class="actions"><button data-tedit="${t.uid}">एडिट</button><button class="secondary" data-ttoggle="${t.uid}">${t.active?"बंद करें":"चालू करें"}</button><button class="danger" data-tdelete="${t.uid}">प्रोफाइल हटाएँ</button></div>`;
 box.appendChild(div);
 });
-}catch(e){
-box.textContent="त्रुटि: "+e.message;
 }
-}
+
+$("searchTeacher").oninput=()=>{
+const q=$("searchTeacher").value.toLowerCase().trim();
+displayTeachers(allTeachers.filter(t=>[t.name,t.teacherId,t.assignedClass,t.subject].some(v=>String(v||"").toLowerCase().includes(q))));
+};
 
 $("teacherList").onclick=async e=>{
 const b=e.target.closest("button");
@@ -1282,8 +1331,10 @@ if(!snap.exists())return;
 const t=snap.data();
 
 if(b.dataset.tedit){
+editingTeacherFromDirectory=true;
 hide("teachersDirectoryPage");
 show("adminDirectoryNav");
+show("teacherFormCard");
 $("teacherUid").value=uid;
 $("teacherId").value=t.teacherId||"";
 $("teacherId").disabled=true;
@@ -1345,6 +1396,7 @@ try{
 const snap=await getDocs(collection(db,"students"));
 allStudents=snap.docs.map(s=>({uid:s.id,...s.data()}));
 displayStudents(allStudents);
+updateAdminStats();
 fillStudentSelectors();
 }catch(e){
 $("studentList").textContent="त्रुटि: "+e.message;
@@ -1475,7 +1527,8 @@ return;
 
 if(b.dataset.edit){
 if(!requirePermission("students"))return;
-
+editingStudentFromDirectory=true;
+hide("studentsDirectoryPage");show("adminDirectoryNav");show("studentFormCard");
 $("studentUid").value=uid;
 $("studentId").value=d.studentId||"";
 $("studentId").disabled=true;
