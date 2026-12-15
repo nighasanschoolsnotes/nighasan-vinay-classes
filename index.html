@@ -2588,6 +2588,11 @@ const p=currentStudent.payments?.[Number(b.dataset.studentReceipt)];if(p)printRe
 };
 
 loadStudentNotices();
+
+// Student Panel तैयार होने के बाद Learning Games को विद्यार्थी की जानकारी दें।
+window.dispatchEvent(new CustomEvent("nvc-student-ready", {
+  detail: d
+}));
 }
 
 async function loadStudentNotices(){
