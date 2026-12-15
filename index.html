@@ -157,6 +157,42 @@ small{color:#64748b}
 <!-- ADMIN PANEL -->
 <section id="adminPanel" class="hidden">
 
+<!-- ADMIN ONLY DIRECTORY NAVIGATION -->
+<div class="card" id="adminDirectoryNav">
+<h2>रिकॉर्ड मैनेजमेंट</h2>
+<p>सूची देखने और रिकॉर्ड मैनेज करने के लिए बटन चुनें।</p>
+<div class="actions">
+<button type="button" id="openStudentsPage" class="success">सभी विद्यार्थी</button>
+<button type="button" id="openTeachersPage" class="success">सभी Teachers</button>
+<button type="button" id="openAdminsPage" class="success">सभी Admin</button>
+</div>
+</div>
+
+<section id="studentsDirectoryPage" class="hidden">
+<div class="card">
+<button type="button" class="secondary" data-back-directory>← Admin Dashboard</button>
+<h2>सभी विद्यार्थियों की सूची</h2>
+<input id="searchStudent" placeholder="नाम या ID से खोजें">
+<div id="studentList">लोड हो रहा है...</div>
+</div>
+</section>
+
+<section id="teachersDirectoryPage" class="hidden">
+<div class="card">
+<button type="button" class="secondary" data-back-directory>← Admin Dashboard</button>
+<h2>सभी Teachers की सूची</h2>
+<div id="teacherList">लोड हो रहा है...</div>
+</div>
+</section>
+
+<section id="adminsDirectoryPage" class="hidden">
+<div class="card">
+<button type="button" class="secondary" data-back-directory>← Admin Dashboard</button>
+<h2>सभी Admin की सूची</h2>
+<div id="adminList">लोड हो रहा है...</div>
+</div>
+</section>
+
 <div class="card hidden" id="adminManagement">
 <h2>Normal Admin Management</h2>
 <p>यह सुविधा केवल Super Admin के लिए है।</p>
@@ -201,8 +237,6 @@ small{color:#64748b}
 <button id="createAdminBtn">Normal Admin बनाएँ</button>
 <button id="cancelAdminEdit" class="secondary hidden">एडिट रद्द करें</button>
 <p id="adminMessage" class="message"></p>\n</div>
-<h3>Admin सूची</h3>
-<div id="adminList">लोड हो रहा है...</div>
 </div>
 
 <button type="button" id="addStudentToggle" class="success">+ नया विद्यार्थी जोड़ें</button>\n<div class="card hidden" id="studentFormCard">
@@ -261,8 +295,6 @@ small{color:#64748b}
 <button id="saveTeacher">Teacher सेव करें</button>
 <button id="cancelTeacherEdit" class="secondary hidden">एडिट रद्द करें</button>
 <p id="teacherMessage" class="message"></p>
-<h3>Teacher सूची</h3>
-<div id="teacherList">लोड हो रहा है...</div>
 </div>
 
 <div class="card hidden" id="scoreCardForm">
@@ -295,12 +327,6 @@ small{color:#64748b}
 <div id="finalPreview" class="item">कुल अंक: 0</div>
 <button id="saveFinalResult">Final Result सेव करें</button>
 <p id="finalMessage" class="message"></p>
-</div>
-
-<div class="card" id="studentListCard">
-<h2>सभी विद्यार्थियों की सूची</h2>
-<input id="searchStudent" placeholder="नाम या ID से खोजें">
-<div id="studentList">लोड हो रहा है...</div>
 </div>
 
 </section>
@@ -415,6 +441,23 @@ $("closeStudentForm").onclick=()=>toggleForm("studentFormCard",false);
 $("addTeacherToggle").onclick=()=>{if(requirePermission("teachers"))toggleForm("teacherFormCard");};
 $("closeTeacherForm").onclick=()=>toggleForm("teacherFormCard",false);
 
+function openDirectoryPage(id){
+["studentsDirectoryPage","teachersDirectoryPage","adminsDirectoryPage"].forEach(hide);
+hide("adminDirectoryNav");
+show(id);
+if(id==="studentsDirectoryPage" && hasPermission("students"))loadStudents();
+if(id==="teachersDirectoryPage" && hasPermission("teachers"))loadTeachers();
+if(id==="adminsDirectoryPage" && isSuperAdmin)loadAdmins();
+window.scrollTo({top:0,behavior:"smooth"});
+}
+$("openStudentsPage").onclick=()=>{if(requirePermission("students"))openDirectoryPage("studentsDirectoryPage");};
+$("openTeachersPage").onclick=()=>{if(requirePermission("teachers"))openDirectoryPage("teachersDirectoryPage");};
+$("openAdminsPage").onclick=()=>{if(isSuperAdmin)openDirectoryPage("adminsDirectoryPage");};
+document.querySelectorAll("[data-back-directory]").forEach(b=>b.onclick=()=>{
+["studentsDirectoryPage","teachersDirectoryPage","adminsDirectoryPage"].forEach(hide);
+show("adminDirectoryNav");
+window.scrollTo({top:0,behavior:"smooth"});
+});
 
 /* HEADER POSTER CAROUSEL */
 let headerAdsData=[];
@@ -834,10 +877,13 @@ renderStudent(currentStudent);
 }
 
 async function applyAdminInterface(){
-const map={studentListCard:"students"};
-Object.entries(map).forEach(([id,p])=>{
-if(hasPermission(p))show(id);else hide(id);
-});
+show("adminDirectoryNav");
+hide("studentsDirectoryPage");
+hide("teachersDirectoryPage");
+hide("adminsDirectoryPage");
+if(hasPermission("students"))show("openStudentsPage");else hide("openStudentsPage");
+if(hasPermission("teachers"))show("openTeachersPage");else hide("openTeachersPage");
+if(isSuperAdmin)show("openAdminsPage");else hide("openAdminsPage");
 
 if(hasPermission("students"))show("addStudentToggle");
 else hide("addStudentToggle");
@@ -1016,6 +1062,10 @@ $("newAdminPassword").value="";
 setPermissionValues(a.permissions||{});
 $("createAdminBtn").textContent="Permissions अपडेट करें";
 show("cancelAdminEdit");
+show("adminManagement");
+show("adminFormCard");
+hide("adminsDirectoryPage");
+show("adminDirectoryNav");
 $("adminMessage").textContent="Permissions बदलकर अपडेट करें।";
 window.scrollTo({top:0,behavior:"smooth"});
 }else{
@@ -1232,6 +1282,8 @@ if(!snap.exists())return;
 const t=snap.data();
 
 if(b.dataset.tedit){
+hide("teachersDirectoryPage");
+show("adminDirectoryNav");
 $("teacherUid").value=uid;
 $("teacherId").value=t.teacherId||"";
 $("teacherId").disabled=true;
