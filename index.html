@@ -482,37 +482,54 @@ box.textContent="पोस्टर लोड नहीं हुए: "+e.messag
 
 $("addAdBtn").onclick=async()=>{
 if(!isSuperAdmin)return alert("केवल Super Admin पोस्टर जोड़ सकता है।");
+
 const title=$("adTitle").value.trim();
 const imageUrl=$("adImageUrl").value.trim();
+
 if(!title||!imageUrl){
 $("adMessage").textContent="पोस्टर का नाम और URL दोनों भरें।";
 return;
 }
+
 if(!isValidGitHubRawUrl(imageUrl)){
 $("adMessage").textContent="केवल https://raw.githubusercontent.com/ वाला सही Raw URL डालें।";
 return;
 }
+
 const btn=$("addAdBtn");
 btn.disabled=true;
+let posterStage="पोस्टर की मौजूदा सूची पढ़ना";
+
 try{
 const snap=await getDocs(collection(db,"advertisements"));
 if(snap.size>=10)throw new Error("अधिकतम 10 पोस्टर ही रख सकते हैं।");
+
+posterStage="नया पोस्टर Firestore में सेव करना";
 const ref=doc(collection(db,"advertisements"));
 await setDoc(ref,{
-title,
-imageUrl,
+title:title,
+imageUrl:imageUrl,
 active:true,
 order:snap.size,
 createdAt:serverTimestamp(),
 createdBy:currentUser.uid
 });
+
 $("adTitle").value="";
 $("adImageUrl").value="";
 $("adMessage").textContent="पोस्टर सफलतापूर्वक जोड़ दिया गया।";
 await loadAdManagement();
 await loadHeaderAds();
+
 }catch(e){
-$("adMessage").textContent="पोस्टर नहीं जुड़ा: "+e.message;
+console.error("Poster save diagnostic:",{
+stage:posterStage,
+code:e.code||"unknown",
+message:e.message||String(e),
+uid:currentUser?.uid||"no-current-user"
+});
+$("adMessage").textContent=
+posterStage+" में त्रुटि: "+(e.code||"unknown")+" | "+e.message;
 }finally{
 btn.disabled=false;
 }
