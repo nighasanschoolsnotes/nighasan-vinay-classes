@@ -198,6 +198,7 @@ small{color:#64748b}
 <button type="button" id="openSalaryPage" class="success">Teacher Salary</button>
 <button type="button" id="openExpensesPage" class="success">Coaching Expenses</button>
 <button type="button" id="openActivityPage" class="success">Activity Log</button>
+<button type="button" id="openFinancePage" class="success">Financial Dashboard</button>
 </div></div>
 
 <section id="adminToolsPages" class="hidden">
@@ -232,6 +233,26 @@ small{color:#64748b}
 <button type="button" class="secondary" data-back-tools>← Admin Dashboard</button>
 <h2>Admin Activity Log</h2><p><small>इस नए फीचर के अंदर किए गए कार्यों का रिकॉर्ड यहाँ दिखेगा। पुराने कार्यों का रिकॉर्ड पिछली तारीख से उपलब्ध नहीं होगा।</small></p>
 <div id="activityList" class="tool-list">लोड हो रहा है...</div>
+</div>
+<div class="card hidden" id="financePage">
+<button type="button" class="secondary" data-back-tools>← Admin Dashboard</button>
+<h2>Financial Management Dashboard</h2>
+<p><small>यह रिपोर्ट केवल Super Admin को दिखाई जाएगी। कुल फीस वर्तमान विद्यार्थी रिकॉर्ड से और मासिक फीस भुगतान payment history से निकाला जाता है।</small></p>
+<label>महीना चुनें</label><input id="financeMonth" type="month">
+<div class="admin-stats">
+  <div class="admin-stat"><b id="financeTotalCollected">—</b><span>कुल जमा फीस</span></div>
+  <div class="admin-stat"><b id="financeTotalDue">—</b><span>बाकी फीस</span></div>
+  <div class="admin-stat"><b id="financeMonthFees">—</b><span>चुने महीने की फीस</span></div>
+  <div class="admin-stat"><b id="financeMonthSalary">—</b><span>चुने महीने का वेतन</span></div>
+  <div class="admin-stat"><b id="financeMonthExpenses">—</b><span>चुने महीने का खर्च</span></div>
+  <div class="admin-stat"><b id="financeMonthBalance">—</b><span>महीने का शेष (फीस − वेतन − खर्च)</span></div>
+</div>
+<div class="actions">
+<button type="button" id="refreshFinance" class="success">रिपोर्ट अपडेट करें</button>
+<button type="button" id="exportFinance" class="secondary">CSV रिपोर्ट डाउनलोड</button>
+</div>
+<p id="financeMessage" class="message"></p>
+<div id="financeBreakdown" class="tool-list"></div>
 </div>
 </section>
 
@@ -1011,11 +1032,13 @@ applyAdminToolsAccess();
 }
 
 // ADMIN TOOLS: Notice Board, Salary, Expenses and Activity Log
-const toolPageIds=["noticesPage","salaryPage","expensesPage","activityPage"];
+const toolPageIds=["noticesPage","salaryPage","expensesPage","activityPage","financePage"];
 function applyAdminToolsAccess(){
  const perms={notices:"openNoticesPage",salary:"openSalaryPage",expenses:"openExpensesPage",activity:"openActivityPage"};
  let any=false;
  Object.entries(perms).forEach(([p,id])=>{const allowed=hasPermission(p);if(allowed)any=true;const b=$(id);if(b)b.classList.toggle("hidden",!allowed);});
+ const financeButton=$("openFinancePage");
+ if(financeButton){financeButton.classList.toggle("hidden",!isSuperAdmin);if(isSuperAdmin)any=true;}
  const nav=$("adminToolsNav");if(nav)nav.classList.toggle("hidden",!any);
 }
 async function openAdminToolPage(id,permission){
@@ -1026,12 +1049,14 @@ async function openAdminToolPage(id,permission){
  if(id==="salaryPage"){if(hasPermission("salary"))await loadTeachers();fillSalaryTeachers();loadSalaries();}
  if(id==="expensesPage")loadExpenses();
  if(id==="activityPage")loadActivity();
+ if(id==="financePage")loadFinanceReport();
 }
 function backFromAdminTools(){hide("adminToolsPages");toolPageIds.forEach(hide);show("adminToolsNav");show("adminDirectoryNav");show("adminDashboardSummary");if(isSuperAdmin)show("adminManagement");if(hasPermission("students"))show("addStudentToggle");if(hasPermission("teachers"))show("addTeacherToggle");window.scrollTo({top:0,behavior:"smooth"});}
 $("openNoticesPage").onclick=()=>openAdminToolPage("noticesPage","notices");
 $("openSalaryPage").onclick=()=>openAdminToolPage("salaryPage","salary");
 $("openExpensesPage").onclick=()=>openAdminToolPage("expensesPage","expenses");
 $("openActivityPage").onclick=()=>openAdminToolPage("activityPage","activity");
+$("openFinancePage").onclick=()=>{if(!isSuperAdmin)return alert("यह रिपोर्ट केवल Super Admin के लिए है।");openAdminToolPage("financePage","activity");};
 document.querySelectorAll("[data-back-tools]").forEach(b=>b.onclick=backFromAdminTools);
 async function addActivity(action,details){
  if(!currentUser)return;
@@ -1048,6 +1073,61 @@ $("salaryList").onclick=async e=>{const b=e.target.closest("[data-delete-salary]
 async function loadExpenses(){const box=$("expenseList");box.textContent="लोड हो रहा है...";try{const snap=await getDocs(collection(db,"coachingExpenses"));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));const total=rows.reduce((n,x)=>n+Number(x.amount||0),0);box.innerHTML=`<div class="item"><b>कुल दर्ज खर्च: ₹${total.toLocaleString("en-IN")}</b></div>`;if(!rows.length)box.innerHTML+="अभी कोई खर्च दर्ज नहीं है।";rows.forEach(x=>{const el=document.createElement("div");el.className="item";el.innerHTML=`<b>${safe(x.title)}</b><br>राशि: ₹${safe(x.amount)} | तारीख: ${safe(x.date)}<p>${safe(x.note||"")}</p><button class="danger" data-delete-expense="${safe(x.id)}">खर्च हटाएँ</button>`;box.appendChild(el);});}catch(e){box.textContent="खर्च लोड नहीं हुए: "+e.message;}}
 $("saveExpense").onclick=async()=>{if(!requirePermission("expenses"))return;const title=$("expenseTitle").value.trim(),amount=Number($("expenseAmount").value),date=$("expenseDate").value,note=$("expenseNote").value.trim();if(!title||!date||!Number.isFinite(amount)||amount<=0){$("expenseMessage").textContent="खर्च का नाम, सही राशि और तारीख भरें।";return;}try{await addDoc(collection(db,"coachingExpenses"),{title,amount,date,note,createdBy:currentUser.uid,createdAt:serverTimestamp()});$("expenseMessage").textContent="खर्च सेव हो गया।";await addActivity("Coaching खर्च दर्ज",`${title} - ₹${amount}`);$("expenseTitle").value="";$("expenseAmount").value="";$("expenseNote").value="";await loadExpenses();}catch(e){$("expenseMessage").textContent="सेव नहीं हुआ: "+e.message;}};
 $("expenseList").onclick=async e=>{const b=e.target.closest("[data-delete-expense]");if(!b||!requirePermission("expenses"))return;if(!confirm("क्या यह खर्च हटाना है?"))return;try{await deleteDoc(doc(db,"coachingExpenses",b.dataset.deleteExpense));await addActivity("Coaching खर्च हटाया",b.dataset.deleteExpense);await loadExpenses();}catch(err){alert("हटाया नहीं जा सका: "+err.message);}};
+
+// FINANCIAL DASHBOARD - SUPER ADMIN ONLY
+let financeReportCache=null;
+function moneyINR(value){return "₹"+Number(value||0).toLocaleString("en-IN",{maximumFractionDigits:2});}
+function dateToMonthKey(value){
+ const v=String(value||"").trim();
+ if(/^\\d{4}-\\d{2}/.test(v))return v.slice(0,7);
+ const m=v.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/);
+ return m?m[3]+"-"+String(m[2]).padStart(2,"0"):"";
+}
+async function loadFinanceReport(){
+ if(!isSuperAdmin){$("financeMessage").textContent="यह रिपोर्ट केवल Super Admin के लिए है।";return;}
+ const month=$("financeMonth").value||new Date().toISOString().slice(0,7);
+ $("financeMonth").value=month;
+ $("financeMessage").textContent="रिपोर्ट तैयार हो रही है...";
+ try{
+  const [studentsSnap,salarySnap,expenseSnap]=await Promise.all([
+   getDocs(collection(db,"students")),
+   getDocs(collection(db,"teacherSalaryPayments")),
+   getDocs(collection(db,"coachingExpenses"))
+  ]);
+  const students=studentsSnap.docs.map(d=>d.data());
+  const salaries=salarySnap.docs.map(d=>d.data());
+  const expenses=expenseSnap.docs.map(d=>d.data());
+  const totalCollected=students.reduce((n,x)=>n+Math.max(0,Number(x.paid||0)),0);
+  const totalDue=students.reduce((n,x)=>n+Math.max(0,Number(x.fee||0)-Number(x.paid||0)),0);
+  const monthFees=students.reduce((n,x)=>n+(x.payments||[]).reduce((a,p)=>a+(dateToMonthKey(p.date)===month?Number(p.amount||0):0),0),0);
+  const monthSalary=salaries.filter(x=>String(x.month||"")===month||dateToMonthKey(x.date)===month).reduce((n,x)=>n+Number(x.amount||0),0);
+  const monthExpenses=expenses.filter(x=>dateToMonthKey(x.date)===month).reduce((n,x)=>n+Number(x.amount||0),0);
+  const balance=monthFees-monthSalary-monthExpenses;
+  financeReportCache={month,totalCollected,totalDue,monthFees,monthSalary,monthExpenses,balance,
+   salaryRows:salaries.filter(x=>String(x.month||"")===month||dateToMonthKey(x.date)===month),
+   expenseRows:expenses.filter(x=>dateToMonthKey(x.date)===month)};
+  $("financeTotalCollected").textContent=moneyINR(totalCollected);
+  $("financeTotalDue").textContent=moneyINR(totalDue);
+  $("financeMonthFees").textContent=moneyINR(monthFees);
+  $("financeMonthSalary").textContent=moneyINR(monthSalary);
+  $("financeMonthExpenses").textContent=moneyINR(monthExpenses);
+  $("financeMonthBalance").textContent=moneyINR(balance);
+  $("financeBreakdown").innerHTML=`<div class="item"><b>${safe(month)} का हिसाब</b><br>फीस प्राप्त: ${moneyINR(monthFees)}<br>Teacher Salary: ${moneyINR(monthSalary)}<br>अन्य खर्च: ${moneyINR(monthExpenses)}<br><b>शेष: ${moneyINR(balance)}</b></div><small>नोट: यह शेष केवल दर्ज फीस, वेतन और खर्च पर आधारित है। अन्य आय/खर्च दर्ज न होने पर वास्तविक लाभ अलग हो सकता है।</small>`;
+  $("financeMessage").textContent="रिपोर्ट अपडेट हो गई।";
+ }catch(e){
+  $("financeMessage").textContent="रिपोर्ट नहीं बन सकी: "+e.message;
+ }
+}
+$("refreshFinance").onclick=loadFinanceReport;
+$("financeMonth").onchange=loadFinanceReport;
+$("exportFinance").onclick=()=>{
+ if(!isSuperAdmin||!financeReportCache)return alert("पहले रिपोर्ट लोड करें।");
+ const r=financeReportCache;
+ const rows=[["विवरण","राशि"],["महीना",r.month],["कुल जमा फीस",r.totalCollected],["बाकी फीस",r.totalDue],["चुने महीने की फीस",r.monthFees],["Teacher Salary",r.monthSalary],["Coaching Expenses",r.monthExpenses],["महीने का शेष",r.balance]];
+ const csv="\\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="Maurya-Vinay-Financial-Report-"+r.month+".csv";a.click();URL.revokeObjectURL(url);
+};
 
 onAuthStateChanged(auth,async user=>{
 if(!user){
