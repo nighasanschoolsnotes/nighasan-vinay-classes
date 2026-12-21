@@ -3038,4 +3038,97 @@ const p=currentStudent.payments?.[Number(b.dataset.studentReceipt)];if(p)printRe
 const kidActivities=[
  {id:"colors",icon:"🎨",title:"रंग पहचानो",desc:"रंगों के नाम सीखें",q:"🍎 सेब का रंग कौन-सा होता है?",opts:["लाल 🔴","नीला 🔵","हरा 🟢","पीला 🟡"],a:0,ok:"बहुत बढ़िया! सेब लाल होता है।"},
  {id:"count",icon:"🔢",title:"गिनती सीखो",desc:"चित्र गिनकर जवाब दो",q:"🍓 🍓 🍓 कितनी स्ट्रॉबेरी हैं?",opts:["1","2","3","4"],a:2,ok:"शाबाश! कुल 3 स्ट्रॉबेरी हैं।"},
- {id:"shapes",icon:"🔺",title:"आकार पहचानो",desc:"आकारों के नाम जानें",q:"⚽ गेंद किस आकार जैसी है?",opts:["वर्ग","गोल","त्रिकोण","आयत"],a
+ {id:"shapes",icon:"🔺",title:"आकार पहचानो",desc:"आकारों के नाम जानें",q:"⚽ गेंद किस आकार जैसी है?",opts:["वर्ग","गोल","त्रिकोण","आयत"],a:1,ok:"सही! गेंद गोल होती है।"},
+ {id:"swar",icon:"अ",title:"हिंदी स्वर",desc:"स्वर पहचानने का खेल",q:"इनमें से स्वर कौन-सा है?",opts:["क","अ","म","त"],a:1,ok:"बहुत अच्छे! अ हिंदी का स्वर है।"},
+ {id:"abc",icon:"🔤",title:"English ABC",desc:"अक्षर पहचानें",q:"A के बाद कौन-सा अक्षर आता है?",opts:["C","D","B","E"],a:2,ok:"Great! A के बाद B आता है।"},
+ {id:"animals",icon:"🐄",title:"जानवर पहचानो",desc:"जानवरों की आवाज सीखें",q:"कौन-सा जानवर 'म्याऊँ' करता है?",opts:["कुत्ता 🐶","बिल्ली 🐱","गाय 🐄","घोड़ा 🐴"],a:1,ok:"बिल्कुल सही! बिल्ली म्याऊँ करती है।"},
+ {id:"numbers",icon:"➕",title:"छोटी जोड़",desc:"आसान गणित का सवाल",q:"2 + 1 = कितना?",opts:["2","3","4","5"],a:1,ok:"शानदार! 2 + 1 = 3।"},
+ {id:"nature",icon:"🌱",title:"हमारा पर्यावरण",desc:"अच्छी आदतें सीखें",q:"पौधों को बढ़ने के लिए क्या चाहिए?",opts:["पानी और धूप","चॉकलेट","खिलौने","जूते"],a:0,ok:"बहुत खूब! पौधों को पानी और धूप चाहिए।"}
+];
+const kidKey="nvc_kid_homework_"+(currentUser?.uid||"student");
+let kidDone=[];try{kidDone=JSON.parse(localStorage.getItem(kidKey)||"[]");if(!Array.isArray(kidDone))kidDone=[];}catch(e){kidDone=[];}
+const kidList=$("kidTaskList"),kidPlay=$("kidPlayArea");
+function paintKidTasks(){
+ if(!kidList)return;
+ kidList.innerHTML=kidActivities.map((a,i)=>`<div class="kid-task"><span class="kid-icon">${a.icon}</span><b>${a.title}</b><small>${a.desc}</small>${kidDone.includes(a.id)?'<div style="color:#15803d;font-weight:bold">⭐ पूरा हुआ</div>':`<button type="button" class="success" data-kid-open="${a.id}">खेलें ▶</button>`}</div>`).join("");
+ const count=kidDone.length;$("kidProgressText").textContent=count+" / "+kidActivities.length+" गतिविधियाँ पूरी";$("kidProgressBar").style.width=(count/kidActivities.length*100)+"%";
+}
+function openKidActivity(id){
+ const a=kidActivities.find(x=>x.id===id);if(!a)return;
+ kidPlay.classList.remove("hidden");kidList.classList.add("hidden");
+ $("kidPlayIcon").textContent=a.icon;$("kidQuestion").textContent=a.q;$("kidFeedback").textContent="";
+ $("kidOptions").innerHTML=a.opts.map((o,i)=>`<button type="button" data-kid-answer="${i}" data-kid-id="${a.id}">${o}</button>`).join("");
+}
+if(kidList&&!kidList.dataset.bound){
+ kidList.addEventListener("click",e=>{const b=e.target.closest("[data-kid-open]");if(b)openKidActivity(b.dataset.kidOpen);});kidList.dataset.bound="1";
+ $("kidOptions").addEventListener("click",e=>{
+  const b=e.target.closest("[data-kid-answer]");if(!b)return;
+  const a=kidActivities.find(x=>x.id===b.dataset.kidId);if(!a)return;
+  const feedback=$("kidFeedback");
+  if(Number(b.dataset.kidAnswer)===a.a){
+   feedback.textContent="⭐ शाबाश! "+a.ok;feedback.style.color="#15803d";kidPlay.classList.remove("kid-win");void kidPlay.offsetWidth;kidPlay.classList.add("kid-win");
+   if(!kidDone.includes(a.id)){kidDone.push(a.id);try{localStorage.setItem(kidKey,JSON.stringify(kidDone));}catch(err){}paintKidTasks();}
+   Array.from($("kidOptions").querySelectorAll("button")).forEach(x=>x.disabled=true);
+  }else{feedback.textContent="कोई बात नहीं 😊 फिर से कोशिश करो!";feedback.style.color="#b45309";b.style.background="#fef3c7";}
+ });
+ $("kidBackBtn").addEventListener("click",()=>{kidPlay.classList.add("hidden");kidList.classList.remove("hidden");});
+}
+paintKidTasks();
+
+loadStudentNotices();
+
+// Student Panel तैयार होने के बाद Learning Games को विद्यार्थी की जानकारी दें।
+window.dispatchEvent(new CustomEvent("nvc-student-ready", {
+  detail: d
+}));
+}
+
+async function loadStudentNotices(){
+const box=$("studentNoticeList");if(!box)return;
+box.textContent="सूचनाएँ लोड हो रही हैं...";
+try{
+const snap=await getDocs(collection(db,"adminNotices"));
+const rows=snap.docs.map(x=>({id:x.id,...x.data()}))
+.filter(x=>x.active!==false)
+.sort((a,b)=>String(b.createdAtText||"").localeCompare(String(a.createdAtText||"")));
+box.innerHTML=rows.length?rows.map(n=>
+`<div class="item"><b>${safe(n.title||"सूचना")}</b><p>${safe(n.message||"")}</p><small>${safe(n.createdAtText||"")}</small></div>`
+).join(""):'<div class="item">अभी कोई नई सूचना नहीं है।</div>';
+}catch(e){box.textContent="सूचनाएँ उपलब्ध नहीं हो सकीं। ("+(e.code||"त्रुटि")+")";}
+}
+
+$("studentChangePassword").onclick=async()=>{
+const btn=$("studentChangePassword");
+const pass=$("studentNewPassword").value;
+const confirmPass=$("studentConfirmPassword").value;
+const msg=$("studentPasswordMessage");
+if(!currentUser){msg.textContent="कृपया दोबारा लॉगिन करें।";return;}
+if(pass.length<6){msg.textContent="पासवर्ड कम से कम 6 अक्षर का होना चाहिए।";return;}
+if(pass!==confirmPass){msg.textContent="दोनों पासवर्ड एक जैसे नहीं हैं।";return;}
+btn.disabled=true;msg.textContent="पासवर्ड अपडेट हो रहा है...";
+try{
+await updatePassword(currentUser,pass);
+$("studentNewPassword").value="";$("studentConfirmPassword").value="";
+msg.textContent="पासवर्ड सफलतापूर्वक बदल गया।";
+}catch(e){
+msg.textContent=e.code==="auth/requires-recent-login"?
+"सुरक्षा के लिए दोबारा लॉगिन करके फिर पासवर्ड बदलें।":"पासवर्ड अपडेट नहीं हुआ: "+e.message;
+}finally{btn.disabled=false;}
+};
+
+/* Public header posters are visible before login too. */
+loadHeaderAds();
+
+/* SERVICE WORKER */
+if("serviceWorker" in navigator){
+window.addEventListener("load",()=>{
+navigator.serviceWorker.register("./sw.js")
+.catch(err=>console.warn("Service worker:",err));
+});
+}
+</script>
+
+<script type="module" src="./branding.js"></script>
+ <script type="module" src="./learning-games.js"></script>
+</body>
+</html>
