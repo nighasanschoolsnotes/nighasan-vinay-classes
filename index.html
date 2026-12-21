@@ -240,6 +240,23 @@ small{color:#64748b}
 <button type="button" id="openFinancePage" class="success">Financial Dashboard</button>
 </div></div>
 
+<div class="card hidden" id="pushNotificationPanel">
+<h2>Push Notification भेजें</h2>
+<p>सभी विद्यार्थियों या चुनी हुई कक्षाओं को सूचना भेजें। यह केवल Push Notification है।</p>
+<label for="pushWorkerUrl">Cloudflare Worker URL</label>
+<input id="pushWorkerUrl" type="url" placeholder="https://आपका-worker.workers.dev">
+<div class="actions"><button type="button" id="savePushWorkerUrl" class="secondary">Worker URL सेव करें</button></div>
+<p id="pushWorkerUrlMessage" class="message"></p>
+<label><input type="checkbox" id="pushAllStudents" checked> सभी विद्यार्थी (ALL)</label>
+<div id="pushClassChoices" class="grid"></div>
+<label for="pushTitle">नोटिफिकेशन शीर्षक</label>
+<input id="pushTitle" maxlength="100" placeholder="Nighasan Vinay Classes">
+<label for="pushMessage">संदेश</label>
+<textarea id="pushMessage" maxlength="500" placeholder="अपना संदेश लिखें"></textarea>
+<button type="button" id="sendPushNotification" class="success">Push Notification भेजें</button>
+<p id="pushSendStatus" class="message" aria-live="polite"></p>
+</div>
+
 <div class="card" id="coachingTimetableNav">
 <h2>📅 कोचिंग समय-सारणी</h2>
 <p>सभी सात बैचों का समय, विषयवार टाइमटेबल और शिक्षक ड्यूटी प्लान देखें।</p>
@@ -733,8 +750,14 @@ small{color:#64748b}
       <div class="student-summary"><span>कक्षा</span><b id="studentClassStat">—</b></div>
     </div>
   </div>
-  <div class="card">
-    <h3>मेरी जानकारी</h3>
+<div class="card">
+<h3>Push Notification चालू करें</h3>
+<p>कोचिंग की जरूरी सूचनाएँ इसी डिवाइस पर पाने के लिए अनुमति दें।</p>
+<button type="button" id="enableStudentPush" class="success">Notification चालू करें</button>
+<p id="studentPushStatus" class="message" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>मेरी जानकारी</h3>
     <div id="studentProfile"></div>
   </div>
   <div class="card">
@@ -819,7 +842,8 @@ import {
 import {    
  getFirestore,doc,getDoc,setDoc,getDocs,collection,query,where,    
  updateDoc,deleteDoc,serverTimestamp,addDoc    
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";    
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getMessaging, getToken, isSupported } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js";    
     
 /* FIREBASE CONFIG */    
 const firebaseConfig={    
@@ -1287,6 +1311,7 @@ show("adminManagement");
 $("welcome").textContent="Super Admin Dashboard";
 await applyAdminInterface();
 await loadStudents();
+renderPushClassChoices();
 await loadTeachers();
 await loadAdmins();
 await loadAdManagement();
@@ -1359,6 +1384,7 @@ renderStudent(currentStudent);
 }
 
 async function applyAdminInterface(){
+const pushPanel=$("pushNotificationPanel");if(pushPanel)pushPanel.classList.toggle("hidden",!isSuperAdmin);
 show("adminDirectoryNav");
 hide("studentsDirectoryPage");
 hide("teachersDirectoryPage");
@@ -1521,6 +1547,72 @@ $("exportFinance").onclick=()=>{
  const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="Maurya-Vinay-Financial-Report-"+r.month+".csv";a.click();URL.revokeObjectURL(url);
+};
+
+// PUSH NOTIFICATIONS
+const FCM_VAPID_KEY="BIPtQsOM1A44ERJDQDfItncADnfNsrEqmKyDgzWUzMTi4FLP25MjWhSfGJHhzgi0eHWNjh3BQ2NfNEstr8BGHJM";
+const PUSH_WORKER_STORAGE_KEY="nvcPushWorkerUrl";
+function getPushWorkerUrl(){return (localStorage.getItem(PUSH_WORKER_STORAGE_KEY)||"").trim().replace(/\/$/,"");}
+function renderPushClassChoices(){
+ const box=$("pushClassChoices");if(!box)return;
+ const classes=[...new Set((allStudents||[]).map(s=>String(s.cls||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"hi",{numeric:true}));
+ box.innerHTML="";
+ if(!classes.length){box.textContent="विद्यार्थियों की कक्षा सूची उपलब्ध नहीं है।";return;}
+ classes.forEach((cls,i)=>{const label=document.createElement("label");label.className="item";const cb=document.createElement("input");cb.type="checkbox";cb.className="push-class-choice";cb.value=cls;cb.id="pushClass"+i;label.append(cb,document.createTextNode(" कक्षा "+cls));box.appendChild(label);});
+ document.querySelectorAll(".push-class-choice").forEach(x=>x.disabled=$("pushAllStudents")?.checked===true);
+}
+if($("pushWorkerUrl"))$("pushWorkerUrl").value=getPushWorkerUrl();
+if($("savePushWorkerUrl"))$("savePushWorkerUrl").onclick=()=>{
+ const value=$("pushWorkerUrl").value.trim();
+ if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(value)){ $("pushWorkerUrlMessage").textContent="Cloudflare का सही workers.dev URL भरें।";return; }
+ localStorage.setItem(PUSH_WORKER_STORAGE_KEY,value);$("pushWorkerUrlMessage").textContent="Worker URL इस ब्राउज़र में सेव हो गया।";
+};
+if($("pushAllStudents"))$("pushAllStudents").onchange=e=>{
+ document.querySelectorAll(".push-class-choice").forEach(x=>{x.disabled=e.target.checked;if(e.target.checked)x.checked=false;});
+};
+async function enableStudentPush(){
+ const status=$("studentPushStatus");
+ try{
+  if(!(await isSupported()))throw new Error("इस ब्राउज़र में Web Push समर्थित नहीं है। Chrome में वेबसाइट खोलें।");
+  if(!("serviceWorker" in navigator))throw new Error("Service Worker उपलब्ध नहीं है।");
+  const permission=await Notification.requestPermission();
+  if(permission!=="granted")throw new Error("Notification permission नहीं मिली। ब्राउज़र सेटिंग में अनुमति दें।");
+  const registration=await navigator.serviceWorker.ready;
+  const messaging=getMessaging(app);
+  const token=await getToken(messaging,{vapidKey:FCM_VAPID_KEY,serviceWorkerRegistration:registration});
+  if(!token)throw new Error("FCM Token नहीं मिला।");
+  const cls=String(currentStudent?.cls||"").trim();
+  await setDoc(doc(db,"pushTokens",currentUser.uid),{uid:currentUser.uid,token,cls,updatedAt:serverTimestamp(),platform:"web"},{merge:true});
+  if(status)status.textContent="इस डिवाइस पर Push Notification चालू हो गया है।";
+ }catch(e){if(status)status.textContent="चालू नहीं हुआ: "+e.message;}
+}
+const enablePushButton=$("enableStudentPush");
+if(enablePushButton)enablePushButton.onclick=enableStudentPush;
+const sendPushButton=$("sendPushNotification");
+if(sendPushButton)sendPushButton.onclick=async()=>{
+ const status=$("pushSendStatus");
+ if(!isSuperAdmin||!currentUser){status.textContent="केवल Super Admin यह सुविधा चला सकता है।";return;}
+ const workerUrl=getPushWorkerUrl();const title=$("pushTitle").value.trim();const message=$("pushMessage").value.trim();
+ if(!workerUrl){status.textContent="पहले Cloudflare Worker URL सेव करें।";return;}
+ if(!title||!message){status.textContent="शीर्षक और संदेश भरें।";return;}
+ const all=$("pushAllStudents").checked;
+ const selected=[...document.querySelectorAll(".push-class-choice:checked")].map(x=>x.value);
+ if(!all&&!selected.length){status.textContent="ALL या कम से कम एक कक्षा चुनें।";return;}
+ sendPushButton.disabled=true;status.textContent="विद्यार्थियों के डिवाइस खोजे जा रहे हैं...";
+ try{
+  const snap=await getDocs(collection(db,"pushTokens"));
+  const docs=snap.docs.map(d=>d.data()).filter(x=>typeof x.token==="string"&&x.token);
+  const targets=all?docs:docs.filter(x=>selected.includes(String(x.cls||"")));
+  const tokens=[...new Set(targets.map(x=>x.token))];
+  if(!tokens.length)throw new Error("चुने गए विद्यार्थियों के किसी डिवाइस पर Push Notification चालू नहीं है।");
+  const idToken=await currentUser.getIdToken(true);
+  const response=await fetch(workerUrl+"/send",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({tokens,title,message})});
+  const result=await response.json();
+  if(!response.ok||!result.success)throw new Error(result.error||"Notification नहीं भेजा जा सका।");
+  status.textContent=`भेजने का अनुरोध पूरा: ${result.sent||0} सफल, ${result.failed||0} असफल।`;
+  await addActivity("Push Notification भेजा",`${title} | ${all?"ALL":selected.join(", ")} | ${result.sent||0} सफल`);
+ }catch(e){status.textContent="भेजा नहीं जा सका: "+e.message;}
+ finally{sendPushButton.disabled=false;}
 };
 
 onAuthStateChanged(auth,async user=>{
@@ -2946,97 +3038,4 @@ const p=currentStudent.payments?.[Number(b.dataset.studentReceipt)];if(p)printRe
 const kidActivities=[
  {id:"colors",icon:"🎨",title:"रंग पहचानो",desc:"रंगों के नाम सीखें",q:"🍎 सेब का रंग कौन-सा होता है?",opts:["लाल 🔴","नीला 🔵","हरा 🟢","पीला 🟡"],a:0,ok:"बहुत बढ़िया! सेब लाल होता है।"},
  {id:"count",icon:"🔢",title:"गिनती सीखो",desc:"चित्र गिनकर जवाब दो",q:"🍓 🍓 🍓 कितनी स्ट्रॉबेरी हैं?",opts:["1","2","3","4"],a:2,ok:"शाबाश! कुल 3 स्ट्रॉबेरी हैं।"},
- {id:"shapes",icon:"🔺",title:"आकार पहचानो",desc:"आकारों के नाम जानें",q:"⚽ गेंद किस आकार जैसी है?",opts:["वर्ग","गोल","त्रिकोण","आयत"],a:1,ok:"सही! गेंद गोल होती है।"},
- {id:"swar",icon:"अ",title:"हिंदी स्वर",desc:"स्वर पहचानने का खेल",q:"इनमें से स्वर कौन-सा है?",opts:["क","अ","म","त"],a:1,ok:"बहुत अच्छे! अ हिंदी का स्वर है।"},
- {id:"abc",icon:"🔤",title:"English ABC",desc:"अक्षर पहचानें",q:"A के बाद कौन-सा अक्षर आता है?",opts:["C","D","B","E"],a:2,ok:"Great! A के बाद B आता है।"},
- {id:"animals",icon:"🐄",title:"जानवर पहचानो",desc:"जानवरों की आवाज सीखें",q:"कौन-सा जानवर 'म्याऊँ' करता है?",opts:["कुत्ता 🐶","बिल्ली 🐱","गाय 🐄","घोड़ा 🐴"],a:1,ok:"बिल्कुल सही! बिल्ली म्याऊँ करती है।"},
- {id:"numbers",icon:"➕",title:"छोटी जोड़",desc:"आसान गणित का सवाल",q:"2 + 1 = कितना?",opts:["2","3","4","5"],a:1,ok:"शानदार! 2 + 1 = 3।"},
- {id:"nature",icon:"🌱",title:"हमारा पर्यावरण",desc:"अच्छी आदतें सीखें",q:"पौधों को बढ़ने के लिए क्या चाहिए?",opts:["पानी और धूप","चॉकलेट","खिलौने","जूते"],a:0,ok:"बहुत खूब! पौधों को पानी और धूप चाहिए।"}
-];
-const kidKey="nvc_kid_homework_"+(currentUser?.uid||"student");
-let kidDone=[];try{kidDone=JSON.parse(localStorage.getItem(kidKey)||"[]");if(!Array.isArray(kidDone))kidDone=[];}catch(e){kidDone=[];}
-const kidList=$("kidTaskList"),kidPlay=$("kidPlayArea");
-function paintKidTasks(){
- if(!kidList)return;
- kidList.innerHTML=kidActivities.map((a,i)=>`<div class="kid-task"><span class="kid-icon">${a.icon}</span><b>${a.title}</b><small>${a.desc}</small>${kidDone.includes(a.id)?'<div style="color:#15803d;font-weight:bold">⭐ पूरा हुआ</div>':`<button type="button" class="success" data-kid-open="${a.id}">खेलें ▶</button>`}</div>`).join("");
- const count=kidDone.length;$("kidProgressText").textContent=count+" / "+kidActivities.length+" गतिविधियाँ पूरी";$("kidProgressBar").style.width=(count/kidActivities.length*100)+"%";
-}
-function openKidActivity(id){
- const a=kidActivities.find(x=>x.id===id);if(!a)return;
- kidPlay.classList.remove("hidden");kidList.classList.add("hidden");
- $("kidPlayIcon").textContent=a.icon;$("kidQuestion").textContent=a.q;$("kidFeedback").textContent="";
- $("kidOptions").innerHTML=a.opts.map((o,i)=>`<button type="button" data-kid-answer="${i}" data-kid-id="${a.id}">${o}</button>`).join("");
-}
-if(kidList&&!kidList.dataset.bound){
- kidList.addEventListener("click",e=>{const b=e.target.closest("[data-kid-open]");if(b)openKidActivity(b.dataset.kidOpen);});kidList.dataset.bound="1";
- $("kidOptions").addEventListener("click",e=>{
-  const b=e.target.closest("[data-kid-answer]");if(!b)return;
-  const a=kidActivities.find(x=>x.id===b.dataset.kidId);if(!a)return;
-  const feedback=$("kidFeedback");
-  if(Number(b.dataset.kidAnswer)===a.a){
-   feedback.textContent="⭐ शाबाश! "+a.ok;feedback.style.color="#15803d";kidPlay.classList.remove("kid-win");void kidPlay.offsetWidth;kidPlay.classList.add("kid-win");
-   if(!kidDone.includes(a.id)){kidDone.push(a.id);try{localStorage.setItem(kidKey,JSON.stringify(kidDone));}catch(err){}paintKidTasks();}
-   Array.from($("kidOptions").querySelectorAll("button")).forEach(x=>x.disabled=true);
-  }else{feedback.textContent="कोई बात नहीं 😊 फिर से कोशिश करो!";feedback.style.color="#b45309";b.style.background="#fef3c7";}
- });
- $("kidBackBtn").addEventListener("click",()=>{kidPlay.classList.add("hidden");kidList.classList.remove("hidden");});
-}
-paintKidTasks();
-
-loadStudentNotices();
-
-// Student Panel तैयार होने के बाद Learning Games को विद्यार्थी की जानकारी दें।
-window.dispatchEvent(new CustomEvent("nvc-student-ready", {
-  detail: d
-}));
-}
-
-async function loadStudentNotices(){
-const box=$("studentNoticeList");if(!box)return;
-box.textContent="सूचनाएँ लोड हो रही हैं...";
-try{
-const snap=await getDocs(collection(db,"adminNotices"));
-const rows=snap.docs.map(x=>({id:x.id,...x.data()}))
-.filter(x=>x.active!==false)
-.sort((a,b)=>String(b.createdAtText||"").localeCompare(String(a.createdAtText||"")));
-box.innerHTML=rows.length?rows.map(n=>
-`<div class="item"><b>${safe(n.title||"सूचना")}</b><p>${safe(n.message||"")}</p><small>${safe(n.createdAtText||"")}</small></div>`
-).join(""):'<div class="item">अभी कोई नई सूचना नहीं है।</div>';
-}catch(e){box.textContent="सूचनाएँ उपलब्ध नहीं हो सकीं। ("+(e.code||"त्रुटि")+")";}
-}
-
-$("studentChangePassword").onclick=async()=>{
-const btn=$("studentChangePassword");
-const pass=$("studentNewPassword").value;
-const confirmPass=$("studentConfirmPassword").value;
-const msg=$("studentPasswordMessage");
-if(!currentUser){msg.textContent="कृपया दोबारा लॉगिन करें।";return;}
-if(pass.length<6){msg.textContent="पासवर्ड कम से कम 6 अक्षर का होना चाहिए।";return;}
-if(pass!==confirmPass){msg.textContent="दोनों पासवर्ड एक जैसे नहीं हैं।";return;}
-btn.disabled=true;msg.textContent="पासवर्ड अपडेट हो रहा है...";
-try{
-await updatePassword(currentUser,pass);
-$("studentNewPassword").value="";$("studentConfirmPassword").value="";
-msg.textContent="पासवर्ड सफलतापूर्वक बदल गया।";
-}catch(e){
-msg.textContent=e.code==="auth/requires-recent-login"?
-"सुरक्षा के लिए दोबारा लॉगिन करके फिर पासवर्ड बदलें।":"पासवर्ड अपडेट नहीं हुआ: "+e.message;
-}finally{btn.disabled=false;}
-};
-
-/* Public header posters are visible before login too. */
-loadHeaderAds();
-
-/* SERVICE WORKER */
-if("serviceWorker" in navigator){
-window.addEventListener("load",()=>{
-navigator.serviceWorker.register("./sw.js")
-.catch(err=>console.warn("Service worker:",err));
-});
-}
-</script>
-
-<script type="module" src="./branding.js"></script>
- <script type="module" src="./learning-games.js"></script>
-</body>
-</html>
+ {id:"shapes",icon:"🔺",title:"आकार पहचानो",desc:"आकारों के नाम जानें",q:"⚽ गेंद किस आकार जैसी है?",opts:["वर्ग","गोल","त्रिकोण","आयत"],a
