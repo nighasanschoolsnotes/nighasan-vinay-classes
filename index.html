@@ -162,6 +162,12 @@ small{color:#64748b}
 
 .reading-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.reading-day{border:1px solid #dbe3ef;border-radius:10px;padding:12px;margin:10px 0;background:#fff}.reading-day h4{margin:0 0 8px;color:#1e3a8a}.reading-day p{margin:6px 0;line-height:1.55}.reading-done{display:flex;align-items:center;gap:9px;background:#f0fdf4;padding:9px;border-radius:8px;margin-top:9px}.reading-done input{width:22px;height:22px}.reading-done strong{color:#166534}.reading-edit{width:100%;min-height:64px;margin:5px 0}.reading-edit-fields{background:#f8fafc;padding:10px;border-radius:8px;margin-top:10px}.reading-progress{font-size:13px;color:#475569;margin:8px 0}@media(max-width:560px){.reading-controls{grid-template-columns:1fr}}
 .reading-view-card{max-width:850px;margin:0 auto}.reading-calendar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0}.reading-calendar button{min-height:58px;margin:0;padding:7px 3px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;font-size:14px}.reading-calendar button.reading-complete{background:#dcfce7;color:#166534;border-color:#86efac}.reading-calendar button.reading-selected{outline:3px solid #2563eb}.reading-day-card{border:2px solid #bfdbfe;border-radius:14px;padding:14px;margin:14px 0;background:#fff}.reading-day-card p{line-height:1.65}.reading-day-card .reading-done{display:flex;align-items:center;gap:9px;background:#f0fdf4;padding:10px;border-radius:9px}.reading-day-card .reading-done input{width:22px;height:22px;margin:0}.reading-day-card .reading-edit-fields{background:#f8fafc;padding:10px;border-radius:9px;margin-top:12px}.reading-day-card .reading-edit-fields input,.reading-day-card .reading-edit-fields textarea{width:100%}@media(max-width:420px){.reading-calendar{gap:5px}.reading-calendar button{min-height:52px;font-size:12px;padding:5px 1px}}
+
+/* Local, non-persistent website helper */
+#nvcAssistantLauncher{position:fixed;right:14px;bottom:16px;z-index:9998;width:auto;min-width:150px;box-shadow:0 4px 18px #0f172a35}
+#nvcLocalAssistant{position:fixed;right:12px;bottom:72px;z-index:9999;width:min(390px,calc(100vw - 24px));max-height:72vh;overflow:auto;background:#fff;color:#172554;border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 12px 40px #0f172a40;padding:14px}
+#nvcLocalAssistant.hidden{display:none}#nvcLocalAssistant h3{margin:0 0 6px}#nvcAssistantAnswer{white-space:pre-wrap;line-height:1.55;background:#f1f5f9;padding:10px;border-radius:10px;max-height:30vh;overflow:auto;margin:10px 0}#nvcAssistantQuestion{width:100%;min-height:72px;box-sizing:border-box}#nvcLocalAssistant .nvc-assistant-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#nvcLocalAssistant button{margin:0;flex:1;min-width:105px}#nvcAssistantVoiceState{font-size:12px;color:#475569;margin:6px 0}
+
 </style>
 </head>
 <body>
@@ -644,7 +650,7 @@ small{color:#64748b}
 <section class="hidden" id="teacherPanel">
 <div class="card">
 <h2>Teacher Dashboard</h2>
-<p id="teacherInfo"></p>
+<p id="teacherInfo"></p><button id="nvcTeacherAssistantOpen" class="secondary" type="button">🎧 सहायता / आवाज़</button>
 <p>आप केवल अपने जोड़े हुए विद्यार्थियों को देख सकते हैं। फीस और रिजल्ट कार्ड का अधिकार Admin के पास है।</p>
 <div class="admin-stats">
 <div class="admin-stat"><b id="teacherOwnCount">0</b><span>मेरे विद्यार्थी</span></div>
@@ -3153,5 +3159,75 @@ navigator.serviceWorker.register("./sw.js")
 </script>
 <script src="./branding.js" type="module"></script>
 <script src="./learning-games.js" type="module"></script>
+
+<button id="nvcAssistantLauncher" class="success hidden" type="button" aria-controls="nvcLocalAssistant" aria-expanded="false">🎧 वेबसाइट सहायक</button>
+<aside id="nvcLocalAssistant" class="hidden" aria-label="वेबसाइट सहायक" aria-live="polite">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3>🎧 वेबसाइट सहायक</h3><button id="nvcAssistantClose" class="secondary" type="button" style="flex:0 0 auto">बंद करें</button></div>
+  <p><small>यह सहायक इसी समय स्क्रीन पर दिख रही वेबसाइट की जानकारी से जवाब देता है। कोई चैट हिस्ट्री सेव या सर्वर पर नहीं भेजी जाती।</small></p>
+  <label for="nvcAssistantQuestion">क्या जानना चाहते हैं?</label>
+  <textarea id="nvcAssistantQuestion" placeholder="जैसे: मेरी उपस्थिति कहाँ दिखेगी? फीस कैसे देखें?"></textarea>
+  <div class="nvc-assistant-actions"><button id="nvcAssistantAsk" type="button">जवाब दें</button><button id="nvcAssistantExplain" class="secondary" type="button">यह स्क्रीन समझाएँ</button></div>
+  <div id="nvcAssistantAnswer" role="status">नमस्ते! मैं इस समय खुली स्क्रीन समझा सकता हूँ।</div>
+  <div class="nvc-assistant-actions"><button id="nvcAssistantVoice" class="success" type="button" aria-pressed="false">🔊 आवाज़ ON</button><button id="nvcAssistantStop" class="secondary" type="button">आवाज़ रोकें</button></div>
+  <p id="nvcAssistantVoiceState">आवाज़ बंद है। चालू करने पर वर्तमान स्क्रीन पढ़ी जाएगी।</p>
+</aside>
+
+
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const launcher=$('nvcAssistantLauncher'), panel=$('nvcLocalAssistant'), answer=$('nvcAssistantAnswer'), question=$('nvcAssistantQuestion'), voiceBtn=$('nvcAssistantVoice'), voiceState=$('nvcAssistantVoiceState');
+ if(!launcher||!panel)return;
+ let voiceOn=false, lastSpoken='', observerTimer=null;
+ const visible=el=>!!el&&!el.classList.contains('hidden')&&getComputedStyle(el).display!=='none'&&el.getClientRects().length>0;
+ function activeArea(){
+   const reading=$('readingSyllabusView'); if(visible(reading))return reading;
+   for(const id of ['adminPanel','teacherPanel','studentPanel']){const el=$(id);if(visible(el))return el;}
+   return $('dashboard');
+ }
+ function screenText(){const root=activeArea();if(!root)return 'अभी कोई डैशबोर्ड खुला नहीं है।';
+   const parts=[];const walk=root.querySelectorAll('h1,h2,h3,h4,p,label,button,th,td,.item,.admin-stat,.student-summary,.reading-day-card');
+   walk.forEach(el=>{if(!visible(el))return;const t=(el.innerText||el.value||'').trim();if(t&& !parts.includes(t))parts.push(t);});
+   return parts.join('. ').replace(/\s+/g,' ').slice(0,6500)||'इस स्क्रीन पर पढ़ने योग्य जानकारी अभी उपलब्ध नहीं है।';
+ }
+ function speak(text){if(!('speechSynthesis'in window)){voiceState.textContent='इस Chrome/डिवाइस में आवाज़ पढ़ने की सुविधा उपलब्ध नहीं है।';return;}
+   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).slice(0,6500));u.lang='hi-IN';u.rate=.92;u.onstart=()=>voiceState.textContent='स्क्रीन पढ़ी जा रही है…';u.onend=()=>voiceState.textContent=voiceOn?'आवाज़ चालू है। स्क्रीन बदलने पर फिर पढ़ेगा।':'आवाज़ बंद है।';u.onerror=()=>voiceState.textContent='आवाज़ नहीं चल सकी। Chrome की आवाज़ सेटिंग जाँचें।';speechSynthesis.speak(u);
+ }
+ function explain(){const t=screenText();answer.textContent=t;speak(t);}
+ function localAnswer(q){const root=activeArea(),txt=screenText(),q0=q.toLowerCase();
+   if(!q.trim())return 'पहले अपना सवाल लिखें।';
+   const hints=[
+    [/रीफ्रेश|refresh|फिर से खोल/,'पेज को रीफ्रेश करने पर वेबसाइट फिर से लोड होगी। इस समय सेव न किया गया फॉर्म डेटा मिट सकता है।'],
+    [/लॉग.?आउट|logout|बाहर/,'डैशबोर्ड में लॉगआउट बटन दबाने से आपका अकाउंट इस डिवाइस से साइन आउट होगा।'],
+    [/फीस|fee|भुगतान|रसीद/,'फीस की जानकारी डैशबोर्ड के “मेरी फीस” या Admin के फीस सेक्शन में उपलब्ध होती है, यदि वह आपके खाते के लिए दिखाया गया है।'],
+    [/उपस्थिति|attendance|हाजिरी/,'उपस्थिति रिपोर्ट डैशबोर्ड में “उपस्थिति रिपोर्ट” नाम के भाग में देखें।'],
+    [/टेस्ट|रिजल्ट|result|अंक/,'टेस्ट और रिजल्ट वाला भाग खोलें। Student को केवल प्रकाशित परिणाम दिखते हैं; प्रबंधन का अधिकार Admin के पास रहता है।'],
+    [/रीडिंग|सिलेबस|पाठ्यक्रम|पढ़ाई/,'Reading Syllabus बटन दबाएँ। फिर कैलेंडर के दिन पर टैप करके उस दिन का कार्ड खोलें।'],
+    [/पासवर्ड|password/,'पासवर्ड बदलने के लिए डैशबोर्ड में उपलब्ध पासवर्ड बदलने वाला भाग खोलें। अपना पासवर्ड किसी से साझा न करें।'],
+    [/विद्यार्थी जोड़|student जोड़|नया विद्यार्थी/,'Teacher या Admin डैशबोर्ड में नया विद्यार्थी जोड़ने वाला फॉर्म उपलब्ध हो सकता है। केवल अधिकृत खाते से उसका उपयोग करें।'],
+   ];
+   for(const [re,a] of hints)if(re.test(q0))return a;
+   const words=q0.split(/\s+/).filter(w=>w.length>2);const lines=txt.split(/[.।]/).filter(Boolean);const hits=lines.filter(line=>words.some(w=>line.toLowerCase().includes(w))).slice(0,5);
+   if(hits.length)return 'इस स्क्रीन पर आपके सवाल से जुड़ी जानकारी:\n'+hits.join('। ');
+   const title=root?.querySelector('h2,h3')?.innerText||'वर्तमान डैशबोर्ड';
+   return `आप अभी “${title}” देख रहे हैं। इस स्क्रीन की उपलब्ध जानकारी नीचे दी गई है:\n${txt.slice(0,1500)}\n\nअगर आपका सवाल किसी दूसरे पेज के बारे में है, तो पहले वह पेज खोलें और फिर पूछें।`;
+ }
+ function sync(){const logged=visible($('dashboard'));launcher.classList.toggle('hidden',!logged);if(!logged){panel.classList.add('hidden');launcher.setAttribute('aria-expanded','false');if(voiceOn){voiceOn=false;voiceBtn.textContent='🔊 आवाज़ ON';voiceBtn.setAttribute('aria-pressed','false');speechSynthesis?.cancel?.();}}
+ }
+ launcher.addEventListener('click',()=>{panel.classList.toggle('hidden');launcher.setAttribute('aria-expanded',String(!panel.classList.contains('hidden')));});
+ const teacherHelp=$('nvcTeacherAssistantOpen');if(teacherHelp)teacherHelp.addEventListener('click',()=>{panel.classList.remove('hidden');launcher.setAttribute('aria-expanded','true');});
+ $('nvcAssistantClose').addEventListener('click',()=>{panel.classList.add('hidden');launcher.setAttribute('aria-expanded','false');});
+ $('nvcAssistantAsk').addEventListener('click',()=>{const a=localAnswer(question.value);answer.textContent=a;if(voiceOn)speak(a);});
+ $('nvcAssistantExplain').addEventListener('click',explain);
+ voiceBtn.addEventListener('click',()=>{voiceOn=!voiceOn;voiceBtn.textContent=voiceOn?'🔇 आवाज़ OFF':'🔊 आवाज़ ON';voiceBtn.setAttribute('aria-pressed',String(voiceOn));if(voiceOn)explain();else{if('speechSynthesis'in window)speechSynthesis.cancel();voiceState.textContent='आवाज़ बंद है।';}});
+ $('nvcAssistantStop').addEventListener('click',()=>{if('speechSynthesis'in window)speechSynthesis.cancel();voiceState.textContent='पढ़ना रोक दिया गया।';});
+ question.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('nvcAssistantAsk').click();}});
+ const mo=new MutationObserver(()=>{sync();if(voiceOn){clearTimeout(observerTimer);observerTimer=setTimeout(()=>{const t=screenText();if(t&&t!==lastSpoken){lastSpoken=t;speak(t);}},1100);}});
+ mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&'speechSynthesis'in window)speechSynthesis.cancel();});
+ sync();
+})();
+</script>
+
 </body>
 </html>
