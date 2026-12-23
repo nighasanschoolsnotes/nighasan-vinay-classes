@@ -1,13 +1,13 @@
 <!DOCTYPE html>
+
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102a70">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon-192.svg" type="image/svg+xml">
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#102a70" name="theme-color"/>
+<link href="./manifest.json" rel="manifest"/>
+<link href="./icon-192.svg" rel="icon" type="image/svg+xml"/>
 <title>Nighasan Vinay Classes</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172554}
@@ -164,7 +164,6 @@ small{color:#64748b}
 .reading-view-card{max-width:850px;margin:0 auto}.reading-calendar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0}.reading-calendar button{min-height:58px;margin:0;padding:7px 3px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;font-size:14px}.reading-calendar button.reading-complete{background:#dcfce7;color:#166534;border-color:#86efac}.reading-calendar button.reading-selected{outline:3px solid #2563eb}.reading-day-card{border:2px solid #bfdbfe;border-radius:14px;padding:14px;margin:14px 0;background:#fff}.reading-day-card p{line-height:1.65}.reading-day-card .reading-done{display:flex;align-items:center;gap:9px;background:#f0fdf4;padding:10px;border-radius:9px}.reading-day-card .reading-done input{width:22px;height:22px;margin:0}.reading-day-card .reading-edit-fields{background:#f8fafc;padding:10px;border-radius:9px;margin-top:12px}.reading-day-card .reading-edit-fields input,.reading-day-card .reading-edit-fields textarea{width:100%}@media(max-width:420px){.reading-calendar{gap:5px}.reading-calendar button{min-height:52px;font-size:12px;padding:5px 1px}}
 </style>
 </head>
-
 <body>
 <header>
 <div id="headerDefaultContent">
@@ -172,15 +171,13 @@ small{color:#64748b}
 <p>Coaching Management System</p>
 <p>आपकी मेहनत मेरी सफलता</p>
 </div>
-<div id="headerAds" aria-live="polite">
-<img id="headerAdImage" src="" alt="Coaching advertisement">
-<p id="headerAdCaption" class="ad-caption"></p>
+<div aria-live="polite" id="headerAds">
+<img alt="Coaching advertisement" id="headerAdImage" src=""/>
+<p class="ad-caption" id="headerAdCaption"></p>
 </div>
 </header>
-
 <main>
-
-<section id="login" class="card">
+<section class="card" id="login">
 <h2>लॉगिन करें</h2>
 <label>लॉगिन प्रकार</label>
 <select id="role">
@@ -189,87 +186,78 @@ small{color:#64748b}
 <option value="admin">Admin Login</option>
 </select>
 <label>Email या ID</label>
-<input id="loginId" placeholder="अपनी ID लिखें">
+<input id="loginId" placeholder="अपनी ID लिखें"/>
 <label>Password</label>
-<input id="password" type="password" placeholder="Password">
+<input id="password" placeholder="Password" type="password"/>
 <button id="loginBtn">लॉगिन करें</button>
-<p id="message" class="message"></p>
+<p class="message" id="message"></p>
 <small>Student ID और Teacher ID Admin द्वारा दी जाएगी।</small>
 </section>
-
-<section id="dashboard" class="hidden">
+<section class="hidden" id="dashboard">
 <div class="card">
 <h2 id="welcome">Dashboard</h2>
 <p id="status"></p>
 <button class="secondary" id="logoutBtn">लॉगआउट</button>
 </div>
-
 <!-- ADMIN PANEL -->
-<section id="adminPanel" class="hidden">
-
+<section class="hidden" id="adminPanel">
 <!-- ADMIN DASHBOARD SUMMARY -->
 <div class="card" id="adminDashboardSummary">
 <h2>Admin Dashboard Overview</h2>
 <div class="admin-stats">
-  <div class="admin-stat"><b id="statStudents">—</b><span>कुल विद्यार्थी</span></div>
-  <div class="admin-stat"><b id="statTeachers">—</b><span>कुल Teachers</span></div>
-  <div class="admin-stat"><b id="statAdmins">—</b><span>Normal Admin</span></div>
-  <div class="admin-stat"><b id="statFeeCollected">—</b><span>जमा फीस</span></div>
-  <div class="admin-stat"><b id="statFeeDue">—</b><span>बाकी फीस</span></div>
-  <div class="admin-stat"><b id="statAttendance">—</b><span>आज उपस्थित विद्यार्थी</span></div>
+<div class="admin-stat"><b id="statStudents">—</b><span>कुल विद्यार्थी</span></div>
+<div class="admin-stat"><b id="statTeachers">—</b><span>कुल Teachers</span></div>
+<div class="admin-stat"><b id="statAdmins">—</b><span>Normal Admin</span></div>
+<div class="admin-stat"><b id="statFeeCollected">—</b><span>जमा फीस</span></div>
+<div class="admin-stat"><b id="statFeeDue">—</b><span>बाकी फीस</span></div>
+<div class="admin-stat"><b id="statAttendance">—</b><span>आज उपस्थित विद्यार्थी</span></div>
 </div>
 <p id="adminStatsNote"><small>आपके Admin permissions के अनुसार उपलब्ध आँकड़े दिखेंगे।</small></p>
 </div>
-
-<div class="card" id="readingSyllabusAdminCard"><h2>📚 Reading Syllabus</h2><p>30 दिन का सिलेबस देखने और प्रबंधित करने के लिए बटन दबाएँ।</p><button type="button" class="success" data-reading-open="admin">📅 Reading Syllabus देखें</button></div>
-
+<div class="card" id="readingSyllabusAdminCard"><h2>📚 Reading Syllabus</h2><p>30 दिन का सिलेबस देखने और प्रबंधित करने के लिए बटन दबाएँ।</p><button class="success" data-reading-open="admin" type="button">📅 Reading Syllabus देखें</button></div>
 <!-- ADMIN ONLY DIRECTORY NAVIGATION -->
 <div class="card" id="adminDirectoryNav">
 <h2>रिकॉर्ड मैनेजमेंट</h2>
 <p>सूची देखने और रिकॉर्ड मैनेज करने के लिए बटन चुनें।</p>
 <div class="actions">
-<button type="button" id="openStudentsPage" class="success">सभी विद्यार्थी</button>
-<button type="button" id="openTeachersPage" class="success">सभी Teachers</button>
-<button type="button" id="openAdminsPage" class="success">सभी Admin</button>
+<button class="success" id="openStudentsPage" type="button">सभी विद्यार्थी</button>
+<button class="success" id="openTeachersPage" type="button">सभी Teachers</button>
+<button class="success" id="openAdminsPage" type="button">सभी Admin</button>
 </div>
 </div>
-
 <div class="card" id="adminToolsNav">
 <h2>अन्य Admin सुविधाएँ</h2>
 <div class="admin-tool-nav">
-<button type="button" id="openFeeManagementPage" class="success">Fee Management</button>
-<button type="button" id="openNoticesPage" class="success">Notice Board</button>
-<button type="button" id="openSalaryPage" class="success">Teacher Salary</button>
-<button type="button" id="openExpensesPage" class="success">Coaching Expenses</button>
-<button type="button" id="openActivityPage" class="success">Activity Log</button>
-<button type="button" id="openFinancePage" class="success">Financial Dashboard</button>
+<button class="success" id="openFeeManagementPage" type="button">Fee Management</button>
+<button class="success" id="openNoticesPage" type="button">Notice Board</button>
+<button class="success" id="openSalaryPage" type="button">Teacher Salary</button>
+<button class="success" id="openExpensesPage" type="button">Coaching Expenses</button>
+<button class="success" id="openActivityPage" type="button">Activity Log</button>
+<button class="success" id="openFinancePage" type="button">Financial Dashboard</button>
 </div></div>
-
 <div class="card hidden" id="pushNotificationPanel">
 <h2>Push Notification भेजें</h2>
 <p>सभी विद्यार्थियों या चुनी हुई कक्षाओं को सूचना भेजें। यह केवल Push Notification है।</p>
 <label for="pushWorkerUrl">Cloudflare Worker URL</label>
-<input id="pushWorkerUrl" type="url" placeholder="https://आपका-worker.workers.dev">
-<div class="actions"><button type="button" id="savePushWorkerUrl" class="secondary">Worker URL सेव करें</button></div>
-<p id="pushWorkerUrlMessage" class="message"></p>
-<label><input type="checkbox" id="pushAllStudents" checked> सभी विद्यार्थी (ALL)</label>
-<div id="pushClassChoices" class="grid"></div>
+<input id="pushWorkerUrl" placeholder="https://आपका-worker.workers.dev" type="url"/>
+<div class="actions"><button class="secondary" id="savePushWorkerUrl" type="button">Worker URL सेव करें</button></div>
+<p class="message" id="pushWorkerUrlMessage"></p>
+<label><input checked="" id="pushAllStudents" type="checkbox"/> सभी विद्यार्थी (ALL)</label>
+<div class="grid" id="pushClassChoices"></div>
 <label for="pushTitle">नोटिफिकेशन शीर्षक</label>
-<input id="pushTitle" maxlength="100" placeholder="Nighasan Vinay Classes">
+<input id="pushTitle" maxlength="100" placeholder="Nighasan Vinay Classes"/>
 <label for="pushMessage">संदेश</label>
 <textarea id="pushMessage" maxlength="500" placeholder="अपना संदेश लिखें"></textarea>
-<button type="button" id="sendPushNotification" class="success">Push Notification भेजें</button>
-<p id="pushSendStatus" class="message" aria-live="polite"></p>
+<button class="success" id="sendPushNotification" type="button">Push Notification भेजें</button>
+<p aria-live="polite" class="message" id="pushSendStatus"></p>
 </div>
-
 <div class="card" id="coachingTimetableNav">
 <h2>📅 कोचिंग समय-सारणी</h2>
 <p>सभी सात बैचों का समय, विषयवार टाइमटेबल और शिक्षक ड्यूटी प्लान देखें।</p>
-<button type="button" id="openCoachingTimetable" class="success">Coaching Time Table देखें</button>
+<button class="success" id="openCoachingTimetable" type="button">Coaching Time Table देखें</button>
 </div>
-
 <div class="card hidden" id="coachingTimetablePage">
-<button type="button" class="secondary" id="backFromCoachingTimetable">← Admin Dashboard</button>
+<button class="secondary" id="backFromCoachingTimetable" type="button">← Admin Dashboard</button>
 <div class="timetable-head">
 <h2>NIGHASAN VINAY CLASSES</h2>
 <p><b>आपकी मेहनत, मेरी सफलता!</b></p>
@@ -291,14 +279,12 @@ small{color:#64748b}
 .timetable-foot{background:#eff6ff;padding:12px;border-radius:9px;margin-top:12px;text-align:center}
 .timetable-small{font-size:13px;color:#475569}
 </style>
-
 <div class="timetable-note">
-<b>1. कोचिंग की कुल व्यवस्था</b><br>
-कुल बैच: 7 • कुल कमरे: 2 • कुल शिक्षक: 4 + विनय सर<br>
-नियमित पढ़ाई: सोमवार से शनिवार • रविवार: सभी बैचों का साप्ताहिक टेस्ट<br>
+<b>1. कोचिंग की कुल व्यवस्था</b><br/>
+कुल बैच: 7 • कुल कमरे: 2 • कुल शिक्षक: 4 + विनय सर<br/>
+नियमित पढ़ाई: सोमवार से शनिवार • रविवार: सभी बैचों का साप्ताहिक टेस्ट<br/>
 नियमित क्लास का समय: 1 घंटा • Teacher 2 की रविवार को 1 घंटे की अतिरिक्त ड्यूटी।
 </div>
-
 <div class="timetable-section">
 <h3>2. सातों बैच का समय</h3>
 <div class="timetable-wrap"><table class="timetable-table">
@@ -312,7 +298,6 @@ small{color:#64748b}
 <tr><td>कक्षा 10</td><td>कमरा 2</td><td>शाम 5:00–6:00</td></tr>
 </table></div>
 </div>
-
 <div class="timetable-section">
 <h3>3. सोमवार से शनिवार का विषयवार टाइमटेबल</h3>
 <h4>बैच 1 – नवोदय | कमरा 2 | सुबह 7:00–8:00</h4>
@@ -323,11 +308,9 @@ small{color:#64748b}
 <tr><td>गुरुवार</td><td>हिंदी</td><td>विनय सर</td></tr>
 <tr><td>शुक्रवार</td><td>गणित अभ्यास</td><td>Teacher 2</td></tr>
 <tr><td>शनिवार</td><td>GK एवं रिवीजन</td><td>विनय सर</td></tr></table></div>
-
 <h4>बैच 2 – गणित बैच | कमरा 1 | सुबह 8:00–9:00</h4>
 <div class="timetable-wrap"><table class="timetable-table"><tr><th>दिन</th><th>विषय</th><th>शिक्षक</th></tr>
 <tr><td>सोमवार–शनिवार</td><td>गणित</td><td>Teacher 1</td></tr></table></div>
-
 <h4>बैच 3 – कक्षा 9 | कमरा 2 | सुबह 8:00–9:00</h4>
 <div class="timetable-wrap"><table class="timetable-table"><tr><th>दिन</th><th>विषय</th><th>शिक्षक</th></tr>
 <tr><td>सोमवार</td><td>गणित</td><td>Teacher 2</td></tr>
@@ -336,7 +319,6 @@ small{color:#64748b}
 <tr><td>गुरुवार</td><td>अंग्रेजी</td><td>Teacher 3</td></tr>
 <tr><td>शुक्रवार</td><td>सामाजिक विज्ञान</td><td>विनय सर</td></tr>
 <tr><td>शनिवार</td><td>रिवीजन</td><td>विनय सर</td></tr></table></div>
-
 <h4>बैच 4 – कक्षा 1 से 5 | कमरा 1 | शाम 4:00–5:00</h4>
 <div class="timetable-wrap"><table class="timetable-table"><tr><th>दिन</th><th>विषय</th><th>शिक्षक</th></tr>
 <tr><td>सोमवार</td><td>हिंदी</td><td>Mam</td></tr>
@@ -345,7 +327,6 @@ small{color:#64748b}
 <tr><td>गुरुवार</td><td>विज्ञान</td><td>Mam</td></tr>
 <tr><td>शुक्रवार</td><td>सामाजिक अध्ययन</td><td>Mam</td></tr>
 <tr><td>शनिवार</td><td>रिवीजन</td><td>Mam</td></tr></table></div>
-
 <h4>बैच 5 – कक्षा 6 से 8 | कमरा 2 | शाम 4:00–5:00</h4>
 <div class="timetable-wrap"><table class="timetable-table"><tr><th>दिन</th><th>विषय</th><th>शिक्षक</th></tr>
 <tr><td>सोमवार</td><td>हिंदी</td><td>विनय सर</td></tr>
@@ -354,11 +335,9 @@ small{color:#64748b}
 <tr><td>गुरुवार</td><td>विज्ञान</td><td>विनय सर</td></tr>
 <tr><td>शुक्रवार</td><td>सामाजिक विज्ञान</td><td>विनय सर</td></tr>
 <tr><td>शनिवार</td><td>रिवीजन</td><td>विनय सर</td></tr></table></div>
-
 <h4>बैच 6 – रीजनिंग बैच | कमरा 1 | शाम 5:00–6:00</h4>
 <div class="timetable-wrap"><table class="timetable-table"><tr><th>दिन</th><th>विषय</th><th>शिक्षक</th></tr>
 <tr><td>सोमवार–शनिवार</td><td>रीजनिंग</td><td>Teacher 1</td></tr></table></div>
-
 <h4>बैच 7 – कक्षा 10 | कमरा 2 | शाम 5:00–6:00</h4>
 <div class="timetable-wrap"><table class="timetable-table"><tr><th>दिन</th><th>विषय</th><th>शिक्षक</th></tr>
 <tr><td>सोमवार</td><td>गणित</td><td>Teacher 2</td></tr>
@@ -368,7 +347,6 @@ small{color:#64748b}
 <tr><td>शुक्रवार</td><td>सामाजिक विज्ञान</td><td>विनय सर</td></tr>
 <tr><td>शनिवार</td><td>रिवीजन</td><td>विनय सर</td></tr></table></div>
 </div>
-
 <div class="timetable-section">
 <h3>4. English Speaking Course</h3>
 <p><b>कमरा 1 | शाम 6:00–7:00 बजे | Teacher 3</b></p>
@@ -381,7 +359,6 @@ small{color:#64748b}
 <tr><td>शनिवार</td><td>6:00–7:00 PM</td><td>English Speaking</td></tr>
 <tr><td>रविवार</td><td>छुट्टी</td><td>—</td></tr></table></div>
 </div>
-
 <div class="timetable-section">
 <h3>5. रविवार का टेस्ट प्लान</h3>
 <ul class="timetable-list">
@@ -393,7 +370,6 @@ small{color:#64748b}
 </ul>
 <p class="timetable-small">नोट: रविवार के टेस्ट का अलग-अलग बैचवार समय इस टाइमटेबल में निर्धारित नहीं किया गया है। Teacher 2 की एक घंटे की ड्यूटी का समय भी अलग से तय किया जा सकता है।</p>
 </div>
-
 <div class="timetable-section">
 <h3>6. सभी शिक्षकों की साप्ताहिक ड्यूटी</h3>
 <div class="timetable-wrap"><table class="timetable-table">
@@ -407,7 +383,6 @@ small{color:#64748b}
 </table></div>
 <p class="timetable-small">घंटों की गणना दिए गए बैच-समय के आधार पर की गई है। Teacher 3 की वास्तविक ड्यूटी 9 घंटे है, क्योंकि बुधवार को कक्षा 10 English और English Speaking दोनों कक्षाएँ हैं। विनय सर के रविवार टेस्ट के घंटे 14 नियमित घंटों में शामिल नहीं हैं।</p>
 </div>
-
 <div class="timetable-section">
 <h3>7. मासिक एवं सालाना वेतन</h3>
 <div class="timetable-wrap"><table class="timetable-table"><tr><th>शिक्षक</th><th>मासिक वेतन</th><th>सालाना वेतन</th></tr>
@@ -418,7 +393,6 @@ small{color:#64748b}
 <tr><th>कुल</th><th>₹6,500</th><th>₹78,000</th></tr></table></div>
 <p>विनय सर का वेतन इसमें शामिल नहीं है।</p>
 </div>
-
 <div class="timetable-section">
 <h3>8. सालाना ड्यूटी के घंटे (52 सप्ताह के आधार पर)</h3>
 <div class="timetable-wrap"><table class="timetable-table"><tr><th>शिक्षक</th><th>साप्ताहिक घंटे</th><th>सालाना घंटे</th></tr>
@@ -431,7 +405,6 @@ small{color:#64748b}
 </table></div>
 <p class="timetable-small">सालाना गणना में रविवार के Teacher 2 के 1 घंटे शामिल हैं। विनय सर के रविवार टेस्ट की अवधि तय नहीं होने के कारण उसे कुल में नहीं जोड़ा गया है।</p>
 </div>
-
 <div class="timetable-section">
 <h3>9. कमरों का समयवार उपयोग</h3>
 <div class="timetable-wrap"><table class="timetable-table"><tr><th>समय</th><th>कमरा 1</th><th>कमरा 2</th></tr>
@@ -442,7 +415,6 @@ small{color:#64748b}
 <tr><td>शाम 6–7</td><td>English Speaking (सोमवार, बुधवार–शनिवार)</td><td>खाली</td></tr>
 </table></div>
 </div>
-
 <div class="timetable-section">
 <h3>10. अंतिम व्यवस्था</h3>
 <ol class="timetable-list">
@@ -455,13 +427,11 @@ small{color:#64748b}
 <li>सभी शिक्षकों का वेतन महीने के हिसाब से दिया जाएगा।</li>
 </ol>
 </div>
-
 <div class="timetable-foot"><h3>NIGHASAN VINAY CLASSES</h3><b>आपकी मेहनत, मेरी सफलता!</b></div>
 </div>
-
-<section id="adminToolsPages" class="hidden">
+<section class="hidden" id="adminToolsPages">
 <div class="card hidden" id="feeManagementPage">
-<button type="button" class="secondary" data-back-tools>← Admin Dashboard</button>
+<button class="secondary" data-back-tools="" type="button">← Admin Dashboard</button>
 <h2>Fee Management</h2>
 <p>विद्यार्थियों की जमा फीस, बकाया फीस और किस्तों का रिकॉर्ड।</p>
 <div class="admin-stats">
@@ -469,379 +439,343 @@ small{color:#64748b}
 <div class="admin-stat"><b id="feeMgmtPaid">—</b><span>कुल जमा</span></div>
 <div class="admin-stat"><b id="feeMgmtDue">—</b><span>कुल बकाया</span></div>
 </div>
-<label>विद्यार्थी / ID से खोजें</label><input id="feeSearchStudent" placeholder="नाम या Student ID लिखें">
-<label>भुगतान की तारीख से खोजें</label><input id="feeSearchDate" type="date">
-<div class="actions"><button type="button" id="clearFeeSearch" class="secondary">खोज हटाएँ</button><button type="button" id="refreshFeeManagement" class="success">रिफ्रेश</button></div>
-<h3>बकाया फीस वाले विद्यार्थी</h3><div id="feeDueList" class="tool-list">लोड हो रहा है...</div>
-<h3>पूरी फीस जमा करने वाले विद्यार्थी</h3><div id="feePaidList" class="tool-list"></div>
-<h3>किस्त / भुगतान इतिहास</h3><div id="feeHistoryList" class="tool-list"></div>
+<label>विद्यार्थी / ID से खोजें</label><input id="feeSearchStudent" placeholder="नाम या Student ID लिखें"/>
+<label>भुगतान की तारीख से खोजें</label><input id="feeSearchDate" type="date"/>
+<div class="actions"><button class="secondary" id="clearFeeSearch" type="button">खोज हटाएँ</button><button class="success" id="refreshFeeManagement" type="button">रिफ्रेश</button></div>
+<h3>बकाया फीस वाले विद्यार्थी</h3><div class="tool-list" id="feeDueList">लोड हो रहा है...</div>
+<h3>पूरी फीस जमा करने वाले विद्यार्थी</h3><div class="tool-list" id="feePaidList"></div>
+<h3>किस्त / भुगतान इतिहास</h3><div class="tool-list" id="feeHistoryList"></div>
 </div>
 <div class="card hidden" id="noticesPage">
-<button type="button" class="secondary" data-back-tools>← Admin Dashboard</button>
+<button class="secondary" data-back-tools="" type="button">← Admin Dashboard</button>
 <h2>Notice Board</h2>
-<label>सूचना का शीर्षक</label><input id="noticeTitle" maxlength="120" placeholder="कल छुट्टी रहेगी">
+<label>सूचना का शीर्षक</label><input id="noticeTitle" maxlength="120" placeholder="कल छुट्टी रहेगी"/>
 <label>सूचना</label><textarea id="noticeText" maxlength="2000" placeholder="पूरी सूचना लिखें"></textarea>
-<button type="button" id="saveNotice" class="success">सूचना प्रकाशित करें</button>
-<p id="noticeMessage" class="message"></p><h3>पुरानी सूचनाएँ</h3><div id="noticeList" class="tool-list">लोड हो रहा है...</div>
+<button class="success" id="saveNotice" type="button">सूचना प्रकाशित करें</button>
+<p class="message" id="noticeMessage"></p><h3>पुरानी सूचनाएँ</h3><div class="tool-list" id="noticeList">लोड हो रहा है...</div>
 </div>
 <div class="card hidden" id="salaryPage">
-<button type="button" class="secondary" data-back-tools>← Admin Dashboard</button>
+<button class="secondary" data-back-tools="" type="button">← Admin Dashboard</button>
 <h2>Teacher Salary Management</h2>
 <label>Teacher चुनें</label><select id="salaryTeacher"><option value="">Teacher चुनें</option></select>
-<div class="grid"><div><label>महीना</label><input id="salaryMonth" type="month"></div><div><label>वेतन (₹)</label><input id="salaryAmount" type="number" min="0" placeholder="1500"></div></div>
-<label>भुगतान की तारीख</label><input id="salaryDate" type="date">
-<label>नोट</label><input id="salaryNote" maxlength="300" placeholder="मासिक वेतन">
-<button type="button" id="saveSalary" class="success">वेतन भुगतान रिकॉर्ड करें</button>
-<p id="salaryMessage" class="message"></p><h3>वेतन भुगतान रिकॉर्ड</h3><div id="salaryList" class="tool-list">लोड हो रहा है...</div>
+<div class="grid"><div><label>महीना</label><input id="salaryMonth" type="month"/></div><div><label>वेतन (₹)</label><input id="salaryAmount" min="0" placeholder="1500" type="number"/></div></div>
+<label>भुगतान की तारीख</label><input id="salaryDate" type="date"/>
+<label>नोट</label><input id="salaryNote" maxlength="300" placeholder="मासिक वेतन"/>
+<button class="success" id="saveSalary" type="button">वेतन भुगतान रिकॉर्ड करें</button>
+<p class="message" id="salaryMessage"></p><h3>वेतन भुगतान रिकॉर्ड</h3><div class="tool-list" id="salaryList">लोड हो रहा है...</div>
 </div>
 <div class="card hidden" id="expensesPage">
-<button type="button" class="secondary" data-back-tools>← Admin Dashboard</button>
+<button class="secondary" data-back-tools="" type="button">← Admin Dashboard</button>
 <h2>Coaching Expense Management</h2>
-<label>खर्च का नाम</label><input id="expenseTitle" maxlength="120" placeholder="बिजली बिल / किराया">
-<div class="grid"><div><label>राशि (₹)</label><input id="expenseAmount" type="number" min="0" placeholder="500"></div><div><label>तारीख</label><input id="expenseDate" type="date"></div></div>
+<label>खर्च का नाम</label><input id="expenseTitle" maxlength="120" placeholder="बिजली बिल / किराया"/>
+<div class="grid"><div><label>राशि (₹)</label><input id="expenseAmount" min="0" placeholder="500" type="number"/></div><div><label>तारीख</label><input id="expenseDate" type="date"/></div></div>
 <label>विवरण</label><textarea id="expenseNote" maxlength="500" placeholder="खर्च का विवरण"></textarea>
-<button type="button" id="saveExpense" class="success">खर्च सेव करें</button>
-<p id="expenseMessage" class="message"></p><h3>खर्चों की सूची</h3><div id="expenseList" class="tool-list">लोड हो रहा है...</div>
+<button class="success" id="saveExpense" type="button">खर्च सेव करें</button>
+<p class="message" id="expenseMessage"></p><h3>खर्चों की सूची</h3><div class="tool-list" id="expenseList">लोड हो रहा है...</div>
 </div>
 <div class="card hidden" id="activityPage">
-<button type="button" class="secondary" data-back-tools>← Admin Dashboard</button>
+<button class="secondary" data-back-tools="" type="button">← Admin Dashboard</button>
 <h2>Admin Activity Log</h2><p><small>इस नए फीचर के अंदर किए गए कार्यों का रिकॉर्ड यहाँ दिखेगा। पुराने कार्यों का रिकॉर्ड पिछली तारीख से उपलब्ध नहीं होगा।</small></p>
-<div id="activityList" class="tool-list">लोड हो रहा है...</div>
+<div class="tool-list" id="activityList">लोड हो रहा है...</div>
 </div>
 <div class="card hidden" id="financePage">
-<button type="button" class="secondary" data-back-tools>← Admin Dashboard</button>
+<button class="secondary" data-back-tools="" type="button">← Admin Dashboard</button>
 <h2>Financial Management Dashboard</h2>
 <p><small>यह रिपोर्ट केवल Super Admin को दिखाई जाएगी। कुल फीस वर्तमान विद्यार्थी रिकॉर्ड से और मासिक फीस भुगतान payment history से निकाला जाता है।</small></p>
-<label>महीना चुनें</label><input id="financeMonth" type="month">
+<label>महीना चुनें</label><input id="financeMonth" type="month"/>
 <div class="admin-stats">
-  <div class="admin-stat"><b id="financeTotalCollected">—</b><span>कुल जमा फीस</span></div>
-  <div class="admin-stat"><b id="financeTotalDue">—</b><span>बाकी फीस</span></div>
-  <div class="admin-stat"><b id="financeMonthFees">—</b><span>चुने महीने की फीस</span></div>
-  <div class="admin-stat"><b id="financeMonthSalary">—</b><span>चुने महीने का वेतन</span></div>
-  <div class="admin-stat"><b id="financeMonthExpenses">—</b><span>चुने महीने का खर्च</span></div>
-  <div class="admin-stat"><b id="financeMonthBalance">—</b><span>महीने का शेष (फीस − वेतन − खर्च)</span></div>
+<div class="admin-stat"><b id="financeTotalCollected">—</b><span>कुल जमा फीस</span></div>
+<div class="admin-stat"><b id="financeTotalDue">—</b><span>बाकी फीस</span></div>
+<div class="admin-stat"><b id="financeMonthFees">—</b><span>चुने महीने की फीस</span></div>
+<div class="admin-stat"><b id="financeMonthSalary">—</b><span>चुने महीने का वेतन</span></div>
+<div class="admin-stat"><b id="financeMonthExpenses">—</b><span>चुने महीने का खर्च</span></div>
+<div class="admin-stat"><b id="financeMonthBalance">—</b><span>महीने का शेष (फीस − वेतन − खर्च)</span></div>
 </div>
 <div class="actions">
-<button type="button" id="refreshFinance" class="success">रिपोर्ट अपडेट करें</button>
-<button type="button" id="exportFinance" class="secondary">CSV रिपोर्ट डाउनलोड</button>
+<button class="success" id="refreshFinance" type="button">रिपोर्ट अपडेट करें</button>
+<button class="secondary" id="exportFinance" type="button">CSV रिपोर्ट डाउनलोड</button>
 </div>
-<p id="financeMessage" class="message"></p>
-<div id="financeBreakdown" class="tool-list"></div>
+<p class="message" id="financeMessage"></p>
+<div class="tool-list" id="financeBreakdown"></div>
 </div>
 </section>
-
-<section id="studentsDirectoryPage" class="hidden">
+<section class="hidden" id="studentsDirectoryPage">
 <div class="card">
-<button type="button" class="secondary" data-back-directory>← Admin Dashboard</button>
+<button class="secondary" data-back-directory="" type="button">← Admin Dashboard</button>
 <h2>सभी विद्यार्थियों की सूची</h2>
-<input id="searchStudent" placeholder="नाम या ID से खोजें">
+<input id="searchStudent" placeholder="नाम या ID से खोजें"/>
 <div id="studentList">लोड हो रहा है...</div>
 </div>
 </section>
-
-<section id="teachersDirectoryPage" class="hidden">
+<section class="hidden" id="teachersDirectoryPage">
 <div class="card">
-<button type="button" class="secondary" data-back-directory>← Admin Dashboard</button>
+<button class="secondary" data-back-directory="" type="button">← Admin Dashboard</button>
 <h2>सभी Teachers की सूची</h2>
-<input id="searchTeacher" class="directory-search" placeholder="नाम, ID, कक्षा या विषय से खोजें">
+<input class="directory-search" id="searchTeacher" placeholder="नाम, ID, कक्षा या विषय से खोजें"/>
 <div id="teacherList">लोड हो रहा है...</div>
 </div>
 </section>
-
-<section id="adminsDirectoryPage" class="hidden">
+<section class="hidden" id="adminsDirectoryPage">
 <div class="card">
-<button type="button" class="secondary" data-back-directory>← Admin Dashboard</button>
+<button class="secondary" data-back-directory="" type="button">← Admin Dashboard</button>
 <h2>सभी Admin की सूची</h2>
-<input id="searchAdmin" class="directory-search" placeholder="नाम या Email से खोजें">
+<input class="directory-search" id="searchAdmin" placeholder="नाम या Email से खोजें"/>
 <div id="adminList">लोड हो रहा है...</div>
 </div>
 </section>
-
 <div class="card hidden" id="adminManagement">
 <h2>Normal Admin Management</h2>
 <p>यह सुविधा केवल Super Admin के लिए है।</p>
-
-<hr>
+<hr/>
 <h3>Header Poster Management</h3>
 <p>अधिकतम 10 पोस्टर जोड़ें। पोस्टर की इमेज पहले GitHub पर अपलोड करें और उसका Raw URL यहाँ डालें।</p>
 <label>पोस्टर का नाम</label>
-<input id="adTitle" maxlength="100" placeholder="Admission Open 2027">
+<input id="adTitle" maxlength="100" placeholder="Admission Open 2027"/>
 <label>GitHub Raw Image URL</label>
-<input id="adImageUrl" type="url" placeholder="https://raw.githubusercontent.com/username/repo/main/poster.jpg">
-<button type="button" id="addAdBtn" class="success">पोस्टर जोड़ें</button>
-<p id="adMessage" class="message"></p>
+<input id="adImageUrl" placeholder="https://raw.githubusercontent.com/username/repo/main/poster.jpg" type="url"/>
+<button class="success" id="addAdBtn" type="button">पोस्टर जोड़ें</button>
+<p class="message" id="adMessage"></p>
 <h3>मौजूदा पोस्टर</h3>
 <div id="adManageList">पोस्टर लोड हो रहे हैं...</div>
-<hr>
-
-<button type="button" id="addAdminToggle" class="success">+ नया Admin जोड़ें</button>
-<div id="adminFormCard" class="hidden">
-<button type="button" id="closeAdminForm" class="secondary">फॉर्म बंद करें</button>
+<hr/>
+<button class="success" id="addAdminToggle" type="button">+ नया Admin जोड़ें</button>
+<div class="hidden" id="adminFormCard">
+<button class="secondary" id="closeAdminForm" type="button">फॉर्म बंद करें</button>
 <label>Admin का नाम</label>
-<input id="newAdminName" placeholder="नाम">
-
+<input id="newAdminName" placeholder="नाम"/>
 <label>Admin Email</label>
-<input id="newAdminEmail" type="email" placeholder="admin@example.com">
-
+<input id="newAdminEmail" placeholder="admin@example.com" type="email"/>
 <label>Password</label>
-<input id="newAdminPassword" type="password" placeholder="कम से कम 6 अक्षर">
-
+<input id="newAdminPassword" placeholder="कम से कम 6 अक्षर" type="password"/>
 <h3>Admin Permissions</h3>
 <div class="permission-grid">
-<label><input type="checkbox" id="perm_students"> विद्यार्थी</label>
-<label><input type="checkbox" id="perm_teachers"> Teacher</label>
-<label><input type="checkbox" id="perm_fees"> फीस</label>
-<label><input type="checkbox" id="perm_attendance"> उपस्थिति</label>
-<label><input type="checkbox" id="perm_tests"> टेस्ट</label>
-<label><input type="checkbox" id="perm_results"> रिजल्ट</label>
-<label><input type="checkbox" id="perm_reports"> रिपोर्ट</label>
-<label><input type="checkbox" id="perm_whatsapp"> WhatsApp</label>
-<label><input type="checkbox" id="perm_notices"> Notice Board</label>
-<label><input type="checkbox" id="perm_salary"> Teacher Salary</label>
-<label><input type="checkbox" id="perm_expenses"> Coaching Expenses</label>
-<label><input type="checkbox" id="perm_activity"> Activity Log</label>
+<label><input id="perm_students" type="checkbox"/> विद्यार्थी</label>
+<label><input id="perm_teachers" type="checkbox"/> Teacher</label>
+<label><input id="perm_fees" type="checkbox"/> फीस</label>
+<label><input id="perm_attendance" type="checkbox"/> उपस्थिति</label>
+<label><input id="perm_tests" type="checkbox"/> टेस्ट</label>
+<label><input id="perm_results" type="checkbox"/> रिजल्ट</label>
+<label><input id="perm_reports" type="checkbox"/> रिपोर्ट</label>
+<label><input id="perm_whatsapp" type="checkbox"/> WhatsApp</label>
+<label><input id="perm_notices" type="checkbox"/> Notice Board</label>
+<label><input id="perm_salary" type="checkbox"/> Teacher Salary</label>
+<label><input id="perm_expenses" type="checkbox"/> Coaching Expenses</label>
+<label><input id="perm_activity" type="checkbox"/> Activity Log</label>
 </div>
-
 <button id="createAdminBtn">Normal Admin बनाएँ</button>
-<button id="cancelAdminEdit" class="secondary hidden">एडिट रद्द करें</button>
-<p id="adminMessage" class="message"></p>\n</div>
+<button class="secondary hidden" id="cancelAdminEdit">एडिट रद्द करें</button>
+<p class="message" id="adminMessage"></p>\n</div>
 </div>
-
-<button type="button" id="addStudentToggle" class="success">+ नया विद्यार्थी जोड़ें</button>\n<div class="card hidden" id="studentFormCard">
-<h2 id="studentHeading">नया विद्यार्थी जोड़ें</h2>\n<button type="button" id="closeStudentForm" class="secondary">फॉर्म बंद करें</button>
-<input id="studentUid" type="hidden">
-
+<button class="success" id="addStudentToggle" type="button">+ नया विद्यार्थी जोड़ें</button>\n<div class="card hidden" id="studentFormCard">
+<h2 id="studentHeading">नया विद्यार्थी जोड़ें</h2>\n<button class="secondary" id="closeStudentForm" type="button">फॉर्म बंद करें</button>
+<input id="studentUid" type="hidden"/>
 <label>Student ID</label>
-<input id="studentId" placeholder="NVC001">
-
+<input id="studentId" placeholder="NVC001"/>
 <label>विद्यार्थी का नाम</label>
-<input id="studentName" placeholder="पूरा नाम">
-
+<input id="studentName" placeholder="पूरा नाम"/>
 <label>पिता का नाम</label>
-<input id="father" placeholder="पिता का नाम">
-
+<input id="father" placeholder="पिता का नाम"/>
 <label>पता</label>
 <textarea id="studentAddress" placeholder="पूरा पता"></textarea>
-
 <div class="grid">
-<div><label>कक्षा</label><input id="studentClass" placeholder="जैसे 10"></div>
-<div><label>मोबाइल / WhatsApp</label><input id="phone" placeholder="10 अंकों का नंबर"></div>
+<div><label>कक्षा</label><input id="studentClass" placeholder="जैसे 10"/></div>
+<div><label>मोबाइल / WhatsApp</label><input id="phone" placeholder="10 अंकों का नंबर"/></div>
 </div>
-
 <div class="grid">
-<div><label>कुल फीस</label><input id="totalFee" type="number" min="0"></div>
-<div><label>पहले से जमा फीस</label><input id="paidFee" type="number" min="0"></div>
+<div><label>कुल फीस</label><input id="totalFee" min="0" type="number"/></div>
+<div><label>पहले से जमा फीस</label><input id="paidFee" min="0" type="number"/></div>
 </div>
-
 <label>Student Password</label>
-<input id="studentPassword" type="password" placeholder="नए विद्यार्थी के लिए जरूरी">
-
+<input id="studentPassword" placeholder="नए विद्यार्थी के लिए जरूरी" type="password"/>
 <button id="saveStudent">विद्यार्थी सेव करें</button>
-<button id="cancelStudentEdit" class="secondary hidden">रद्द करें</button>
-<p id="saveMessage" class="message"></p>
+<button class="secondary hidden" id="cancelStudentEdit">रद्द करें</button>
+<p class="message" id="saveMessage"></p>
 <small>पुराने विद्यार्थी की Student ID नहीं बदली जा सकती।</small>
 </div>
-
-<button type="button" id="addTeacherToggle" class="success">+ नया Teacher जोड़ें</button>\n<div class="card hidden" id="teacherFormCard">
-<h2>Teacher अकाउंट बनाएँ</h2>\n<button type="button" id="closeTeacherForm" class="secondary">फॉर्म बंद करें</button>
-<input id="teacherUid" type="hidden">
-
+<button class="success" id="addTeacherToggle" type="button">+ नया Teacher जोड़ें</button>\n<div class="card hidden" id="teacherFormCard">
+<h2>Teacher अकाउंट बनाएँ</h2>\n<button class="secondary" id="closeTeacherForm" type="button">फॉर्म बंद करें</button>
+<input id="teacherUid" type="hidden"/>
 <label>Teacher ID</label>
-<input id="teacherId" placeholder="TCH001">
-
+<input id="teacherId" placeholder="TCH001"/>
 <label>Teacher का नाम</label>
-<input id="teacherName" placeholder="पूरा नाम">
-
+<input id="teacherName" placeholder="पूरा नाम"/>
 <div class="grid">
-<div><label>निर्धारित कक्षा</label><input id="teacherClass" placeholder="जैसे 10"></div>
-<div><label>विषय</label><input id="teacherSubject" placeholder="जैसे विज्ञान"></div>
+<div><label>निर्धारित कक्षा</label><input id="teacherClass" placeholder="जैसे 10"/></div>
+<div><label>विषय</label><input id="teacherSubject" placeholder="जैसे विज्ञान"/></div>
 </div>
-
 <label>Password</label>
-<input id="teacherPassword" type="password" placeholder="कम से कम 6 अक्षर">
-
+<input id="teacherPassword" placeholder="कम से कम 6 अक्षर" type="password"/>
 <button id="saveTeacher">Teacher सेव करें</button>
-<button id="cancelTeacherEdit" class="secondary hidden">एडिट रद्द करें</button>
-<p id="teacherMessage" class="message"></p>
+<button class="secondary hidden" id="cancelTeacherEdit">एडिट रद्द करें</button>
+<p class="message" id="teacherMessage"></p>
 </div>
-
 <div class="card hidden" id="scoreCardForm">
 <h2>Score Card जोड़ें</h2>
-<button type="button" class="secondary" id="closeScoreForm">फॉर्म बंद करें</button>
+<button class="secondary" id="closeScoreForm" type="button">फॉर्म बंद करें</button>
 <label>विद्यार्थी चुनें</label>
 <select id="scoreStudent"><option value="">विद्यार्थी चुनें</option></select>
 <label>Score Card का नाम</label>
-<input id="scoreTitle" placeholder="Monthly Test">
+<input id="scoreTitle" placeholder="Monthly Test"/>
 <label>परीक्षा / सत्र</label>
-<input id="scoreExam" placeholder="नवंबर टेस्ट 2026">
+<input id="scoreExam" placeholder="नवंबर टेस्ट 2026"/>
 <div id="scoreSubjects"></div>
-<button type="button" id="addScoreSubject" class="success">+ विषय जोड़ें</button>
-<div id="scorePreview" class="item">कुल अंक: 0</div>
+<button class="success" id="addScoreSubject" type="button">+ विषय जोड़ें</button>
+<div class="item" id="scorePreview">कुल अंक: 0</div>
 <button id="saveScoreCard">Score Card सेव करें</button>
-<p id="scoreMessage" class="message"></p>
+<p class="message" id="scoreMessage"></p>
 </div>
-
 <div class="card hidden" id="finalResultForm">
 <h2>Final Result जोड़ें</h2>
-<button type="button" class="secondary" id="closeFinalForm">फॉर्म बंद करें</button>
+<button class="secondary" id="closeFinalForm" type="button">फॉर्म बंद करें</button>
 <label>विद्यार्थी चुनें</label>
 <select id="finalStudent"><option value="">विद्यार्थी चुनें</option></select>
 <label>परीक्षा का नाम</label>
-<input id="finalExam" placeholder="वार्षिक परीक्षा 2026">
+<input id="finalExam" placeholder="वार्षिक परीक्षा 2026"/>
 <label>कक्षा / सत्र</label>
-<input id="finalSession" placeholder="कक्षा 10 / 2026-27">
+<input id="finalSession" placeholder="कक्षा 10 / 2026-27"/>
 <div id="finalSubjects"></div>
-<button type="button" id="addFinalSubject" class="success">+ विषय जोड़ें</button>
-<div id="finalPreview" class="item">कुल अंक: 0</div>
+<button class="success" id="addFinalSubject" type="button">+ विषय जोड़ें</button>
+<div class="item" id="finalPreview">कुल अंक: 0</div>
 <button id="saveFinalResult">Final Result सेव करें</button>
-<p id="finalMessage" class="message"></p>
+<p class="message" id="finalMessage"></p>
 </div>
-
 </section>
-
 <!-- TEACHER PANEL -->
-<section id="teacherPanel" class="hidden">
+<section class="hidden" id="teacherPanel">
 <div class="card">
 <h2>Teacher Dashboard</h2>
 <p id="teacherInfo"></p>
 <p>आप केवल अपने जोड़े हुए विद्यार्थियों को देख सकते हैं। फीस और रिजल्ट कार्ड का अधिकार Admin के पास है।</p>
 <div class="admin-stats">
-  <div class="admin-stat"><b id="teacherOwnCount">0</b><span>मेरे विद्यार्थी</span></div>
-  <div class="admin-stat"><b id="teacherTodayPresent">0</b><span>आज उपस्थित</span></div>
-  <div class="admin-stat"><b id="teacherTestCount">0</b><span>कुल टेस्ट रिकॉर्ड</span></div>
-  <div class="admin-stat"><b id="teacherAverage">—</b><span>औसत टेस्ट प्रतिशत</span></div>
+<div class="admin-stat"><b id="teacherOwnCount">0</b><span>मेरे विद्यार्थी</span></div>
+<div class="admin-stat"><b id="teacherTodayPresent">0</b><span>आज उपस्थित</span></div>
+<div class="admin-stat"><b id="teacherTestCount">0</b><span>कुल टेस्ट रिकॉर्ड</span></div>
+<div class="admin-stat"><b id="teacherAverage">—</b><span>औसत टेस्ट प्रतिशत</span></div>
 <div class="admin-stat"><b id="teacherGameStat">0 गेम | 0 सही | 0 गलत</b><span>गेम Homework रिपोर्ट</span></div>
 </div>
 </div>
-
-<div class="card" id="readingSyllabusTeacherCard"><h2>📚 Reading Syllabus</h2><p>अपनी कक्षा का सिलेबस देखें और पढ़ाने के बाद टिक लगाएँ।</p><button type="button" class="success" data-reading-open="teacher">📅 Reading Syllabus देखें</button></div><p id="readingTeacherMsg" class="message" aria-live="polite"></p>
-
+<div class="card" id="readingSyllabusTeacherCard"><h2>📚 Reading Syllabus</h2><p>अपनी कक्षा का सिलेबस देखें और पढ़ाने के बाद टिक लगाएँ।</p><button class="success" data-reading-open="teacher" type="button">📅 Reading Syllabus देखें</button></div><p aria-live="polite" class="message" id="readingTeacherMsg"></p>
 <div class="card">
 <h3 id="teacherStudentHeading">नया विद्यार्थी जोड़ें</h3>
-<input id="teacherStudentUid" type="hidden">
+<input id="teacherStudentUid" type="hidden"/>
 <label>Student ID</label>
-<input id="teacherStudentId" placeholder="NVC101">
+<input id="teacherStudentId" placeholder="NVC101"/>
 <label>विद्यार्थी का नाम</label>
-<input id="teacherStudentName" placeholder="पूरा नाम">
+<input id="teacherStudentName" placeholder="पूरा नाम"/>
 <label>पिता का नाम</label>
-<input id="teacherFather" placeholder="पिता का नाम">
+<input id="teacherFather" placeholder="पिता का नाम"/>
 <label>पता</label>
 <textarea id="teacherAddress" placeholder="पूरा पता"></textarea>
 <div class="grid">
-<div><label>कक्षा</label><input id="teacherStudentClass" readonly></div>
-<div><label>मोबाइल / WhatsApp</label><input id="teacherPhone" placeholder="10 अंकों का नंबर"></div>
+<div><label>कक्षा</label><input id="teacherStudentClass" readonly=""/></div>
+<div><label>मोबाइल / WhatsApp</label><input id="teacherPhone" placeholder="10 अंकों का नंबर"/></div>
 </div>
 <label>विद्यार्थी का Password</label>
-<input id="teacherStudentPassword" type="password">
+<input id="teacherStudentPassword" type="password"/>
 <button id="teacherSaveStudent">विद्यार्थी सेव करें</button>
-<button id="teacherCancelEdit" class="secondary hidden">रद्द करें</button>
-<p id="teacherSaveMessage" class="message"></p>
+<button class="secondary hidden" id="teacherCancelEdit">रद्द करें</button>
+<p class="message" id="teacherSaveMessage"></p>
 </div>
-
 <div class="card">
 <h3>मेरे विद्यार्थी</h3>
-<input id="teacherSearchStudent" placeholder="नाम या Student ID से खोजें">
+<input id="teacherSearchStudent" placeholder="नाम या Student ID से खोजें"/>
 <div id="teacherStudentList">विद्यार्थी लोड हो रहे हैं...</div>
 </div>
 </section>
-
 <!-- STUDENT PANEL -->
-<section id="studentPanel" class="hidden">
-  <div class="card student-hero">
-    <h2>विद्यार्थी डैशबोर्ड</h2>
-    <p id="studentGreeting">आपका स्वागत है।</p>
-    <div class="student-summary-grid">
-      <div class="student-summary"><span>कुल उपस्थिति</span><b id="studentAttendanceStat">—</b></div>
-      <div class="student-summary"><span>बाकी फीस</span><b id="studentDueStat">—</b></div>
-      <div class="student-summary"><span>टेस्ट</span><b id="studentTestsStat">—</b></div>
-      <div class="student-summary"><span>कक्षा</span><b id="studentClassStat">—</b></div>
-    </div>
-  </div>
-<div class="card" id="readingSyllabusStudentCard"><h2>📚 Reading Syllabus</h2><p>अपनी कक्षा का सिलेबस और पढ़ाई की स्थिति देखें।</p><button type="button" class="success" data-reading-open="student">📅 Reading Syllabus देखें</button></div>
-
+<section class="hidden" id="studentPanel">
+<div class="card student-hero">
+<h2>विद्यार्थी डैशबोर्ड</h2>
+<p id="studentGreeting">आपका स्वागत है।</p>
+<div class="student-summary-grid">
+<div class="student-summary"><span>कुल उपस्थिति</span><b id="studentAttendanceStat">—</b></div>
+<div class="student-summary"><span>बाकी फीस</span><b id="studentDueStat">—</b></div>
+<div class="student-summary"><span>टेस्ट</span><b id="studentTestsStat">—</b></div>
+<div class="student-summary"><span>कक्षा</span><b id="studentClassStat">—</b></div>
+</div>
+</div>
+<div class="card" id="readingSyllabusStudentCard"><h2>📚 Reading Syllabus</h2><p>अपनी कक्षा का सिलेबस और पढ़ाई की स्थिति देखें।</p><button class="success" data-reading-open="student" type="button">📅 Reading Syllabus देखें</button></div>
 <div class="card" id="studentPushCard">
 <h3 id="studentPushHeading">Push Notification चालू करें</h3>
 <p id="studentPushDescription">कोचिंग की जरूरी सूचनाएँ इसी डिवाइस पर पाने के लिए अनुमति दें।</p>
-<button type="button" id="enableStudentPush" class="success">Notification चालू करें</button>
-<p id="studentPushStatus" class="message" aria-live="polite"></p>
+<button class="success" id="enableStudentPush" type="button">Notification चालू करें</button>
+<p aria-live="polite" class="message" id="studentPushStatus"></p>
 </div>
 <div class="card">
 <h3>मेरी जानकारी</h3>
-    <div id="studentProfile"></div>
-  </div>
-  <div class="card">
-    <h3>उपस्थिति रिपोर्ट</h3>
-    <div class="grid">
-      <div class="student-summary"><span>उपस्थित</span><b id="studentPresentStat">0</b></div>
-      <div class="student-summary"><span>अनुपस्थित</span><b id="studentAbsentStat">0</b></div>
-    </div>
-    <label for="studentAttendanceMonth">महीने के अनुसार देखें</label>
-    <input id="studentAttendanceMonth" type="month">
-    <div id="studentAttendanceList"></div>
-  </div>
-  <div class="card">
-    <h3>मेरी फीस</h3>
-    <div id="studentFeeSummary"></div>
-    <h3>भुगतान और रसीदें</h3>
-    <div id="studentPaymentList"></div>
-  </div>
-  <div class="card">
-    <h3>मेरे टेस्ट और रिजल्ट</h3>
-    <div id="studentTestList"></div>
-  </div>
-  <div class="card">
-    <h3>मेरा होमवर्क / असाइनमेंट</h3>
-    <div id="studentHomeworkList">होमवर्क लोड हो रहा है...</div>
-    <div class="kid-homework" id="kidHomeworkZone">
-      <div class="kid-hero">
-        <span class="kid-bounce">🧸📚</span>
-        <h3>खेल-खेल में होमवर्क</h3>
-        <p>चित्र देखो, सही जवाब चुनो और सितारे कमाओ!</p>
-        <b id="kidProgressText">0 / 8 गतिविधियाँ पूरी</b>
-        <div class="kid-progress"><span id="kidProgressBar"></span></div>
-      </div>
-      <div class="kid-task-grid" id="kidTaskList"></div>
-      <div class="kid-play hidden" id="kidPlayArea" aria-live="polite">
-        <div id="kidPlayIcon" style="font-size:48px">🌈</div>
-        <div class="kid-question" id="kidQuestion"></div>
-        <div class="kid-options" id="kidOptions"></div>
-        <div class="kid-feedback" id="kidFeedback"></div>
-        <button type="button" class="secondary" id="kidBackBtn">← सभी होमवर्क</button>
-      </div>
-      <div class="kid-tip">📱 यह होमवर्क मोबाइल पर उँगली से किया जा सकता है। छोटे बच्चों के लिए अभिभावक शुरुआत में साथ बैठें। पूरे किए गए खेल इसी फोन के ब्राउज़र में सेव रहेंगे।</div>
-    </div>
-  </div>
-  <div class="card">
-    <h3>मेरी पढ़ाई की प्रगति</h3>
-    <div id="studentPerformance"></div>
-  </div>
-  <div class="card">
-    <h3>Score Card और Final Result</h3>
-    <button type="button" class="secondary" id="toggleScoreResults">Score Card देखें</button>
-    <div id="studentScoreResults" class="hidden"></div>
-    <button type="button" class="secondary" id="toggleFinalResults">Final Result देखें</button>
-    <div id="studentFinalResults" class="hidden"></div>
-  </div>
-  <div class="card">
-    <h3>कोचिंग की सूचनाएँ</h3>
-    <div id="studentNoticeList">सूचनाएँ लोड हो रही हैं...</div>
-  </div>
-  <div class="card">
-    <h3>पासवर्ड बदलें</h3>
-    <label for="studentNewPassword">नया पासवर्ड</label>
-    <input id="studentNewPassword" type="password" minlength="6" autocomplete="new-password" placeholder="कम से कम 6 अक्षर">
-    <label for="studentConfirmPassword">नया पासवर्ड दोबारा लिखें</label>
-    <input id="studentConfirmPassword" type="password" minlength="6" autocomplete="new-password" placeholder="पासवर्ड दोबारा लिखें">
-    <button type="button" id="studentChangePassword" class="success">पासवर्ड अपडेट करें</button>
-    <p id="studentPasswordMessage" class="message" aria-live="polite"></p>
-  </div>
-  <div class="card"><h3>मेरा पूरा रिकॉर्ड</h3><div id="myRecord"></div></div>
-<section id="readingSyllabusView" class="hidden"><div class="card reading-view-card"><button type="button" class="secondary" id="readingBackBtn">← वापस Dashboard</button><h2>📅 30 दिवसीय Reading Syllabus</h2><p id="readingViewInfo">किसी दिन पर टैप करें। उस दिन का पूरा सिलेबस कार्ड खुलेगा।</p><div id="readingAdminClassPicker" class="hidden"><label>कक्षा चुनें<select id="readingAdminClass"><option value="1">कक्षा 1</option><option value="2">कक्षा 2</option><option value="3">कक्षा 3</option><option value="4">कक्षा 4</option><option value="5">कक्षा 5</option></select></label></div><div id="readingCalendar" class="reading-calendar"></div><div id="readingDayCard" class="hidden"></div><p id="readingViewMsg" class="message" aria-live="polite"></p><button type="button" id="readingAdminSave" class="success hidden">सिलेबस में बदलाव सेव करें</button></div></section>
-</section>
+<div id="studentProfile"></div>
+</div>
+<div class="card">
+<h3>उपस्थिति रिपोर्ट</h3>
+<div class="grid">
+<div class="student-summary"><span>उपस्थित</span><b id="studentPresentStat">0</b></div>
+<div class="student-summary"><span>अनुपस्थित</span><b id="studentAbsentStat">0</b></div>
+</div>
+<label for="studentAttendanceMonth">महीने के अनुसार देखें</label>
+<input id="studentAttendanceMonth" type="month"/>
+<div id="studentAttendanceList"></div>
+</div>
+<div class="card">
+<h3>मेरी फीस</h3>
+<div id="studentFeeSummary"></div>
+<h3>भुगतान और रसीदें</h3>
+<div id="studentPaymentList"></div>
+</div>
+<div class="card">
+<h3>मेरे टेस्ट और रिजल्ट</h3>
+<div id="studentTestList"></div>
+</div>
+<div class="card">
+<h3>मेरा होमवर्क / असाइनमेंट</h3>
+<div id="studentHomeworkList">होमवर्क लोड हो रहा है...</div>
+<div class="kid-homework" id="kidHomeworkZone">
+<div class="kid-hero">
+<span class="kid-bounce">🧸📚</span>
+<h3>खेल-खेल में होमवर्क</h3>
+<p>चित्र देखो, सही जवाब चुनो और सितारे कमाओ!</p>
+<b id="kidProgressText">0 / 8 गतिविधियाँ पूरी</b>
+<div class="kid-progress"><span id="kidProgressBar"></span></div>
+</div>
+<div class="kid-task-grid" id="kidTaskList"></div>
+<div aria-live="polite" class="kid-play hidden" id="kidPlayArea">
+<div id="kidPlayIcon" style="font-size:48px">🌈</div>
+<div class="kid-question" id="kidQuestion"></div>
+<div class="kid-options" id="kidOptions"></div>
+<div class="kid-feedback" id="kidFeedback"></div>
+<button class="secondary" id="kidBackBtn" type="button">← सभी होमवर्क</button>
+</div>
+<div class="kid-tip">📱 यह होमवर्क मोबाइल पर उँगली से किया जा सकता है। छोटे बच्चों के लिए अभिभावक शुरुआत में साथ बैठें। पूरे किए गए खेल इसी फोन के ब्राउज़र में सेव रहेंगे।</div>
+</div>
+</div>
+<div class="card">
+<h3>मेरी पढ़ाई की प्रगति</h3>
+<div id="studentPerformance"></div>
+</div>
+<div class="card">
+<h3>Score Card और Final Result</h3>
+<button class="secondary" id="toggleScoreResults" type="button">Score Card देखें</button>
+<div class="hidden" id="studentScoreResults"></div>
+<button class="secondary" id="toggleFinalResults" type="button">Final Result देखें</button>
+<div class="hidden" id="studentFinalResults"></div>
+</div>
+<div class="card">
+<h3>कोचिंग की सूचनाएँ</h3>
+<div id="studentNoticeList">सूचनाएँ लोड हो रही हैं...</div>
+</div>
+<div class="card">
+<h3>पासवर्ड बदलें</h3>
+<label for="studentNewPassword">नया पासवर्ड</label>
+<input autocomplete="new-password" id="studentNewPassword" minlength="6" placeholder="कम से कम 6 अक्षर" type="password"/>
+<label for="studentConfirmPassword">नया पासवर्ड दोबारा लिखें</label>
+<input autocomplete="new-password" id="studentConfirmPassword" minlength="6" placeholder="पासवर्ड दोबारा लिखें" type="password"/>
+<button class="success" id="studentChangePassword" type="button">पासवर्ड अपडेट करें</button>
+<p aria-live="polite" class="message" id="studentPasswordMessage"></p>
+</div>
+<div class="card"><h3>मेरा पूरा रिकॉर्ड</h3><div id="myRecord"></div></div>
 
+</section><section class="hidden" id="readingSyllabusView"><div class="card reading-view-card"><button class="secondary" id="readingBackBtn" type="button">← वापस Dashboard</button><h2>📅 30 दिवसीय Reading Syllabus</h2><p id="readingViewInfo">किसी दिन पर टैप करें। उस दिन का पूरा सिलेबस कार्ड खुलेगा।</p><div class="hidden" id="readingAdminClassPicker"><label>कक्षा चुनें<select id="readingAdminClass"><option value="1">कक्षा 1</option><option value="2">कक्षा 2</option><option value="3">कक्षा 3</option><option value="4">कक्षा 4</option><option value="5">कक्षा 5</option></select></label></div><div class="reading-calendar" id="readingCalendar"></div><div class="hidden" id="readingDayCard"></div><p aria-live="polite" class="message" id="readingViewMsg"></p><button class="success hidden" id="readingAdminSave" type="button">सिलेबस में बदलाव सेव करें</button></div></section>
 </section>
 </main>
-
 <script type="module">
 import {initializeApp,getApps}    
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";    
@@ -3218,8 +3152,7 @@ navigator.serviceWorker.register("./sw.js")
 });
 }
 </script>
-
-<script type="module" src="./branding.js"></script>
- <script type="module" src="./learning-games.js"></script>
+<script src="./branding.js" type="module"></script>
+<script src="./learning-games.js" type="module"></script>
 </body>
 </html>
