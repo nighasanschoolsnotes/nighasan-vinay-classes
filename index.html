@@ -120,12 +120,6 @@ small{color:#64748b}
 .subject-row input:first-child{grid-column:span 2}
 .student-details{grid-template-columns:1fr}
 }
-/* Reading syllabus */
-.syllabus-pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;background:#f8fafc;border:1px solid #dbeafe;border-radius:10px;padding:13px;font-family:Arial,sans-serif;font-size:15px;max-height:65vh;overflow:auto}
-.syllabus-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.syllabus-toolbar>*{min-width:0}
-.syllabus-match{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:9px;margin:7px 0}
-@media(max-width:550px){.syllabus-toolbar{grid-template-columns:1fr}}
 /* Student dashboard */
 .student-hero{background:linear-gradient(125deg,#102a70,#2563eb);color:#fff}
 .student-hero h2,.student-hero p{color:#fff}
@@ -165,6 +159,8 @@ small{color:#64748b}
 .kid-tip{background:#f0fdf4;padding:10px;border-radius:10px;font-size:13px;margin-top:10px}
 @media(max-width:420px){.kid-task-grid{grid-template-columns:1fr 1fr}.kid-task{padding:9px}.kid-question{font-size:19px}}
 
+
+.reading-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.reading-day{border:1px solid #dbe3ef;border-radius:10px;padding:12px;margin:10px 0;background:#fff}.reading-day h4{margin:0 0 8px;color:#1e3a8a}.reading-day p{margin:6px 0;line-height:1.55}.reading-done{display:flex;align-items:center;gap:9px;background:#f0fdf4;padding:9px;border-radius:8px;margin-top:9px}.reading-done input{width:22px;height:22px}.reading-done strong{color:#166534}.reading-edit{width:100%;min-height:64px;margin:5px 0}.reading-edit-fields{background:#f8fafc;padding:10px;border-radius:8px;margin-top:10px}.reading-progress{font-size:13px;color:#475569;margin:8px 0}@media(max-width:560px){.reading-controls{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -224,6 +220,8 @@ small{color:#64748b}
 <p id="adminStatsNote"><small>आपके Admin permissions के अनुसार उपलब्ध आँकड़े दिखेंगे।</small></p>
 </div>
 
+<div class="card" id="readingSyllabusAdminCard"><h2>📚 रीडिंग सिलेबस</h2><p>कक्षा चुनें, सिलेबस देखें, खोजें और जरूरत के अनुसार संपादित करके सेव करें।</p><div class="reading-controls"><label>कक्षा<select id="readingAdminClass"><option value="1">कक्षा 1</option><option value="2">कक्षा 2</option><option value="3">कक्षा 3</option><option value="4">कक्षा 4</option><option value="5">कक्षा 5</option></select></label><label>सिलेबस खोजें<input id="readingAdminSearch" placeholder="दिन, विषय या टॉपिक खोजें"></label></div><div id="readingAdminList"></div><p id="readingAdminMsg" class="message" aria-live="polite"></p><button type="button" id="readingAdminSave" class="success">सिलेबस में बदलाव सेव करें</button></div>
+
 <!-- ADMIN ONLY DIRECTORY NAVIGATION -->
 <div class="card" id="adminDirectoryNav">
 <h2>रिकॉर्ड मैनेजमेंट</h2>
@@ -244,14 +242,7 @@ small{color:#64748b}
 <button type="button" id="openExpensesPage" class="success">Coaching Expenses</button>
 <button type="button" id="openActivityPage" class="success">Activity Log</button>
 <button type="button" id="openFinancePage" class="success">Financial Dashboard</button>
-
 </div></div>
-
-<div class="card" id="syllabusManagerNav">
-<h2>📚 रीडिंग सिलेबस</h2>
-<p>कक्षा 1 से 5 का 30 दिवसीय सिलेबस देखें और Admin Dashboard से अपडेट करें।</p>
-<button type="button" id="openSyllabusManager" class="success">रीडिंग सिलेबस खोलें</button>
-</div>
 
 <div class="card hidden" id="pushNotificationPanel">
 <h2>Push Notification भेजें</h2>
@@ -268,21 +259,6 @@ small{color:#64748b}
 <textarea id="pushMessage" maxlength="500" placeholder="अपना संदेश लिखें"></textarea>
 <button type="button" id="sendPushNotification" class="success">Push Notification भेजें</button>
 <p id="pushSendStatus" class="message" aria-live="polite"></p>
-</div>
-
-<div class="card hidden" id="syllabusManagerPage">
-<button type="button" class="secondary" id="backFromSyllabusManager">← Admin Dashboard</button>
-<h2>📚 रीडिंग सिलेबस मैनेजमेंट</h2>
-<p>कक्षा चुनें, सिलेबस खोजें और नीचे दिए बॉक्स में बदलाव करके सेव करें। Super Admin और Normal Admin दोनों बदलाव कर सकते हैं।</p>
-<label for="syllabusAdminClass">कक्षा चुनें</label>
-<select id="syllabusAdminClass"><option value="1">कक्षा 1</option><option value="2">कक्षा 2</option><option value="3">कक्षा 3</option><option value="4">कक्षा 4</option><option value="5">कक्षा 5</option></select>
-<label for="syllabusAdminSearch">सिलेबस में खोजें</label>
-<input id="syllabusAdminSearch" placeholder="दिन, विषय या टॉपिक खोजें">
-<div id="syllabusAdminSearchResults"></div>
-<label for="syllabusAdminText">सिलेबस (यहाँ पूरा टेक्स्ट बदल सकते हैं)</label>
-<textarea id="syllabusAdminText" rows="18" style="min-height:360px" placeholder="इस कक्षा का सिलेबस यहाँ दिखाई देगा"></textarea>
-<button type="button" class="success" id="saveSyllabusAdmin">सिलेबस सेव करें</button>
-<p id="syllabusAdminStatus" class="message" aria-live="polite"></p>
 </div>
 
 <div class="card" id="coachingTimetableNav">
@@ -737,13 +713,7 @@ small{color:#64748b}
 </div>
 </div>
 
-<div class="card" id="teacherSyllabusCard">
-<h3>📚 मेरा रीडिंग सिलेबस</h3>
-<p id="teacherSyllabusClassNote">आपको सौंपी गई कक्षा का सिलेबस यहाँ देखें।</p>
-<label for="teacherSyllabusSearch">सिलेबस खोजें</label>
-<input id="teacherSyllabusSearch" placeholder="दिन, विषय या टॉपिक खोजें">
-<div id="teacherSyllabusContent" class="syllabus-pre">सिलेबस लोड हो रहा है...</div>
-</div>
+<div class="card" id="readingSyllabusTeacherCard"><h2>📚 रीडिंग सिलेबस</h2><p id="readingTeacherClassInfo">आपकी निर्धारित कक्षा का सिलेबस। पाठ पूरा होने पर टिक लगाएँ।</p><label>सिलेबस खोजें<input id="readingTeacherSearch" placeholder="दिन, विषय या टॉपिक खोजें"></label><div id="readingTeacherList"></div><p id="readingTeacherMsg" class="message" aria-live="polite"></p></div>
 
 <div class="card">
 <h3 id="teacherStudentHeading">नया विद्यार्थी जोड़ें</h3>
@@ -786,13 +756,8 @@ small{color:#64748b}
       <div class="student-summary"><span>कक्षा</span><b id="studentClassStat">—</b></div>
     </div>
   </div>
-  <div class="card" id="studentSyllabusCard">
-    <h3>📚 मेरा रीडिंग सिलेबस</h3>
-    <p id="studentSyllabusClassNote">आपकी कक्षा का 30 दिवसीय सिलेबस।</p>
-    <label for="studentSyllabusSearch">सिलेबस खोजें</label>
-    <input id="studentSyllabusSearch" placeholder="दिन, विषय या टॉपिक खोजें">
-    <div id="studentSyllabusContent" class="syllabus-pre">सिलेबस लोड हो रहा है...</div>
-  </div>
+<div class="card" id="readingSyllabusStudentCard"><h2>📚 मेरा रीडिंग सिलेबस</h2><p>आपकी कक्षा का 30-दिवसीय सिलेबस और शिक्षक द्वारा पूरी की गई पढ़ाई की स्थिति।</p><label>सिलेबस खोजें<input id="readingStudentSearch" placeholder="दिन, विषय या टॉपिक खोजें"></label><div id="readingStudentList"></div></div>
+
 <div class="card" id="studentPushCard">
 <h3 id="studentPushHeading">Push Notification चालू करें</h3>
 <p id="studentPushDescription">कोचिंग की जरूरी सूचनाएँ इसी डिवाइस पर पाने के लिए अनुमति दें।</p>
@@ -932,299 +897,6 @@ tests:false,results:false,reports:false,whatsapp:false,
 notices:false,salary:false,expenses:false,activity:false
 };
 
-// 30-दिवसीय Reading Syllabus: default content is shown until an admin saves edits.
-const DEFAULT_SYLLABUS = {
-"1": `NIGHASAN VINAY CLASSES — कक्षा 1 — 30 दिवसीय अध्ययन योजना
-दैनिक समय: 60 मिनट | 5 मिनट रिवीजन, 10 मिनट मौखिक अभ्यास, 25 मिनट नया पाठ, 15 मिनट लिखित अभ्यास, 5 मिनट टेस्ट
-
-दिन 1 — हिंदी: स्वर और व्यंजन पहचानना।
-दिन 2 — English: A से Z तक पहचानना और बोलना।
-दिन 3 — गणित: 1 से 50 तक गिनती।
-दिन 4 — हिंदी: अ और आ की मात्रा वाले सरल शब्द।
-दिन 5 — English: A, B, C से जुड़े आसान शब्द।
-दिन 6 — गणित: एक अंक का जोड़।
-दिन 7 — साप्ताहिक टेस्ट: दिन 1 से 6 के हिंदी, English और गणित के टॉपिक।
-दिन 8 — हिंदी: दो और तीन अक्षर वाले शब्द।
-दिन 9 — English: आसान वस्तुओं और व्यक्तियों के Naming Words।
-दिन 10 — गणित: एक अंक का घटाव।
-दिन 11 — हिंदी: व्यक्ति, वस्तु और स्थान के नाम।
-दिन 12 — English: One और Many की पहचान।
-दिन 13 — गणित: 2 और 3 के पहाड़े।
-दिन 14 — साप्ताहिक टेस्ट: दिन 8 से 13 के टॉपिक।
-दिन 15 — हिंदी: मैं, तुम, वह, यह जैसे सर्वनाम शब्द।
-दिन 16 — English: I, You, He, She की पहचान।
-दिन 17 — गणित: बार-बार जोड़कर गुणा समझना।
-दिन 18 — हिंदी: लड़का-लड़की जैसे लिंग के उदाहरण।
-दिन 19 — English: Is, Am, Are को सुनकर पहचानना।
-दिन 20 — गणित: वस्तुओं को बराबर बाँटना।
-दिन 21 — साप्ताहिक टेस्ट: दिन 15 से 20 के टॉपिक।
-दिन 22 — हिंदी: एक और अनेक की पहचान।
-दिन 23 — English: Has और Have को पहचानना।
-दिन 24 — गणित: सुबह, दोपहर, शाम, रात।
-दिन 25 — हिंदी: अपना नाम और सरल शब्द लिखना।
-दिन 26 — English: आसान English Words पढ़ना।
-दिन 27 — गणित: वृत्त, वर्ग, त्रिभुज और आयत पहचानना।
-दिन 28 — GK और Reasoning: रंग, फल, फूल, पशु, पक्षियों के नाम और आसान पहेलियाँ।
-दिन 29 — रिवीजन: हिंदी वर्णमाला, English Alphabet, गिनती, जोड़ और घटाव।
-दिन 30 — मासिक परीक्षा: हिंदी 25, English 25, गणित 35, GK और Reasoning 15 अंक (कुल 100)।
-
-अभिभावक सूचना: बच्चे की कक्षा और सीखने की क्षमता के अनुसार अभ्यास, रिवीजन और साप्ताहिक टेस्ट कराया जाएगा।`,
-"2": `NIGHASAN VINAY CLASSES — कक्षा 2 — 30 दिवसीय अध्ययन योजना
-दैनिक समय: 60 मिनट | 5 मिनट रिवीजन, 10 मिनट मौखिक अभ्यास, 25 मिनट नया पाठ, 15 मिनट लिखित अभ्यास, 5 मिनट टेस्ट
-
-दिन 1 — हिंदी: स्वर, व्यंजन और वर्णमाला लिखना।
-दिन 2 — English: Capital और Small Letters लिखना।
-दिन 3 — गणित: 1 से 200 तक गिनती।
-दिन 4 — हिंदी: आ, इ और ई की मात्रा वाले शब्द।
-दिन 5 — English: दो और तीन अक्षरों वाले English Words।
-दिन 6 — गणित: दो अंकों का जोड़।
-दिन 7 — साप्ताहिक टेस्ट: दिन 1 से 6 के हिंदी, English और गणित के टॉपिक।
-दिन 8 — हिंदी: चार अक्षर वाले शब्द और संयुक्त अक्षर।
-दिन 9 — English: Naming Words और उदाहरण।
-दिन 10 — गणित: दो अंकों का घटाव।
-दिन 11 — हिंदी: संज्ञा की पहचान।
-दिन 12 — English: One और Many के उदाहरण।
-दिन 13 — गणित: 2 से 5 तक पहाड़े।
-दिन 14 — साप्ताहिक टेस्ट: दिन 8 से 13 के टॉपिक।
-दिन 15 — हिंदी: सर्वनाम शब्दों की पहचान।
-दिन 16 — English: He, She, It, We, They का प्रयोग।
-दिन 17 — गणित: आसान गुणा के सवाल।
-दिन 18 — हिंदी: पुल्लिंग और स्त्रीलिंग की पहचान।
-दिन 19 — English: Is, Am, Are का सरल प्रयोग।
-दिन 20 — गणित: आसान भाग के सवाल।
-दिन 21 — साप्ताहिक टेस्ट: दिन 15 से 20 के टॉपिक।
-दिन 22 — हिंदी: एकवचन और बहुवचन।
-दिन 23 — English: Has और Have के सरल वाक्य।
-दिन 24 — गणित: घड़ी में घंटे और मिनट की पहचान।
-दिन 25 — हिंदी: 5 से 7 वाक्य लिखना।
-दिन 26 — English: छोटे English Sentences पढ़ना और लिखना।
-दिन 27 — गणित: आकृतियाँ और सरल शब्द-प्रश्न।
-दिन 28 — GK और Reasoning: देश, राज्य, राष्ट्रीय प्रतीक और आसान पहेलियाँ।
-दिन 29 — रिवीजन: मात्राएँ, शब्द, Noun, Pronoun, जोड़, घटाव और पहाड़े।
-दिन 30 — मासिक परीक्षा: हिंदी 25, English 25, गणित 35, GK और Reasoning 15 अंक (कुल 100)।
-
-अभिभावक सूचना: बच्चे की कक्षा और सीखने की क्षमता के अनुसार अभ्यास, रिवीजन और साप्ताहिक टेस्ट कराया जाएगा।`,
-"3": `NIGHASAN VINAY CLASSES — कक्षा 3 — 30 दिवसीय अध्ययन योजना
-दैनिक समय: 60 मिनट | 5 मिनट रिवीजन, 10 मिनट मौखिक अभ्यास, 25 मिनट नया पाठ, 15 मिनट लिखित अभ्यास, 5 मिनट टेस्ट
-
-दिन 1 — हिंदी: वर्णमाला का सही क्रम और वर्णों का वर्गीकरण।
-दिन 2 — English: Alphabet का क्रम, Vowels और Consonants।
-दिन 3 — गणित: 1 से 1000 तक गिनती।
-दिन 4 — हिंदी: सभी सामान्य मात्राओं से शब्द बनाना।
-दिन 5 — English: तीन और चार अक्षरों वाले शब्द तथा अर्थ।
-दिन 6 — गणित: तीन अंकों का जोड़।
-दिन 7 — साप्ताहिक टेस्ट: दिन 1 से 6 के हिंदी, English और गणित के टॉपिक।
-दिन 8 — हिंदी: शब्दों से वाक्य बनाना।
-दिन 9 — English: Noun की पहचान और वाक्यों में प्रयोग।
-दिन 10 — गणित: तीन अंकों का घटाव।
-दिन 11 — हिंदी: संज्ञा की परिभाषा और उदाहरण।
-दिन 12 — English: Singular और Plural बनाना।
-दिन 13 — गणित: 2 से 10 तक पहाड़े।
-दिन 14 — साप्ताहिक टेस्ट: दिन 8 से 13 के टॉपिक।
-दिन 15 — हिंदी: सर्वनाम की परिभाषा और वाक्यों में प्रयोग।
-दिन 16 — English: Pronoun की पहचान और वाक्य निर्माण।
-दिन 17 — गणित: दो और तीन अंकों का गुणा।
-दिन 18 — हिंदी: लिंग परिवर्तन और उदाहरण।
-दिन 19 — English: Is, Am, Are से वाक्य बनाना।
-दिन 20 — गणित: भाग की प्रक्रिया और शेषफल।
-दिन 21 — साप्ताहिक टेस्ट: दिन 15 से 20 के टॉपिक।
-दिन 22 — हिंदी: वचन परिवर्तन और विलोम शब्द।
-दिन 23 — English: Has और Have का सही प्रयोग।
-दिन 24 — गणित: समय, लंबाई, वजन और क्षमता की इकाइयाँ।
-दिन 25 — हिंदी: छोटा अनुच्छेद और चित्र देखकर कहानी लिखना।
-दिन 26 — English: छोटा Paragraph पढ़ना और लिखना।
-दिन 27 — गणित: परिमाप की शुरुआती समझ और शब्द-प्रश्न।
-दिन 28 — GK और Reasoning: भारत का परिचय, महत्वपूर्ण स्थान और संख्या श्रृंखला।
-दिन 29 — रिवीजन: हिंदी व्याकरण, English Grammar, चारों गणितीय संक्रियाएँ और Reasoning।
-दिन 30 — मासिक परीक्षा: हिंदी 25, English 25, गणित 35, GK और Reasoning 15 अंक (कुल 100)।
-
-अभिभावक सूचना: बच्चे की कक्षा और सीखने की क्षमता के अनुसार अभ्यास, रिवीजन और साप्ताहिक टेस्ट कराया जाएगा।`,
-"4": `NIGHASAN VINAY CLASSES — कक्षा 4 — 30 दिवसीय संपूर्ण अध्ययन योजना
-विषय: हिंदी, English, गणित, EVS, GK और Reasoning
-दैनिक समय: 60 मिनट | 5 मिनट रिवीजन, 10 मिनट मौखिक प्रश्न, 25 मिनट नया टॉपिक, 15 मिनट लिखित अभ्यास, 5 मिनट टेस्ट
-
-दिन 1 — हिंदी: संज्ञा की परिभाषा; व्यक्ति, वस्तु, स्थान और भाव के नाम; संज्ञा पहचानना।
-दिन 2 — English: Noun; Person, Place, Animal, Thing; 20 Naming Words।
-दिन 3 — गणित: 1 से 10,000 तक संख्याएँ; स्थानीय मान और अंकित मान; आरोही-अवरोही क्रम।
-दिन 4 — EVS: पर्यावरण का अर्थ; प्राकृतिक और मानव निर्मित चीजें; पेड़ों का महत्व।
-दिन 5 — हिंदी: सर्वनाम; मैं, तुम, वह, हम, वे; वाक्यों में पहचान।
-दिन 6 — English: I, We, You, He, She, It, They; Pronoun से छोटे वाक्य।
-दिन 7 — साप्ताहिक टेस्ट: संज्ञा-सर्वनाम, Noun-Pronoun, बड़ी संख्याएँ, पर्यावरण (50 अंक)।
-दिन 8 — गणित: चार अंकों का जोड़-घटाव और शब्द-प्रश्न।
-दिन 9 — हिंदी: विशेषण; रंग, आकार और गुण बताने वाले शब्द; वाक्यों में पहचान।
-दिन 10 — English: Adjective; Big, Small, Good, Beautiful; वाक्यों में पहचान।
-दिन 11 — EVS: शरीर के प्रमुख अंग, इंद्रियाँ और स्वच्छता।
-दिन 12 — गणित: दो-तीन अंकों का गुणा; 2 से 15 तक पहाड़े।
-दिन 13 — English: Verb और Action Words; 20 क्रिया शब्द।
-दिन 14 — साप्ताहिक टेस्ट: विशेषण, Adjective, Verb, जोड़-घटाव-गुणा, शरीर और स्वास्थ्य (50 अंक)।
-दिन 15 — गणित: भाग की प्रक्रिया, शेषफल और गुणा-भाग का संबंध।
-दिन 16 — हिंदी: पुल्लिंग-स्त्रीलिंग, एकवचन-बहुवचन; 20 उदाहरण।
-दिन 17 — English: Present Tense का परिचय; Is, Am, Are का प्रयोग।
-दिन 18 — EVS: पौधों के भाग; जड़, तना, पत्ती, फूल; पालतू-जंगली जानवर।
-दिन 19 — गणित: भिन्न; आधा, एक-तिहाई, एक-चौथाई; चित्रों से समझना।
-दिन 20 — English: A और An; In, On और Under; सरल वाक्य।
-दिन 21 — साप्ताहिक टेस्ट: लिंग-वचन, Tense, Articles-Prepositions, भाग-भिन्न, पौधे-जानवर (50 अंक)।
-दिन 22 — हिंदी: 20 पर्यायवाची और 20 विलोम शब्द; वाक्य प्रयोग।
-दिन 23 — English: 20 फलों, सब्जियों और जानवरों के नाम; 10 आसान वाक्य; हिंदी अर्थ।
-दिन 24 — गणित: घड़ी में समय; मीटर-सेंटीमीटर-किलोग्राम; रुपये-पैसे के सवाल।
-दिन 25 — EVS: पृथ्वी-सूर्य, दिन-रात और दिशाएँ।
-दिन 26 — हिंदी: अनुच्छेद लेखन — मेरा विद्यालय और मेरा परिवार।
-दिन 27 — गणित: रेखा, रेखाखंड, कोण; त्रिभुज, वर्ग और आयत।
-दिन 28 — GK और Reasoning: भारत के राज्य-राजधानियाँ, राष्ट्रीय प्रतीक, संख्या श्रृंखला और आसान पहेलियाँ।
-दिन 29 — रिवीजन: हिंदी व्याकरण-लेखन, English Grammar-Vocabulary, चारों संक्रियाएँ-भिन्न, EVS, GK-Reasoning।
-दिन 30 — मासिक परीक्षा (100 अंक): हिंदी 20, English 20, गणित 30, EVS 15, GK-Reasoning 15। प्रश्न: MCQ, रिक्त स्थान, सही-गलत, छोटे उत्तर, गणित हल और लेखन।
-
-अभिभावक सूचना: हर सप्ताह टेस्ट और महीने के अंत में परीक्षा होगी। लिखावट, गणना, पढ़ने और समझने की क्षमता पर ध्यान दिया जाएगा।`,
-"5": `NIGHASAN VINAY CLASSES — कक्षा 5 — 30 दिवसीय संपूर्ण अध्ययन योजना
-विषय: हिंदी, English, गणित, EVS, GK और Reasoning
-दैनिक समय: 60 मिनट | 5 मिनट रिवीजन, 10 मिनट मौखिक प्रश्न, 25 मिनट नया टॉपिक, 15 मिनट लिखित अभ्यास, 5 मिनट टेस्ट
-
-दिन 1 — हिंदी: संज्ञा और भेद; व्यक्तिवाचक, जातिवाचक, भाववाचक; उदाहरण सहित पहचान।
-दिन 2 — English: Common Noun और Proper Noun; वाक्यों में Noun पहचानना।
-दिन 3 — गणित: 1 से 10,00,000 तक संख्याएँ; स्थानीय मान, विस्तारित रूप, तुलना और क्रम।
-दिन 4 — EVS: पर्यावरण के घटक, प्रदूषण के प्रकार और संरक्षण के उपाय।
-दिन 5 — हिंदी: सर्वनाम के भेद; पुरुषवाचक, निश्चयवाचक और अनिश्चयवाचक; वाक्य निर्माण।
-दिन 6 — English: Personal Pronoun और Possessive Pronoun का प्रारंभिक प्रयोग।
-दिन 7 — साप्ताहिक टेस्ट: संज्ञा-सर्वनाम, Noun-Pronoun, बड़ी संख्याएँ, पर्यावरण (50 अंक)।
-दिन 8 — गणित: पाँच-छह अंकों का जोड़-घटाव और दैनिक जीवन के शब्द-प्रश्न।
-दिन 9 — हिंदी: विशेषण के भेद; गुणवाचक और संख्यावाचक; वाक्य बनाना।
-दिन 10 — English: Adjective के प्रकार; Quality, Quantity और Degrees of Comparison का परिचय।
-दिन 11 — EVS: शरीर के अंगों के कार्य, पाचन-श्वसन का परिचय, संतुलित भोजन।
-दिन 12 — गणित: तीन-चार अंकों का गुणा; दो अंकों से गुणा।
-दिन 13 — English: मुख्य और सहायक क्रिया; वाक्यों में Verb का प्रयोग।
-दिन 14 — साप्ताहिक टेस्ट: विशेषण, Adjective, Verb, जोड़-घटाव-गुणा, शरीर और स्वास्थ्य (50 अंक)।
-दिन 15 — गणित: बड़ी संख्याओं का भाग; दो अंकों से भाग; शब्द-प्रश्न।
-दिन 16 — हिंदी: लिंग और वचन परिवर्तन; वाक्यों में सही प्रयोग।
-दिन 17 — English: Present, Past और Future Tense; Simple Tense के वाक्य।
-दिन 18 — EVS: पौधों में भोजन बनने की प्रक्रिया का परिचय; जानवरों के आवास; शाकाहारी-मांसाहारी-सर्वाहारी।
-दिन 19 — गणित: उचित-अनुचित भिन्न; समान हर वाली भिन्नों का जोड़-घटाव; तुलना।
-दिन 20 — English: A, An, The; In, On, At, Behind, Between।
-दिन 21 — साप्ताहिक टेस्ट: लिंग-वचन, Tense, Articles-Prepositions, भाग-भिन्न, पौधे-जानवर (50 अंक)।
-दिन 22 — हिंदी: 30 पर्यायवाची और 30 विलोम शब्द; कठिन शब्दों के अर्थ और प्रयोग।
-दिन 23 — English: 30 सामान्य English Words; Hindi-to-English और English-to-Hindi सरल वाक्य।
-दिन 24 — गणित: घंटे-मिनट रूपांतरण; लंबाई, वजन, क्षमता और पैसे के शब्द-प्रश्न।
-दिन 25 — EVS: सौरमंडल, ग्रहों के नाम, पृथ्वी की गति और ऋतुओं का परिचय।
-दिन 26 — हिंदी: पत्र लेखन, प्रार्थना पत्र का प्रारूप और मेरा प्रिय त्योहार अनुच्छेद।
-दिन 27 — गणित: कोणों के प्रकार, त्रिभुज-चतुर्भुज, परिमाप और क्षेत्रफल का परिचय।
-दिन 28 — GK और Reasoning: भारत का सामान्य ज्ञान, महत्वपूर्ण दिवस, प्रसिद्ध व्यक्तित्व, संख्या श्रृंखला, दिशा ज्ञान और वर्गीकरण।
-दिन 29 — रिवीजन: हिंदी व्याकरण-पत्र, English Grammar-Translation, बड़ी संख्याएँ-चारों संक्रियाएँ-भिन्न, EVS, GK-Reasoning।
-दिन 30 — मासिक परीक्षा (100 अंक): हिंदी 20, English 20, गणित 30, EVS 15, GK-Reasoning 15। प्रश्न: MCQ, रिक्त स्थान, सही-गलत, छोटे उत्तर, गणित हल और लेखन।
-
-अभिभावक सूचना: हर सप्ताह टेस्ट और महीने के अंत में परीक्षा होगी। लिखावट, गणना, पढ़ने और समझने की क्षमता पर ध्यान दिया जाएगा।`
-};
-
-const syllabusCache = {};
-function classNumber(value){
-  const m=String(value??"").match(/\d+/);
-  return m ? Number(m[0]) : null;
-}
-function teacherSyllabusClasses(value){
-  const raw=String(value||"").toLowerCase();
-  const nums=[...raw.matchAll(/\d+/g)].map(x=>Number(x[0])).filter(n=>n>=1&&n<=5);
-  if(nums.length>=2 && /-|–|to|से|तक|and|एवं|,/i.test(raw)){
-    const a=Math.min(...nums),b=Math.max(...nums);
-    return [1,2,3,4,5].filter(n=>n>=a&&n<=b);
-  }
-  return nums.length ? [...new Set(nums)] : [];
-}
-async function getSyllabusText(cls){
-  const key=String(cls);
-  if(syllabusCache[key]!==undefined)return syllabusCache[key];
-  try{
-    const snap=await getDoc(doc(db,"readingSyllabus","class_"+key));
-    syllabusCache[key]=snap.exists()&&typeof snap.data().content==="string"
-      ? snap.data().content : (DEFAULT_SYLLABUS[key]||"इस कक्षा का सिलेबस अभी उपलब्ध नहीं है।");
-  }catch(e){
-    console.warn("Syllabus read fallback:",e);
-    syllabusCache[key]=DEFAULT_SYLLABUS[key]||"इस कक्षा का सिलेबस अभी उपलब्ध नहीं है।";
-  }
-  return syllabusCache[key];
-}
-function showSyllabusSearch(content,query,target){
-  if(!target)return;
-  const q=String(query||"").trim().toLocaleLowerCase("hi");
-  if(!q){target.textContent=content;return;}
-  const lines=String(content||"").split(/\n/);
-  const matches=lines.filter(line=>line.toLocaleLowerCase("hi").includes(q));
-  target.textContent=matches.length ? matches.join("\n") : "इस खोज से संबंधित कोई टॉपिक नहीं मिला।";
-}
-async function loadStudentSyllabus(cls){
-  const n=classNumber(cls);
-  const box=$("studentSyllabusContent");
-  if(!n||n<1||n>5){
-    $("studentSyllabusClassNote").textContent="आपकी कक्षा का सिलेबस अभी उपलब्ध नहीं है। Admin से संपर्क करें।";
-    box.textContent="आपकी कक्षा का सिलेबस अभी उपलब्ध नहीं है।";
-    return;
-  }
-  $("studentSyllabusClassNote").textContent="केवल कक्षा "+n+" का सिलेबस दिखाया जा रहा है।";
-  const content=await getSyllabusText(n);
-  showSyllabusSearch(content,$("studentSyllabusSearch").value,box);
-  $("studentSyllabusSearch").oninput=()=>showSyllabusSearch(content,$("studentSyllabusSearch").value,box);
-}
-async function loadTeacherSyllabus(assigned){
-  const classes=teacherSyllabusClasses(assigned);
-  const box=$("teacherSyllabusContent");
-  if(!classes.length){
-    $("teacherSyllabusClassNote").textContent="Teacher की assignedClass सेटिंग में कक्षा 1–5 नहीं मिली।";
-    box.textContent="Admin से अपनी निर्धारित कक्षा सही करवाएँ।";
-    return;
-  }
-  $("teacherSyllabusClassNote").textContent="आपकी निर्धारित कक्षा का सिलेबस: "+classes.join(", ");
-  const entries=await Promise.all(classes.map(async n=>"========== कक्षा "+n+" ==========\n"+await getSyllabusText(n)));
-  const content=entries.join("\n\n");
-  showSyllabusSearch(content,$("teacherSyllabusSearch").value,box);
-  $("teacherSyllabusSearch").oninput=()=>showSyllabusSearch(content,$("teacherSyllabusSearch").value,box);
-}
-async function loadAdminSyllabusEditor(){
-  if(!isSuperAdmin&&!isAdminSession)return;
-  const cls=$("syllabusAdminClass").value||"1";
-  $("syllabusAdminText").value=await getSyllabusText(cls);
-  renderAdminSyllabusSearch();
-  $("syllabusAdminStatus").textContent="";
-}
-function renderAdminSyllabusSearch(){
-  const textValue=$("syllabusAdminText").value||"";
-  const q=$("syllabusAdminSearch").value.trim().toLocaleLowerCase("hi");
-  const box=$("syllabusAdminSearchResults");
-  if(!q){box.textContent="";return;}
-  const matches=textValue.split(/\n/).filter(line=>line.toLocaleLowerCase("hi").includes(q));
-  box.textContent=matches.length?matches.join("\n"):"कोई मिलान नहीं मिला।";
-  box.className="syllabus-pre";
-}
-async function saveAdminSyllabus(){
-  if(!currentUser||(!isSuperAdmin&&!isAdminSession)){
-    $("syllabusAdminStatus").textContent="केवल Admin सिलेबस बदल सकता है।";return;
-  }
-  const cls=$("syllabusAdminClass").value;
-  const content=$("syllabusAdminText").value.trim();
-  if(!content){$("syllabusAdminStatus").textContent="सिलेबस खाली नहीं हो सकता।";return;}
-  const btn=$("saveSyllabusAdmin");btn.disabled=true;
-  try{
-    await setDoc(doc(db,"readingSyllabus","class_"+cls),{
-      class:cls,content:content,updatedAt:serverTimestamp(),updatedBy:currentUser.uid
-    },{merge:true});
-    syllabusCache[cls]=content;
-    $("syllabusAdminStatus").textContent="कक्षा "+cls+" का सिलेबस सफलतापूर्वक सेव हो गया।";
-    renderAdminSyllabusSearch();
-  }catch(e){
-    $("syllabusAdminStatus").textContent="सेव नहीं हुआ: "+e.message+" (Firestore Rules में readingSyllabus अनुमति जाँचें)";
-  }finally{btn.disabled=false;}
-}
-function openSyllabusManagerPage(){
-  if(!isSuperAdmin&&!isAdminSession)return alert("केवल Admin सिलेबस मैनेज कर सकता है।");
-  hide("adminDirectoryNav");hide("adminDashboardSummary");hide("adminToolsNav");hide("coachingTimetableNav");hide("adminManagement");hide("syllabusManagerNav");hide("addStudentToggle");hide("addTeacherToggle");
-  ["studentsDirectoryPage","teachersDirectoryPage","adminsDirectoryPage","coachingTimetablePage"].forEach(hide);
-  show("syllabusManagerPage");loadAdminSyllabusEditor();window.scrollTo({top:0,behavior:"smooth"});
-}
-function backFromSyllabusManagerPage(){
-  hide("syllabusManagerPage");show("syllabusManagerNav");show("adminDirectoryNav");show("adminDashboardSummary");
-  if(isSuperAdmin||isAdminSession)show("adminToolsNav");
-  if(isSuperAdmin)show("adminManagement");
-  if(hasPermission("students"))show("addStudentToggle");
-  if(hasPermission("teachers"))show("addTeacherToggle");
-  show("coachingTimetableNav");window.scrollTo({top:0,behavior:"smooth"});
-}
-
 function show(id){$(id)?.classList.remove("hidden")}
 function hide(id){$(id)?.classList.add("hidden")}
 function toggleForm(id,open=true){
@@ -1279,12 +951,6 @@ function backFromCoachingTimetable(){
 }
 $("openCoachingTimetable").onclick=openCoachingTimetablePage;
 $("backFromCoachingTimetable").onclick=backFromCoachingTimetable;
-$("openSyllabusManager").onclick=openSyllabusManagerPage;
-$("backFromSyllabusManager").onclick=backFromSyllabusManagerPage;
-$("syllabusAdminClass").onchange=loadAdminSyllabusEditor;
-$("syllabusAdminSearch").oninput=renderAdminSyllabusSearch;
-$("syllabusAdminText").oninput=renderAdminSyllabusSearch;
-$("saveSyllabusAdmin").onclick=saveAdminSyllabus;
 
 /* HEADER POSTER CAROUSEL */
 let headerAdsData=[];
@@ -1657,6 +1323,7 @@ renderPushClassChoices();
 await loadTeachers();
 await loadAdmins();
 await loadAdManagement();
+await readingInitAdmin();
 return;
 }
 
@@ -1685,6 +1352,7 @@ await applyAdminInterface();
 
 if(hasPermission("students"))await loadStudents();
 if(hasPermission("teachers")||hasPermission("salary"))await loadTeachers();
+await readingInitAdmin();
 return;
 }
 
@@ -1707,7 +1375,7 @@ $("teacherInfo").textContent="ID: "+(t.teacherId||"")+" | कक्षा: "+(t.
 
 clearTeacherStudentForm();
 await loadTeacherStudents();
-await loadTeacherSyllabus(t.assignedClass);
+await readingInitTeacher();
 return;
 }
 
@@ -1724,8 +1392,8 @@ show("dashboard");
 show("studentPanel");
 $("welcome").textContent="नमस्ते, "+(currentStudent.name||"विद्यार्थी");
 renderStudent(currentStudent);
-await loadStudentSyllabus(currentStudent.cls);
 await refreshStudentPushStatus();
+await readingInitStudent();
 }
 
 async function applyAdminInterface(){
@@ -3516,6 +3184,83 @@ msg.textContent=e.code==="auth/requires-recent-login"?
 "सुरक्षा के लिए दोबारा लॉगिन करके फिर पासवर्ड बदलें।":"पासवर्ड अपडेट नहीं हुआ: "+e.message;
 }finally{btn.disabled=false;}
 };
+
+
+/* READING SYLLABUS + PERSISTENT COMPLETION TRACKER */
+const READING_DEFAULT_DAYS=[{"day":1,"title":"शुरुआती स्तर जाँच","tip":"नाम, गिनती, अक्षर और पढ़ने का स्तर नोट करें। इसे अंक देने की परीक्षा न बनाएँ।","classes":{"1":"1–20 गिनो; 3+2; 5−1। अपना नाम लिखो।","2":"1–50 गिनो; 7+2; 9−3। 3 स्वर लिखो।","3":"124 को शब्दों में; 26+13; 38−15। 5 शब्द पढ़ो।","4":"456 का विस्तारित रूप; 235+142; 400−175।","5":"3,508 का विस्तारित रूप; 2,345+1,876; 5,000−2,468।"},"other":"हिंदी: अपना नाम और परिवार के 2 नाम लिखें। English: अपना नाम और A–Z। EVS: अपने स्कूल की एक अच्छी बात बताओ।"},{"day":2,"title":"आगे-पीछे की गिनती","tip":"कंकड़/बीज/संख्या कार्ड से गिनती और संख्या-रेखा बनवाएँ।","classes":{"1":"1 से 30 लिखो; 4 के बाद कौन?","2":"2-2 और 5-5 करके 50 तक गिनो।","3":"67 से पहले/बाद की संख्या; 10-10 उल्टी गिनती।","4":"309, 390, 903 को आरोही क्रम में लिखो।","5":"6,709; 6,079; 6,790 का अवरोही क्रम लिखो।"},"other":"हिंदी: 5 स्वर और 5 व्यंजन। English: 5 capital-small अक्षर जोड़े। EVS: पाँच इंद्रियों के नाम।"},{"day":3,"title":"जोड़","tip":"पहले वस्तुएँ मिलाएँ, फिर चित्र और अंत में संख्या से जोड़ समझाएँ।","classes":{"1":"3 आम + 2 आम = ?; 2+4।","2":"14+5; 22+7; 8+6।","3":"125+34; 206+71; 45+18।","4":"348+127; 506+289; 275+125।","5":"2,345+1,678; 4,506+2,987।"},"other":"हिंदी: कमल, नदी से वाक्य। English: a,e,i,o,u पहचानो। EVS: पौधे के 2 उपयोग।"},{"day":4,"title":"घटाव","tip":"‘कितने बचे?’ कहानी और वस्तु हटाकर घटाव सिखाएँ।","classes":{"1":"5−2; 6−1।","2":"18−4; 25−9।","3":"76−24; 95−38; 120−45।","4":"503−178; 700−265।","5":"3,000−1,475; 5,206−2,789।"},"other":"हिंदी: 5 मात्रा वाले शब्द। English: 5 आसान शब्द पढ़ो। EVS: पानी बचाने के 2 तरीके।"},{"day":5,"title":"पहाड़े और समूह","tip":"बराबर समूह बनाकर गुणा का अर्थ समझाएँ।","classes":{"1":"2-2 करके 20 तक गिनो; 3 समूह में 2-2 वस्तुएँ।","2":"2 और 5 का पहाड़ा; 3 समूह में 4-4।","3":"3,4,5 के पहाड़े; 6×4।","4":"6 से 9 के पहाड़े; 24×3।","5":"11,12 के पहाड़े; 125×6; 48×12।"},"other":"हिंदी: 5 व्यक्ति/स्थान/वस्तु के नाम। English: 5 naming words। EVS: परिवार के सदस्यों के काम।"},{"day":6,"title":"साप्ताहिक टेस्ट 1","tip":"दिन 1–5 की जाँच। टेस्ट के बाद प्रत्येक बच्चे को एक मजबूत पक्ष और एक अभ्यास बिंदु बताएँ।","classes":{"1":"1–20 लिखो; 3+2; 5−1; अपना नाम।","2":"1–50; 17+8; 25−9; 3 स्वर।","3":"145+23; 86−39; 4 का पहाड़ा; संज्ञा का उदाहरण।","4":"345+276; 600−248; 7×8; 3 संज्ञा।","5":"2,456+1,789; 4,000−2,675; 12×8; संज्ञा के उदाहरण।"},"other":"मौखिक पठन: प्रत्येक बच्चे से 2 पंक्तियाँ पढ़वाएँ। रविवार टेस्ट 25 अंकों का रखें।"},{"day":7,"title":"स्थानीय मान","tip":"अबेकस/स्थान-मूल्य चार्ट दिखाएँ; संख्या को तोड़कर लिखवाएँ।","classes":{"1":"12 में कितनी दहाई और इकाई?","2":"47 = __ दहाई + __ इकाई।","3":"352 का विस्तारित रूप; 246 में 4 का स्थानीय मान।","4":"5,306 का विस्तारित रूप; 7,241 में 7 का स्थानीय मान।","5":"48,205 का विस्तारित रूप; 36,719 में 6 का स्थानीय मान।"},"other":"हिंदी: 5 लिंग-जोड़े। English: a/an भरें—__ apple, __ cat, __ egg। EVS: घर/स्कूल के नियम।"},{"day":8,"title":"तुलना और क्रम","tip":"संख्या कार्ड से >, <, = का अर्थ समझाएँ।","classes":{"1":"2,5,1 को छोटे से बड़े क्रम में। 4 __ 7।","2":"15,9,21 आरोही क्रम; 18 __ 18।","3":"245,425,254 आरोही क्रम; 509 __ 590।","4":"2,345;2,435;2,354 अवरोही क्रम।","5":"45,670;45,076;46,057 आरोही क्रम।"},"other":"हिंदी: 5 एकवचन-बहुवचन। English: I am/You are/He is। EVS: स्वच्छता के 3 नियम।"},{"day":9,"title":"जोड़ के शब्द-प्रश्न","tip":"‘दिया’, ‘पूछा’ और कौन-सी क्रिया करनी है—यह पहचानना सिखाएँ।","classes":{"1":"3 लाल + 2 नीली पेंसिल कितनी?","2":"24 कंचे + 13 कंचे कितने?","3":"125 किताबें थीं, 76 आईं; कुल?","4":"बस में 245 और 178 यात्री; कुल?","5":"1,245 लड़के और 1,378 लड़कियाँ; कुल?"},"other":"हिंदी: दिन/रात, बड़ा/छोटा के विलोम। English: big/small, hot/cold। EVS: यातायात के 2 नियम।"},{"day":10,"title":"घटाव के शब्द-प्रश्न","tip":"कहानी से शेष निकालना सिखाएँ।","classes":{"1":"8 गुब्बारे थे, 3 उड़ गए; कितने बचे?","2":"35 रुपये में से 12 खर्च; शेष?","3":"42 बच्चे, 7 अनुपस्थित; उपस्थित?","4":"850 कॉपियाँ, 375 बिकीं; शेष?","5":"5,000 बोरे, 2,685 भेजे; शेष?"},"other":"हिंदी: 3 विशेषण लिखो। English: This is a __ / That is a __। EVS: भोजन के स्रोत।"},{"day":11,"title":"गुणा अभ्यास","tip":"बार-बार जोड़ से गुणा तक ले जाएँ।","classes":{"1":"2+2+2 को गुणा की तरह बोलो।","2":"3×4; 5×2; 4 का पहाड़ा।","3":"23×4; 15×6; 7 का पहाड़ा।","4":"125×4; 36×12; 8 का पहाड़ा।","5":"234×7; 125×24; 9 और 11 के पहाड़े।"},"other":"हिंदी: 5 क्रिया शब्द। English: I have a pen / She has a bag। EVS: पौधे के भाग।"},{"day":12,"title":"साप्ताहिक टेस्ट 2","tip":"दिन 8–12 की जाँच; तरीका और उत्तर दोनों देखें।","classes":{"1":"17 में दहाई? 4+3; 8−2; एक विलोम।","2":"52 में दहाई/इकाई; 25+14; 30−8; 3×4।","3":"426 का विस्तारित रूप; 135+67; 90−48; 12×3।","4":"6,205 का विस्तारित रूप; 345+278; 700−356; 24×6।","5":"35,608 का विस्तारित रूप; 2,475+3,869; 6,000−2,785; 125×8।"},"other":"मौखिक: 5 शब्द पढ़ें और एक सरल वाक्य बोलें। रविवार टेस्ट 25 अंक।"},{"day":13,"title":"गुणा के शब्द-प्रश्न","tip":"कतार, पैकेट और समूह के उदाहरण लें।","classes":{"1":"2 प्लेट में 3-3 केले; कुल?","2":"4 डिब्बों में 5-5 पेंसिल; कुल?","3":"12 बच्चे की 4 पंक्तियाँ; कुल?","4":"₹25 की 6 कॉपियाँ; कुल मूल्य?","5":"125 km प्रतिदिन, 7 दिन में दूरी?"},"other":"हिंदी: ‘आँखों का तारा’ का अर्थ समझें। English: My name is __. I study in class __। EVS: पौधे को क्या चाहिए?"},{"day":14,"title":"भाग का परिचय","tip":"वस्तुएँ बराबर बाँटें; बड़े बच्चों को शेषफल समझाएँ।","classes":{"1":"6 टॉफी 2 बच्चों में बाँटो।","2":"12 वस्तुएँ 3 बच्चों में; 10÷2।","3":"24÷4; 35÷5।","4":"96÷8; 125÷5।","5":"864÷8; 1,248÷6; 53÷5 का भागफल-शेष।"},"other":"हिंदी: छोटा अनुच्छेद पढ़कर उत्तर। English: The sun is hot का अर्थ। EVS: दिन-रात पर चर्चा।"},{"day":15,"title":"भिन्न की शुरुआत","tip":"कागज़ मोड़कर आधा/चौथाई दिखाएँ; बराबर हिस्से पर ज़ोर दें।","classes":{"1":"एक आकृति के 2 बराबर भाग बनाकर आधा दिखाओ।","2":"एक वृत्त के 2 बराबर भाग बनाकर 1 रंगो।","3":"चित्र से 1/2 और 1/4 दिखाओ; कौन बड़ा?","4":"3/4 में अंश-हर बताओ; 1/2+1/2 का चित्र।","5":"1/2 = __/4; 1/4+2/4।"},"other":"हिंदी: 5 नए शब्द और अर्थ। English: What/Who/Where के अर्थ और प्रश्न। EVS: संतुलित भोजन।"},{"day":16,"title":"समय और कैलेंडर","tip":"घड़ी के मॉडल से समय पढ़ाएँ।","classes":{"1":"सप्ताह में कितने दिन? सुबह का चित्र।","2":"सप्ताह के 7 दिन; 3 बजे की घड़ी।","3":"1 घंटे में मिनट? 2:30 पढ़ो।","4":"2 घंटे 15 मिनट = कितने मिनट?","5":"3 घंटे 25 मिनट = मिनट; 7:50 से 8:30 तक अंतर।"},"other":"हिंदी: आज/कल/आने वाला कल से वाक्य। English: Yesterday/Today/Tomorrow। EVS: दिनचर्या के 4 काम।"},{"day":17,"title":"पैसे और मापन","tip":"नकली मुद्रा/स्केल/माप के चित्र से अभ्यास कराएँ।","classes":{"1":"₹5+₹2; पेंसिल लंबी या रबर?","2":"₹10+₹5+₹2; 1 मीटर में cm?","3":"₹50−₹18; 1 m = __ cm।","4":"₹125+₹75; 2 kg = __ g।","5":"₹500−₹278; 3 km = __ m।"},"other":"हिंदी: अनुच्छेद पढ़कर 2 उत्तर। English: छोटी कहानी पढ़कर पात्र का नाम। EVS: मापने के साधन।"},{"day":18,"title":"आकृतियाँ और पैटर्न","tip":"कक्षा की वस्तुओं में आकृतियाँ खोजें।","classes":{"1":"वृत्त/त्रिभुज बनाओ; ○△○△__।","2":"वर्ग, आयत, वृत्त; 2,4,2,4,__।","3":"आकृतियों की भुजाएँ; 5,10,15,__।","4":"6 cm × 3 cm आयत का परिमाप।","5":"5 cm भुजा वाले वर्ग का परिमाप और क्षेत्रफल।"},"other":"हिंदी: 5 पूर्ण वाक्य। English: in/on/under से 3 वाक्य। EVS: घर की 3 आकृतियाँ।"},{"day":19,"title":"साप्ताहिक टेस्ट 3","tip":"गुणा-भाग, भिन्न, समय, पैसे की जाँच।","classes":{"1":"6 वस्तुएँ 2 में बाँटो; आधे का चित्र; सप्ताह के दिन; ₹5+₹2।","2":"5×3; 12÷3; आधा रंगो; घंटे के मिनट।","3":"24×3; 35÷5; 1/2 या 1/4 बड़ा; ₹50−₹18।","4":"125×4; 96÷8; 3/4 में अंश/हर; 2 kg कितने g।","5":"234×8; 864÷6; 1/4+2/4; 3 घंटे 20 मिनट में मिनट।"},"other":"मौखिक पठन और गणितीय तरीका भी जाँचें। रविवार टेस्ट 25 अंक।"},{"day":20,"title":"मानसिक गणित","tip":"गति से अधिक सही सोच और तरीका समझाने पर ज़ोर दें।","classes":{"1":"2+2; 5+1; 8−3 मौखिक।","2":"20+10; 30−5; 2×5।","3":"25+25; 100−25; 5×6।","4":"99+1; 250−50; 12×5।","5":"125+75; 1,000−125; 25×4।"},"other":"हिंदी: चित्र देखकर कहानी बोलो। English: 5 परिचय वाक्य। EVS: स्वच्छ पर्यावरण के उपाय।"},{"day":21,"title":"रीजनिंग: क्रम और वर्गीकरण","tip":"हर उत्तर के साथ ‘क्यों?’ पूछें।","classes":{"1":"लाल, नीला, लाल, नीला, __।","2":"1,2,1,2,__; आम, केला, कुर्सी में अलग।","3":"2,4,6,8,__; गाय, कुत्ता, बिल्ली, गुलाब में अलग।","4":"5,10,15,20,__; 3,6,9,11 में अलग।","5":"3,6,12,24,__; 16,25,36,40 में अलग और कारण।"},"other":"हिंदी: 3 समानार्थी/विलोम। English: cat/dog/cow/rose में अलग शब्द और कारण। EVS: पालतू/जंगली जानवर।"},{"day":22,"title":"लेखन और अभिव्यक्ति","tip":"गलतियों में से एक सुधार चुनें; बच्चे को दोबारा लिखने दें।","classes":{"1":"परिवार का चित्र बनाकर 2 नाम लिखो।","2":"‘मेरा विद्यालय’ पर 3 वाक्य।","3":"‘मेरा प्रिय खेल’ पर 5 वाक्य।","4":"‘समय का महत्व’ पर 6–8 वाक्य।","5":"‘स्वच्छता का महत्व’ पर 8–10 वाक्य।"},"other":"English: My family/My school पर कक्षा अनुसार 2–5 वाक्य। EVS: विद्यालय साफ रखने के उपाय।"},{"day":23,"title":"पर्यावरण और विज्ञान","tip":"स्थानीय पेड़, खेत, तालाब, मौसम के उदाहरण लें।","classes":{"1":"3 फल और 3 जानवरों के नाम/चित्र।","2":"पौधे के 3 भाग लिखो/दिखाओ।","3":"जीवित और निर्जीव की 3-3 चीजें।","4":"जल के 3 उपयोग और बचाने के 3 उपाय।","5":"सरल खाद्य श्रृंखला और स्वच्छ ऊर्जा का उदाहरण।"},"other":"हिंदी: पेड़ पर 3–5 वाक्य। English: 5 nature words। GK: देश, राजधानी, ध्वज के रंग।"},{"day":24,"title":"भारत और नागरिक व्यवहार","tip":"मानचित्र/चित्र के साथ चर्चा; विनम्र भाषा का अभ्यास।","classes":{"1":"अपने देश और गाँव/शहर का नाम।","2":"भारत की राजधानी और राज्य का नाम।","3":"उत्तर प्रदेश की राजधानी; ध्वज के रंग।","4":"राष्ट्रीय पशु, पक्षी और फूल।","5":"भारत के 3 पड़ोसी देश और UP के 3 शहर।"},"other":"English: Please/Thank you/Sorry/Excuse me। हिंदी: विनम्र भाषा के 3 उदाहरण।"},{"day":25,"title":"मिश्रित अभ्यास","tip":"पिछले सप्ताह की अवधारणाएँ मिलाकर हल करवाएँ।","classes":{"1":"4+3; 9−2; 1–30 गिनती; 2 फल।","2":"25+17; 40−16; 3×4; सप्ताह के दिन।","3":"125+76; 200−89; 12×4; 24÷6।","4":"456+289; 900−475; 25×4; 144÷12।","5":"2,345+1,876; 5,000−2,765; 125×16; 936÷8।"},"other":"हिंदी/English में 5 वाक्य पढ़कर 2 प्रश्नों के उत्तर। GK के 5 मौखिक प्रश्न।"},{"day":26,"title":"साप्ताहिक टेस्ट 4","tip":"रीजनिंग, लेखन, EVS और गणित की जाँच।","classes":{"1":"○△○△__; 5+4; 3 फल; अपना नाम।","2":"2,4,6,__ ; 35−17; पौधे के भाग; 3 वाक्य।","3":"2,4,6,8,__ ; 125+76; जीवित/निर्जीव; 5 वाक्य।","4":"5,10,15,__ ; 456−178; जल बचाने के उपाय; 6 वाक्य।","5":"3,6,12,24,__ ; 2,345−1,789; खाद्य श्रृंखला; अनुच्छेद।"},"other":"टेस्ट के बाद प्रत्येक बच्चे की सीखने की कमी लिखें। रविवार टेस्ट 25 अंक।"},{"day":27,"title":"कमज़ोर बिंदु सुधार","tip":"टेस्ट के आधार पर पढ़ना, गणित और लेखन के छोटे समूह बनाएँ।","classes":{"1":"जिन 3 अक्षरों/संख्याओं में कठिनाई है, उनका अभ्यास।","2":"गलत हुए 5 जोड़/घटाव चित्र/वस्तु से।","3":"गलत हुए 5 गणित प्रश्न और 5 शब्द।","4":"गलत हुए 5 सवालों का पूरा तरीका लिखो।","5":"कमज़ोर अध्याय से 5 नए सवाल और हल का तरीका समझाओ।"},"other":"हर बच्चे का व्यक्तिगत लक्ष्य लिखें: ‘इस सप्ताह मैं ______ बेहतर करूँगा।’"},{"day":28,"title":"मौखिक प्रस्तुति","tip":"बच्चे से बोर्ड पर एक सवाल हल करवाएँ और तरीका बुलवाएँ।","classes":{"1":"1–50 गिनती; 3+4।","2":"2 और 5 के पहाड़े; 14+8।","3":"5 का पहाड़ा; 36÷4।","4":"8 का पहाड़ा; 125×3।","5":"12 का पहाड़ा; 864÷8।"},"other":"हिंदी में कहानी सुनाएँ; English में 30–60 सेकंड परिचय; EVS विषय समझाएँ।"},{"day":29,"title":"अंतिम अभ्यास","tip":"परीक्षा जैसा अभ्यास और समय प्रबंधन।","classes":{"1":"5 जोड़/घटाव; 5 अक्षर; 5 शब्द।","2":"5 जोड़/घटाव; 2 पहाड़े; 5 English शब्द।","3":"चारों संक्रियाओं के 2-2 सवाल; 5 वाक्य।","4":"चारों संक्रियाओं के 2-2 सवाल; भिन्न/समय; अनुच्छेद।","5":"चारों संक्रियाओं के 2-2 सवाल; भिन्न/मापन; लेखन।"},"other":"सभी विषय दोहराएँ। बच्चे को शांत मन से टेस्ट देने के लिए प्रोत्साहित करें।"},{"day":30,"title":"अंतिम मूल्यांकन","tip":"दिन 1 के समान स्तर पर जाँचें और व्यक्तिगत प्रगति रिपोर्ट दें।","classes":{"1":"1–50 गिनती; 8+5; 12−4; 3 शब्द पढ़ो।","2":"45+28; 60−27; 5×4; 3 वाक्य पढ़ो।","3":"245+178; 300−146; 24×3; 36÷6।","4":"1,245+876; 2,000−785; 125×6; 144÷12।","5":"3,456+2,789; 5,000−2,675; 234×12; 1,248÷6।"},"other":"हिंदी/English पठन और 1 मिनट बोलने की जाँच करें। अभिभावक को 2 खूबियाँ और 1 अगला लक्ष्य बताएँ। रविवार टेस्ट और प्रगति रिकॉर्ड टेस्ट दिन 7, 14, 21 और 28 पर लें। दिन 30 पर अंतिम मूल्यांकन करें। संबंधित दिन की वर्कशीट में टेस्ट प्रश्न दिए गए हैं। प्रगति रजिस्टर अभिभावक के लिए संदेश प्रिय अभिभावक, बच्चे की प्रगति नियमित अभ्यास, पढ़ने की आदत और सकारात्मक प्रोत्साहन से बनती है। कृपया रोज़ 10–15 मिनट बच्चे को पढ़ने/गिनती का अभ्यास करने दें। बच्चे की तुलना किसी दूसरे बच्चे से न करें; उसकी अपनी प्रगति पर ध्यान दें। शिक्षक के लिए ध्यान रखने योग्य बातें कक्षा 1–2 में मौखिक उत्तर, चित्र और वस्तुओं से समझ को भी मान्यता दें। कक्षा 3–5 में उत्तर के साथ तरीका/कारण भी पूछें। किसी बच्चे को ‘कमज़ोर’ कहकर न पुकारें; अभ्यास समूह बदलते रहें। जो पाठ पूरा न हो, अगले दिन 5 मिनट दोहराएँ। यह फाउंडेशन सामग्री है; स्कूल की वर्तमान NCERT/UP Board पाठ्यपुस्तक और शिक्षक के पाठ्यक्रम से मिलाकर चलाएँ।"}];
+let readingAdminDays=[];
+let readingProgress={};
+let readingCurrentClass='1';
+const readingClassNum=value=>{const m=String(value??'').match(/[1-5]/);return m?m[0]:'';};
+const readingEsc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function readingCanEdit(){return isSuperAdmin||isAdminSession||!!currentTeacher;}
+function readingClassAllowed(cls){if(isSuperAdmin||isAdminSession)return true;if(currentTeacher)return readingClassNum(currentTeacher.assignedClass)===String(cls);if(currentStudent)return readingClassNum(currentStudent.cls)===String(cls);return false;}
+async function readingLoad(cls){
+ cls=String(cls); if(!readingClassAllowed(cls))throw new Error('इस कक्षा का सिलेबस देखने की अनुमति नहीं है।');
+ const syllabusRef=doc(db,'readingSyllabus','class_'+cls);
+ const snap=await getDoc(syllabusRef);
+ let days= snap.exists()&&Array.isArray(snap.data().days)?snap.data().days:READING_DEFAULT_DAYS;
+ const progSnap=await getDoc(doc(db,'readingSyllabusProgress','class_'+cls));
+ const completed=progSnap.exists()&&Array.isArray(progSnap.data().completedDays)?progSnap.data().completedDays.map(Number):[];
+ return {days,completed};
+}
+function readingRender(target,days,completed,search='',editable=false,cls='1'){
+ const box=$(target);if(!box)return;
+ const q=String(search||'').trim().toLowerCase();
+ const filtered=days.filter(d=>[d.day,d.title,d.tip,d.other,...Object.values(d.classes||{})].join(' ').toLowerCase().includes(q));
+ const doneCount=days.filter(d=>completed.includes(Number(d.day))).length;
+ box.innerHTML=`<div class="reading-progress">${doneCount}/${days.length} दिन पूरे • ${Math.round(doneCount/(days.length||1)*100)}% प्रगति</div>`+filtered.map(d=>{
+  const checked=completed.includes(Number(d.day));
+  const clsTask=(d.classes||{})[cls]||'इस दिन के विषय के अनुसार कक्षा-स्तर का अभ्यास करवाएँ।';
+  const dayHtml=`<article class="reading-day"><h4>दिन ${readingEsc(d.day)}: ${readingEsc(d.title)}</h4><p><b>कक्षा ${readingEsc(cls)} गणित/मुख्य अभ्यास:</b> ${readingEsc(clsTask)}</p><p><b>शिक्षक निर्देश:</b> ${readingEsc(d.tip)}</p><p><b>हिंदी, English, EVS/GK/Reasoning:</b> ${readingEsc(d.other)}</p>${editable?`<div class="reading-edit-fields"><label>दिन का शीर्षक<input class="reading-edit" data-reading-title="${d.day}" value="${readingEsc(d.title||'')}"></label><label>कक्षा ${readingEsc(cls)} का अभ्यास<textarea class="reading-edit" data-reading-class="${d.day}">${readingEsc(clsTask)}</textarea></label><label>शिक्षक निर्देश<textarea class="reading-edit" data-reading-tip="${d.day}">${readingEsc(d.tip||'')}</textarea></label><label>हिंदी, English, EVS/GK/Reasoning<textarea class="reading-edit" data-reading-other="${d.day}">${readingEsc(d.other||'')}</textarea></label></div>`:''}<label class="reading-done"><input type="checkbox" data-reading-done="${d.day}" ${checked?'checked':''} ${editable?'':'disabled'}><span>${checked?'<strong>✓ पूरा हुआ</strong>':'पूरा नहीं हुआ'}</span></label></article>`;
+  return dayHtml;
+ }).join('')||'<p>इस खोज से कोई सिलेबस नहीं मिला।</p>';
+}
+async function readingSaveProgress(cls,day,checked){
+ const ref=doc(db,'readingSyllabusProgress','class_'+cls);
+ const snap=await getDoc(ref);let arr=snap.exists()&&Array.isArray(snap.data().completedDays)?snap.data().completedDays.map(Number):[];
+ arr=checked?[...new Set([...arr,Number(day)])]:arr.filter(x=>x!==Number(day));
+ await setDoc(ref,{classNo:Number(cls),completedDays:arr,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true});
+ return arr;
+}
+async function readingInitAdmin(){
+ const cls=$('readingAdminClass').value;readingCurrentClass=cls;
+ const box=$('readingAdminList');box.textContent='सिलेबस लोड हो रहा है...';
+ try{
+  // Admin first login seeds all five class documents so student/teacher reads are available.
+  for(let n=1;n<=5;n++){
+   const syllabusRef=doc(db,'readingSyllabus','class_'+n);
+   const syllabusSnap=await getDoc(syllabusRef);
+   if(!syllabusSnap.exists())await setDoc(syllabusRef,{classNo:n,days:READING_DEFAULT_DAYS,updatedAt:serverTimestamp(),updatedBy:currentUser.uid});
+   const progressRef=doc(db,'readingSyllabusProgress','class_'+n);
+   const progressSnap=await getDoc(progressRef);
+   if(!progressSnap.exists())await setDoc(progressRef,{classNo:n,completedDays:[],updatedAt:serverTimestamp(),updatedBy:currentUser.uid});
+  }
+  const data=await readingLoad(cls);readingAdminDays=data.days;readingProgress=data.completed;readingRender('readingAdminList',readingAdminDays,readingProgress,$('readingAdminSearch').value,true,cls);
+ }catch(e){box.textContent='सिलेबस लोड नहीं हुआ: '+e.message;}
+}
+async function readingInitTeacher(){
+ const cls=readingClassNum(currentTeacher?.assignedClass);const box=$('readingTeacherList');
+ if(!cls){box.textContent='Teacher प्रोफाइल में assignedClass सही तरीके से सेट नहीं है।';return;}
+ box.textContent='सिलेबस लोड हो रहा है...';
+ try{const data=await readingLoad(cls);readingProgress=data.completed;readingRender('readingTeacherList',data.days,data.completed,$('readingTeacherSearch').value,true,cls);}
+ catch(e){box.textContent='सिलेबस लोड नहीं हुआ: '+e.message;}
+}
+async function readingInitStudent(){
+ const cls=readingClassNum(currentStudent?.cls);const box=$('readingStudentList');
+ if(!cls){box.textContent='आपकी Student प्रोफाइल में कक्षा सही तरीके से दर्ज नहीं है।';return;}
+ box.textContent='सिलेबस लोड हो रहा है...';
+ try{const data=await readingLoad(cls);readingRender('readingStudentList',data.days,data.completed,$('readingStudentSearch').value,false,cls);}
+ catch(e){box.textContent='सिलेबस लोड नहीं हुआ: '+e.message;}
+}
+$('readingAdminClass')?.addEventListener('change',readingInitAdmin);
+$('readingAdminSearch')?.addEventListener('input',()=>readingRender('readingAdminList',readingAdminDays,readingProgress,$('readingAdminSearch').value,true,readingCurrentClass));
+$('readingTeacherSearch')?.addEventListener('input',readingInitTeacher);
+$('readingStudentSearch')?.addEventListener('input',readingInitStudent);
+$('readingTeacherList')?.addEventListener('change',async e=>{const cb=e.target.closest('[data-reading-done]');if(!cb)return;const cls=readingClassNum(currentTeacher?.assignedClass);cb.disabled=true;try{readingProgress=await readingSaveProgress(cls,cb.dataset.readingDone,cb.checked);await readingInitTeacher();$('readingTeacherMsg').textContent='प्रगति Firebase में सेव हो गई।';}catch(err){cb.checked=!cb.checked;$('readingTeacherMsg').textContent='सेव नहीं हुआ: '+err.message;}finally{cb.disabled=false;}});
+$('readingAdminList')?.addEventListener('change',async e=>{const cb=e.target.closest('[data-reading-done]');if(!cb)return;const cls=$('readingAdminClass').value;cb.disabled=true;try{readingProgress=await readingSaveProgress(cls,cb.dataset.readingDone,cb.checked);await readingInitAdmin();$('readingAdminMsg').textContent='पूरा होने की स्थिति सेव हो गई।';}catch(err){cb.checked=!cb.checked;$('readingAdminMsg').textContent='सेव नहीं हुआ: '+err.message;}finally{cb.disabled=false;}});
+$('readingAdminSave')?.addEventListener('click',async()=>{if(!(isSuperAdmin||isAdminSession))return;const cls=$('readingAdminClass').value;try{const updated=readingAdminDays.map(d=>({...d,title:$(`[data-reading-title="${d.day}"]`)?.value??d.title,classes:{...(d.classes||{}),[cls]:$(`[data-reading-class="${d.day}"]`)?.value??(d.classes||{})[cls]},tip:$(`[data-reading-tip="${d.day}"]`)?.value??d.tip,other:$(`[data-reading-other="${d.day}"]`)?.value??d.other}));await setDoc(doc(db,'readingSyllabus','class_'+cls),{classNo:Number(cls),days:updated,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true});readingAdminDays=updated;await readingInitAdmin();$('readingAdminMsg').textContent='सिलेबस Firebase में सेव हो गया।';}catch(e){$('readingAdminMsg').textContent='सिलेबस सेव नहीं हुआ: '+e.message;}});
+
 
 /* Public header posters are visible before login too. */
 loadHeaderAds();
