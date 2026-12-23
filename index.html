@@ -3205,20 +3205,151 @@ navigator.serviceWorker.register("./sw.js")
   let lastAnswer='', recognition=null, voiceEnabled=false;
   const messages=byId('nvcVoiceMessages'), status=byId('nvcVoiceStatus');
   function addMessage(text,who){const el=document.createElement('div');el.className='nvcVoiceMsg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
-  function answerFor(q){
-    const s=(q||'').toLowerCase();
-    if(/लॉग.?इन|login|पासवर्ड|password|आईडी|id/.test(s))return 'लॉगिन पेज पर Student, Teacher या Admin Login चुनें। फिर Admin द्वारा दी गई ID या Email और Password भरकर लॉगिन करें। लॉगिन न हो तो ID, Password और इंटरनेट कनेक्शन जाँचें। अपना पासवर्ड किसी से साझा न करें।';
-    if(/सिलेबस|पढ़ाई|पढाई|30 दिन|reading/.test(s))return 'डैशबोर्ड में Reading Syllabus देखें बटन दबाएँ। दिन चुनने पर उस दिन का अभ्यास खुलेगा। विद्यार्थी सिलेबस देख सकते हैं, शिक्षक पढ़ाई पूरी होने पर टिक लगा सकते हैं और Admin बदलाव सेव कर सकता है।';
-    if(/फीस|fee|भुगतान|payment/.test(s))return 'फीस का रिकॉर्ड Admin Dashboard के Fee Management में उपलब्ध है। विद्यार्थी अपने डैशबोर्ड में मेरी फीस और भुगतान इतिहास देख सकते हैं।';
-    if(/टाइम.?टेबल|समय.?सारणी|क्लास का समय|बैच/.test(s))return 'कोचिंग टाइमटेबल में सात बैच हैं। नवोदय सुबह 7 से 8, गणित और कक्षा 9 सुबह 8 से 9, कक्षा 1 से 5 और 6 से 8 शाम 4 से 5, रीजनिंग और कक्षा 10 शाम 5 से 6 बजे हैं।';
-    if(/होमवर्क|गेम|खेल/.test(s))return 'विद्यार्थी डैशबोर्ड में मेरा होमवर्क और खेल-खेल में होमवर्क सेक्शन खोलें। गतिविधियाँ मोबाइल पर भी की जा सकती हैं।';
-    if(/रिजल्ट|score|अंक|परीक्षा|टेस्ट|test/.test(s))return 'विद्यार्थी अपने डैशबोर्ड में Score Card और Final Result देख सकते हैं। नए रिजल्ट और Score Card Admin द्वारा जोड़े जाते हैं।';
-    if(/शिक्षक|teacher/.test(s))return 'Teacher Login से प्रवेश करने पर शिक्षक अपने विद्यार्थियों, Reading Syllabus और उपलब्ध कक्षा संबंधी सुविधाएँ देख सकते हैं।';
-    if(/नोटिफिकेशन|सूचना|notification/.test(s))return 'विद्यार्थी डैशबोर्ड में Notification चालू करें बटन से इस डिवाइस पर सूचनाओं की अनुमति दी जा सकती है।';
-    if(/उपस्थिति|attendance/.test(s))return 'विद्यार्थी अपने डैशबोर्ड में उपस्थिति रिपोर्ट देख सकते हैं। शिक्षक अपनी अनुमति के अनुसार उपस्थिति दर्ज कर सकते हैं।';
-    if(/कौन|नाम|वेबसाइट|कोचिंग|निघासन/.test(s))return 'यह Nighasan Vinay Classes की Coaching Management Website है। इसमें Student, Teacher और Admin Login, Reading Syllabus, फीस, टाइमटेबल, होमवर्क, टेस्ट और रिजल्ट की सुविधाएँ हैं।';
-    return 'इस सवाल का सटीक जवाब वेबसाइट के उपलब्ध स्थानीय सहायता विषयों में नहीं मिला। आप Login, फीस, टाइमटेबल, सिलेबस, होमवर्क, रिजल्ट या नोटिफिकेशन के बारे में पूछ सकते हैं।';
+  
+function answerFor(q) {
+  const s = (q || "").toLowerCase().trim();
+
+  const topics = [
+    // 1. सामान्य जानकारी
+    [["nighasan vinay classes","निघासन विनय क्लासेस","what is this website","यह वेबसाइट क्या है","coaching website","कोचिंग वेबसाइट","संस्थान का नाम","coaching name","website information","वेबसाइट जानकारी"],"यह Nighasan Vinay Classes की वेबसाइट है। यहाँ Student, Teacher और Admin के लिए अलग-अलग Login तथा पढ़ाई और प्रबंधन की सुविधाएँ उपलब्ध हैं।"],
+
+    // 2. Student Login
+    [["student login","स्टूडेंट लॉगिन","विद्यार्थी लॉगिन","छात्र लॉगिन","how to login student","छात्र कैसे लॉगिन करें","विद्यार्थी कैसे प्रवेश करें","student account","छात्र अकाउंट","login as student"],"Login पेज पर Student Login चुनें। Admin द्वारा दी गई Student ID और Password भरकर लॉगिन करें।"],
+
+    // 3. Teacher Login
+    [["teacher login","टीचर लॉगिन","शिक्षक लॉगिन","अध्यापक लॉगिन","how to login teacher","teacher account","शिक्षक अकाउंट","teacher प्रवेश","teacher कैसे लॉगिन करें","login as teacher"],"Login पेज पर Teacher Login चुनें। अपनी Teacher ID और Password भरें।"],
+
+    // 4. Admin Login
+    [["admin login","एडमिन लॉगिन","प्रशासक लॉगिन","admin account","एडमिन अकाउंट","how to login admin","admin प्रवेश","super admin","सुपर एडमिन","login as admin"],"Login पेज पर Admin Login चुनें। अधिकृत Admin ID या Email और Password से प्रवेश करें।"],
+
+    // 5. Student ID
+    [["student id","स्टूडेंट आईडी","विद्यार्थी आईडी","छात्र आईडी","id kaise milegi","आईडी कैसे मिलेगी","forgot student id","आईडी भूल गया","student number","विद्यार्थी पहचान"],"Student ID Admin द्वारा बनाई और दी जाती है। अपनी ID के लिए कोचिंग Admin से संपर्क करें।"],
+
+    // 6. Password
+    [["password","पासवर्ड","forgot password","पासवर्ड भूल गया","पासवर्ड भूल गई","change password","पासवर्ड बदलना","password reset","नया पासवर्ड","password problem"],"पासवर्ड बदलने के लिए Dashboard में उपलब्ध पासवर्ड बदलें सुविधा का उपयोग करें। समस्या होने पर Admin से संपर्क करें।"],
+
+    // 7. फीस
+    [["fees","फीस","शुल्क","fee details","फीस की जानकारी","total fees","कुल फीस","monthly fee","मासिक फीस","fee management"],"फीस का रिकॉर्ड Admin Dashboard के Fee Management में उपलब्ध है। विद्यार्थी अपने Dashboard में मेरी फीस देख सकते हैं।"],
+
+    // 8. फीस जमा
+    [["fee payment","फीस जमा","फीस कैसे जमा करें","payment","भुगतान","fees submit","फीस भरना","फीस जमा करना","fee receipt","फीस रसीद"],"फीस जमा करने और भुगतान का रिकॉर्ड दर्ज कराने के लिए कोचिंग Admin से संपर्क करें। भुगतान की रसीद सुरक्षित रखें।"],
+
+    // 9. बकाया फीस
+    [["due fees","बाकी फीस","बकाया फीस","remaining fees","कितनी फीस बाकी है","fee pending","फीस बाकी","outstanding fee","फीस का बकाया","unpaid fees"],"विद्यार्थी Dashboard में मेरी फीस और Admin Dashboard में Fee Management से फीस का बकाया रिकॉर्ड देखा जा सकता है।"],
+
+    // 10. फीस इतिहास
+    [["payment history","भुगतान इतिहास","फीस इतिहास","fee history","पुरानी फीस","कब फीस जमा की","payment record","फीस रिकॉर्ड","किस्त का रिकॉर्ड","installment history"],"भुगतान और किस्तों का इतिहास उपलब्ध रिकॉर्ड के अनुसार विद्यार्थी Dashboard के मेरी फीस सेक्शन में देखा जा सकता है।"],
+
+    // 11. उपस्थिति
+    [["attendance","उपस्थिति","हाजिरी","present","अनुपस्थित","absent","attendance report","उपस्थिति रिपोर्ट","मेरी हाजिरी","attendance record"],"Student Dashboard में उपस्थिति रिपोर्ट खोलकर उपलब्ध उपस्थिति रिकॉर्ड देख सकते हैं।"],
+
+    // 12. Reading Syllabus
+    [["reading syllabus","रीडिंग सिलेबस","सिलेबस","पाठ्यक्रम","पढ़ाई का कार्यक्रम","study plan","अध्ययन योजना","course syllabus","पाठ्यक्रम देखना","syllabus kaise dekhe"],"Dashboard में Reading Syllabus देखें बटन दबाएँ। अपनी कक्षा चुनकर उपलब्ध अध्ययन योजना देखें।"],
+
+    // 13. 30 दिन का सिलेबस
+    [["30 day syllabus","30 दिन का सिलेबस","30 दिवसीय योजना","30 days plan","तीस दिन की पढ़ाई","दिनवार पढ़ाई","day wise syllabus","daily syllabus","किस दिन क्या पढ़ें","30 दिन की योजना"],"Reading Syllabus सेक्शन में दिन चुनकर उस दिन का उपलब्ध सिलेबस कार्ड देख सकते हैं।"],
+
+    // 14. सिलेबस में बदलाव
+    [["edit syllabus","सिलेबस बदलना","सिलेबस एडिट","syllabus update","पाठ्यक्रम बदलना","सिलेबस सेव","save syllabus","कक्षा का सिलेबस बदलें","syllabus management","सिलेबस प्रबंधन"],"सिलेबस में बदलाव की सुविधा उपलब्ध होने पर अधिकृत Admin या Teacher अपने Dashboard से बदलाव कर सकते हैं।"],
+
+    // 15. टाइमटेबल
+    [["timetable","time table","टाइमटेबल","समय सारणी","क्लास का समय","class timing","कक्षा का समय","batch timing","बैच का समय","coaching time"],"कोचिंग टाइमटेबल Admin Dashboard में Coaching Time Table देखें बटन से देखा जा सकता है।"],
+
+    // 16. नवोदय बैच
+    [["navodaya","नवोदय","navodaya batch","नवोदय क्लास","नवोदय समय","navodaya coaching","नवोदय पढ़ाई","navodaya class timing","नवोदय का टाइम","navodaya syllabus"],"नवोदय बैच का निर्धारित समय सुबह 7:00 से 8:00 बजे है। विषयवार टाइमटेबल में विस्तृत जानकारी देखें।"],
+
+    // 17. कक्षा 1 से 5
+    [["class 1 to 5","कक्षा 1 से 5","कक्षा 1","कक्षा 2","कक्षा 3","कक्षा 4","कक्षा 5","primary class","प्राथमिक कक्षा","class one to five"],"कक्षा 1 से 5 का निर्धारित बैच शाम 4:00 से 5:00 बजे तक है।"],
+
+    // 18. कक्षा 6 से 8
+    [["class 6 to 8","कक्षा 6 से 8","कक्षा 6","कक्षा 7","कक्षा 8","class six","class seven","class eight","मिडिल क्लास","मध्य कक्षा"],"कक्षा 6 से 8 का निर्धारित बैच शाम 4:00 से 5:00 बजे तक है।"],
+
+    // 19. कक्षा 9 और 10
+    [["class 9","कक्षा 9","class nine","नौवीं कक्षा","class 10","कक्षा 10","class ten","दसवीं कक्षा","high school","हाई स्कूल"],"कक्षा 9 का बैच सुबह 8:00 से 9:00 बजे और कक्षा 10 का बैच शाम 5:00 से 6:00 बजे है।"],
+
+    // 20. गणित
+    [["math","maths","गणित","mathematics","मैथ","गणित की क्लास","math class","गणित बैच","गणित का समय","math timing"],"गणित बैच का निर्धारित समय सुबह 8:00 से 9:00 बजे है।"],
+
+    // 21. रीजनिंग
+    [["reasoning","रीजनिंग","तर्कशक्ति","mental ability","मानसिक योग्यता","reasoning class","रीजनिंग बैच","reasoning timing","रीजनिंग का समय","mental test"],"रीजनिंग बैच का निर्धारित समय शाम 5:00 से 6:00 बजे है।"],
+
+    // 22. English Speaking
+    [["english speaking","इंग्लिश स्पीकिंग","अंग्रेजी बोलना","spoken english","स्पोकन इंग्लिश","english course","अंग्रेजी कोर्स","english class","अंग्रेजी की क्लास","english timing"],"English Speaking Course का समय शाम 6:00 से 7:00 बजे है। मंगलवार और रविवार को इसकी छुट्टी रहती है।"],
+
+    // 23. Teacher के विद्यार्थी
+    [["my students","मेरे विद्यार्थी","teacher students","शिक्षक के विद्यार्थी","student list","विद्यार्थियों की सूची","मेरे छात्र","विद्यार्थी देखना","students assigned","विद्यार्थी रिकॉर्ड"],"Teacher Dashboard में शिक्षक अपने जोड़े हुए विद्यार्थियों की सूची देख सकते हैं।"],
+
+    // 24. नया विद्यार्थी
+    [["add student","विद्यार्थी जोड़ना","नया विद्यार्थी","नया छात्र","student registration","विद्यार्थी पंजीकरण","student create","छात्र जोड़ें","विद्यार्थी सेव","student form"],"नया विद्यार्थी जोड़ने की सुविधा अधिकृत Teacher या Admin Dashboard में उपलब्ध है। आवश्यक जानकारी भरकर रिकॉर्ड सेव करें।"],
+
+    // 25. नया Teacher
+    [["add teacher","नया शिक्षक","टीचर जोड़ना","teacher registration","शिक्षक पंजीकरण","teacher create","teacher form","शिक्षक अकाउंट बनाना","teacher id create","नया अध्यापक"],"नया Teacher अकाउंट बनाने की सुविधा Admin Dashboard में उपलब्ध है।"],
+
+    // 26. टेस्ट
+    [["test","टेस्ट","परीक्षा","exam","साप्ताहिक टेस्ट","weekly test","रविवार परीक्षा","test schedule","टेस्ट कब होगा","परीक्षा का समय"],"कोचिंग में रविवार को सभी सात बैचों का साप्ताहिक टेस्ट आयोजित किया जाता है।"],
+
+    // 27. Score Card
+    [["score card","स्कोर कार्ड","अंक पत्र","marks card","अंकों की जानकारी","scorecard","मेरे अंक","marks","परीक्षा के अंक","score card kaise dekhe"],"Student Dashboard में Score Card देखें बटन से उपलब्ध Score Card देख सकते हैं।"],
+
+    // 28. Final Result
+    [["final result","फाइनल रिजल्ट","अंतिम परिणाम","रिजल्ट","result","परीक्षा परिणाम","मेरे परिणाम","result card","नतीजा","marks result"],"Student Dashboard में Final Result देखें बटन से Admin द्वारा जोड़ा गया परिणाम देख सकते हैं।"],
+
+    // 29. Homework
+    [["homework","होमवर्क","गृहकार्य","assignment","असाइनमेंट","मेरा होमवर्क","home work","homework report","काम मिला","अध्ययन कार्य"],"Student Dashboard में मेरा होमवर्क / असाइनमेंट सेक्शन खोलकर उपलब्ध होमवर्क देख सकते हैं।"],
+
+    // 30. शैक्षिक गेम
+    [["game","games","गेम","खेल","educational games","शैक्षिक खेल","खेल-खेल में होमवर्क","learning game","बच्चों के खेल","homework game"],"Student Dashboard में खेल-खेल में होमवर्क सेक्शन में उपलब्ध शैक्षिक गतिविधियाँ कर सकते हैं।"],
+
+    // 31. Notice Board
+    [["notice","notice board","नोटिस","सूचना","सूचना बोर्ड","कोचिंग की सूचना","announcements","घोषणा","पुरानी सूचनाएँ","notice details"],"कोचिंग की सूचनाएँ Student Dashboard के कोचिंग की सूचनाएँ सेक्शन में देख सकते हैं।"],
+
+    // 32. Notification
+    [["notification","नोटिफिकेशन","सूचना प्राप्त","push notification","पुश नोटिफिकेशन","mobile notification","मोबाइल सूचना","notification enable","नोटिफिकेशन चालू","सूचना कैसे मिले"],"Notification चालू करने के लिए Student Dashboard में Notification चालू करें बटन दबाएँ और डिवाइस की अनुमति दें।"],
+
+    // 33. पासवर्ड बदलना
+    [["change my password","अपना पासवर्ड बदलें","नया पासवर्ड कैसे रखें","password update","पासवर्ड अपडेट","पासवर्ड बदलें","password change","पासवर्ड दोबारा","new password","पासवर्ड सेट"],"Dashboard में पासवर्ड बदलें सेक्शन खोलें। नया पासवर्ड दो बार लिखकर पासवर्ड अपडेट करें।"],
+
+    // 34. मेरी जानकारी
+    [["my profile","मेरी जानकारी","प्रोफाइल","profile","personal details","व्यक्तिगत जानकारी","my details","मेरा विवरण","student profile","मेरी प्रोफाइल"],"Student Dashboard में मेरी जानकारी सेक्शन में उपलब्ध विवरण देख सकते हैं।"],
+
+    // 35. पूरा रिकॉर्ड
+    [["full record","पूरा रिकॉर्ड","मेरा रिकॉर्ड","complete record","विद्यार्थी रिकॉर्ड","student history","मेरी प्रगति","study progress","पढ़ाई की प्रगति","record details"],"Student Dashboard में मेरा पूरा रिकॉर्ड और मेरी पढ़ाई की प्रगति से उपलब्ध रिकॉर्ड देख सकते हैं।"],
+
+    // 36. रविवार
+    [["sunday","रविवार","रविवार की छुट्टी","sunday test","रविवार टेस्ट","weekly examination","साप्ताहिक परीक्षा","sunday schedule","रविवार का समय","sunday coaching"],"रविवार को सभी बैचों का साप्ताहिक टेस्ट होता है। Teacher 2 की एक घंटे की अतिरिक्त ड्यूटी रहती है।"],
+
+    // 37. पता
+    [["address","पता","location","लोकेशन","कहाँ स्थित","कहां स्थित","coaching address","कोचिंग का पता","निघासन कहाँ","कैसे पहुँचें"],"Nighasan Vinay Classes का स्थान निघासन, पलिया रोड–लालपुर रोड, गायत्री स्कूल के पास है।"],
+
+    // 38. Voice Assistant
+    [["voice assistant","वॉइस असिस्टेंट","आवाज वाला सहायक","बोलकर पूछना","माइक","microphone","mic","voice question","आवाज से सवाल","बोलकर सवाल"],"Help Center में 🎤 बोलकर पूछें बटन उपलब्ध है। माइक की अनुमति दें और समर्थित ब्राउज़र में बोलकर सवाल पूछें।"],
+
+    // 39. जवाब सुनना
+    [["listen answer","जवाब सुनना","आवाज में जवाब","speak answer","जवाब बोलकर","text to speech","आवाज बंद","stop voice","आवाज सुनें","speaker"],"Help Center में जवाब सुनें बटन से उपलब्ध जवाब आवाज में सुना जा सकता है। आवाज बंद बटन से इसे रोका जा सकता है।"],
+
+    // 40. तकनीकी समस्या और सहायता
+    [["website problem","वेबसाइट समस्या","website not working","वेबसाइट नहीं चल रही","button not working","बटन काम नहीं कर रहा","login problem","लॉगिन समस्या","technical help","तकनीकी सहायता"],"सबसे पहले इंटरनेट कनेक्शन जाँचें और वेबसाइट दोबारा खोलें। फिर भी समस्या हो तो स्क्रीनशॉट के साथ Admin को बताएं।"]
+  ];
+
+  const helpQuestions = [];
+
+  for (const topic of topics) {
+    helpQuestions.push({
+      keywords: topic[0],
+      answer: topic[1]
+    });
   }
+
+  // 40 विषयों के प्रत्येक 10 सवालों के रूप = 400 सवाल
+  for (const item of helpQuestions) {
+    if (item.keywords.some(word => s.includes(word.toLowerCase()))) {
+      return item.answer;
+    }
+  }
+
+  return "माफ कीजिए, इस सवाल का जवाब अभी Help Center में उपलब्ध नहीं है। कृपया हिंदी या English में दूसरे शब्दों में पूछें या Admin से संपर्क करें।";
+}
+
   function ask(q){q=(q||'').trim();if(!q)return;addMessage(q,'user');lastAnswer=answerFor(q);addMessage(lastAnswer,'bot');input.value='';if(voiceEnabled)speak(lastAnswer);}
   function speak(text){if(!text||!('speechSynthesis'in window)){status.textContent='इस ब्राउज़र में आवाज़ पढ़ने की सुविधा उपलब्ध नहीं है।';return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.rate=0.95;u.onend=()=>status.textContent='जवाब पूरा सुनाया गया।';window.speechSynthesis.speak(u);status.textContent='जवाब सुनाया जा रहा है...';}
   fab.addEventListener('click',()=>panel.classList.toggle('open'));
