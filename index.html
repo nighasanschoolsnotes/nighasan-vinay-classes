@@ -163,6 +163,23 @@ small{color:#64748b}
 .reading-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.reading-day{border:1px solid #dbe3ef;border-radius:10px;padding:12px;margin:10px 0;background:#fff}.reading-day h4{margin:0 0 8px;color:#1e3a8a}.reading-day p{margin:6px 0;line-height:1.55}.reading-done{display:flex;align-items:center;gap:9px;background:#f0fdf4;padding:9px;border-radius:8px;margin-top:9px}.reading-done input{width:22px;height:22px}.reading-done strong{color:#166534}.reading-edit{width:100%;min-height:64px;margin:5px 0}.reading-edit-fields{background:#f8fafc;padding:10px;border-radius:8px;margin-top:10px}.reading-progress{font-size:13px;color:#475569;margin:8px 0}@media(max-width:560px){.reading-controls{grid-template-columns:1fr}}
 .reading-view-card{max-width:850px;margin:0 auto}.reading-calendar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0}.reading-calendar button{min-height:58px;margin:0;padding:7px 3px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;font-size:14px}.reading-calendar button.reading-complete{background:#dcfce7;color:#166534;border-color:#86efac}.reading-calendar button.reading-selected{outline:3px solid #2563eb}.reading-day-card{border:2px solid #bfdbfe;border-radius:14px;padding:14px;margin:14px 0;background:#fff}.reading-day-card p{line-height:1.65}.reading-day-card .reading-done{display:flex;align-items:center;gap:9px;background:#f0fdf4;padding:10px;border-radius:9px}.reading-day-card .reading-done input{width:22px;height:22px;margin:0}.reading-day-card .reading-edit-fields{background:#f8fafc;padding:10px;border-radius:9px;margin-top:12px}.reading-day-card .reading-edit-fields input,.reading-day-card .reading-edit-fields textarea{width:100%}@media(max-width:420px){.reading-calendar{gap:5px}.reading-calendar button{min-height:52px;font-size:12px;padding:5px 1px}}
 </style>
+
+<style id="nvcAssistantStyles">
+#nvcAssistantWidget{position:fixed;right:12px;bottom:14px;z-index:99999;font-family:Arial,sans-serif}
+#nvcAssistantToggle{border:0;border-radius:999px;background:#123b8a;color:#fff;padding:12px 16px;font-weight:700;box-shadow:0 5px 18px #0004;cursor:pointer}
+#nvcAssistantPanel{display:none;position:absolute;right:0;bottom:58px;width:min( min(360px, calc(100vw - 24px)), 360px);max-height: min(70vh,560px);overflow:auto;background:#fff;color:#172554;border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 12px 35px #0004;padding:13px}
+#nvcAssistantPanel.open{display:block}
+#nvcAssistantPanel h3{margin:0 0 8px;font-size:17px}
+#nvcAssistantPanel p{font-size:13px;line-height:1.45;margin:6px 0}
+#nvcAssistantAnswer{background:#eff6ff;border-radius:10px;padding:10px;min-height:54px;max-height:190px;overflow:auto;white-space:pre-wrap;font-size:13px;line-height:1.5}
+#nvcAssistantQuestion{width:100%;min-height:62px;margin:8px 0;padding:9px;border:1px solid #cbd5e1;border-radius:9px;font:14px Arial;resize:vertical}
+.nvcAssistantActions{display:flex;gap:7px;flex-wrap:wrap}
+.nvcAssistantActions button{border:0;border-radius:8px;padding:9px 11px;background:#1d4ed8;color:#fff;font-weight:600;cursor:pointer}
+.nvcAssistantActions button.secondary{background:#e2e8f0;color:#172554}
+#nvcAssistantWidget button:focus-visible,#nvcAssistantQuestion:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media(max-width:480px){#nvcAssistantWidget{right:8px;bottom:9px}#nvcAssistantPanel{right:0}}
+</style>
+
 </head>
 <body>
 <header>
@@ -2338,6 +2355,101 @@ td:first-child{font-weight:bold;background:#eff6ff}
 <div class="footer"><p>धन्यवाद!</p><p>प्राधिकृत हस्ताक्षर: __________________</p></div>
 </div>
 <script>window.onload=()=>window.print();<\/script>
+
+<div id="nvcAssistantWidget" aria-live="polite">
+  <section id="nvcAssistantPanel" role="dialog" aria-label="वेबसाइट सहायक">
+    <h3>🎓 Nighasan Vinay Classes सहायक</h3>
+    <p>यह सहायक इसी पेज पर उपलब्ध जानकारी से मदद करता है। बातचीत केवल इस खुले पेज की मेमोरी में रहती है; Refresh करने पर मिट जाएगी।</p>
+    <div id="nvcAssistantAnswer">नमस्ते! आप वेबसाइट, Dashboard, फीस, Attendance, Result, Games या Reading Syllabus के बारे में पूछ सकते हैं।</div>
+    <textarea id="nvcAssistantQuestion" placeholder="अपना सवाल लिखें..."></textarea>
+    <div class="nvcAssistantActions">
+      <button type="button" id="nvcAssistantAsk">जवाब पूछें</button>
+      <button type="button" id="nvcVoiceRead">🔊 यह स्क्रीन सुनें</button>
+      <button type="button" id="nvcVoiceStop" class="secondary">आवाज़ बंद</button>
+      <button type="button" id="nvcAssistantClose" class="secondary">बंद करें</button>
+    </div>
+  </section>
+  <button type="button" id="nvcAssistantToggle" aria-expanded="false">🎓 सहायता / Voice</button>
+</div>
+
+
+<script id="nvcAssistantLogic">
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const panel = $("nvcAssistantPanel"), toggle = $("nvcAssistantToggle");
+  if(!panel || !toggle) return;
+  let voiceEnabled = false;
+  let lastSpoken = "";
+  const speak = (text) => {
+    if(!("speechSynthesis" in window)){ answer("इस ब्राउज़र में आवाज़ पढ़ने की सुविधा उपलब्ध नहीं है। Chrome में खोलकर प्रयास करें।"); return; }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(String(text).slice(0,5000));
+    utter.lang = "hi-IN"; utter.rate = 0.94; utter.pitch = 1;
+    window.speechSynthesis.speak(utter);
+  };
+  function answer(text){ $("nvcAssistantAnswer").textContent = text; }
+  function visibleText(){
+    const candidates = ["adminPanel","teacherPanel","studentPanel","readingSyllabusView"];
+    const active = candidates.map(id=>$(id)).find(el=>el && !el.classList.contains("hidden") && el.offsetParent!==null);
+    const root = active || document.body;
+    return (root.innerText || root.textContent || "").replace(/\s+/g," ").trim().slice(0,5000);
+  }
+  function readScreen(){
+    const txt = visibleText();
+    if(!txt){ answer("अभी पढ़ने के लिए कोई खुला Dashboard नहीं मिला।"); return; }
+    lastSpoken = txt;
+    speak("आपकी स्क्रीन पर यह जानकारी है। " + txt);
+    answer("वर्तमान स्क्रीन की जानकारी आवाज़ में पढ़ी जा रही है।");
+  }
+  function reply(question){
+    const q = question.toLowerCase().trim();
+    const screen = visibleText();
+    const siteText = (document.body.innerText || "").toLowerCase();
+    const rules = [
+      [/reading|syllabus|सिलेबस|पाठ्यक्रम/, "Reading Syllabus खोलने के लिए Dashboard पर 📅 Reading Syllabus देखें बटन दबाएँ। कैलेंडर में दिन चुनने पर उस दिन का पाठ खुलेगा। विद्यार्थी अपनी कक्षा देखता है और शिक्षक पढ़ाने के बाद पूरा होने का टिक लगा सकता है।"],
+      [/voice|आवाज|आवाज़|बोलकर|सुनना/, "सहायक में ‘यह स्क्रीन सुनें’ दबाएँ। ‘आवाज़ बंद’ से चलती आवाज़ रुक जाएगी। यह सुविधा आपके ब्राउज़र की Hindi speech voice पर निर्भर करती है।"],
+      [/login|लॉग.?इन|पासवर्ड|password|id/, "लॉगिन पेज पर Student, Teacher या Admin Login प्रकार चुनें। Email या ID और Password भरकर लॉगिन करें। Student ID और Teacher ID Admin द्वारा दी जाती है।"],
+      [/fee|फीस|भुगतान|रसीद|payment/, "Student Dashboard में ‘मेरी फीस’ और Admin Dashboard में ‘Fee Management’ उपलब्ध है। Admin जमा और बकाया फीस का रिकॉर्ड देख सकता है।"],
+      [/attendance|उपस्थिति|हाजिरी/, "Student Dashboard में ‘उपस्थिति रिपोर्ट’ और Teacher/Admin के Dashboard में उपलब्ध Attendance सुविधाएँ देखें।"],
+      [/result|रिजल्ट|score|अंक|परीक्षा|test|टेस्ट/, "Student Dashboard में ‘मेरे टेस्ट और रिजल्ट’, ‘Score Card देखें’ और ‘Final Result देखें’ विकल्प हैं। Admin Score Card और Final Result जोड़ सकता है।"],
+      [/game|खेल|homework|होमवर्क/, "Student Dashboard में ‘खेल-खेल में होमवर्क’ और गेम गतिविधियाँ उपलब्ध हैं।"],
+      [/notification|नोटिफिकेशन|सूचना/, "Student Dashboard में ‘Notification चालू करें’ से अनुमति दें। Admin Dashboard में Push Notification भेजने का विकल्प है।"],
+      [/teacher|शिक्षक/, "Teacher Login चुनकर अपनी ID और Password से प्रवेश करें। Teacher Dashboard में अपने विद्यार्थी और Assigned Class से जुड़ी सुविधाएँ दिखाई देती हैं।"],
+      [/admin|एडमिन/, "Admin Login चुनकर प्रवेश करें। उपलब्ध विकल्प आपके Admin permissions पर निर्भर करते हैं। Super Admin को अतिरिक्त प्रबंधन सुविधाएँ मिलती हैं।"],
+      [/time.?table|समय.?सारणी|टाइमटेबल|क्लास का समय/, "Admin Dashboard में ‘Coaching Time Table देखें’ बटन से सातों बैचों का समय, विषयवार टाइमटेबल और शिक्षक ड्यूटी प्लान देखा जा सकता है।"]
+    ];
+    const found = rules.find(([re])=>re.test(q));
+    if(found) return found[1];
+    if(q.includes("यहाँ") || q.includes("screen") || q.includes("स्क्रीन") || q.includes("क्या दिख")) {
+      return screen ? "इस समय खुले Dashboard पर यह जानकारी है: " + screen.slice(0,900) : "अभी कोई Dashboard खुला हुआ नहीं दिख रहा।";
+    }
+    if(q.length<3) return "कृपया अपना सवाल थोड़ा विस्तार से लिखें।";
+    return "इस वेबसाइट के उपलब्ध पेज में इस सवाल का स्पष्ट उत्तर नहीं मिला। मैं केवल वेबसाइट पर मौजूद जानकारी के आधार पर मदद करता हूँ; बाहर की जानकारी या सामान्य AI जवाब नहीं बनाता।";
+  }
+  toggle.addEventListener("click",()=>{
+    panel.classList.toggle("open");
+    toggle.setAttribute("aria-expanded",panel.classList.contains("open")?"true":"false");
+  });
+  $("nvcAssistantClose").addEventListener("click",()=>{panel.classList.remove("open");toggle.setAttribute("aria-expanded","false");});
+  $("nvcAssistantAsk").addEventListener("click",()=>{
+    const q=$("nvcAssistantQuestion").value;
+    const a=reply(q); answer(a); if(voiceEnabled) speak(a);
+  });
+  $("nvcAssistantQuestion").addEventListener("keydown",e=>{
+    if(e.key==="Enter" && !e.shiftKey){e.preventDefault();$("nvcAssistantAsk").click();}
+  });
+  $("nvcVoiceRead").addEventListener("click",()=>{voiceEnabled=true;readScreen();});
+  $("nvcVoiceStop").addEventListener("click",()=>{
+    voiceEnabled=false;
+    if("speechSynthesis" in window) window.speechSynthesis.cancel();
+    answer("आवाज़ बंद कर दी गई है।");
+  });
+  // Voice is deliberately user-initiated; no automatic microphone or recording.
+  window.addEventListener("pagehide",()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();});
+})();
+</script>
+
 </body></html>`;
 
 w.document.open();
