@@ -163,6 +163,26 @@ small{color:#64748b}
 .reading-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.reading-day{border:1px solid #dbe3ef;border-radius:10px;padding:12px;margin:10px 0;background:#fff}.reading-day h4{margin:0 0 8px;color:#1e3a8a}.reading-day p{margin:6px 0;line-height:1.55}.reading-done{display:flex;align-items:center;gap:9px;background:#f0fdf4;padding:9px;border-radius:8px;margin-top:9px}.reading-done input{width:22px;height:22px}.reading-done strong{color:#166534}.reading-edit{width:100%;min-height:64px;margin:5px 0}.reading-edit-fields{background:#f8fafc;padding:10px;border-radius:8px;margin-top:10px}.reading-progress{font-size:13px;color:#475569;margin:8px 0}@media(max-width:560px){.reading-controls{grid-template-columns:1fr}}
 .reading-view-card{max-width:850px;margin:0 auto}.reading-calendar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0}.reading-calendar button{min-height:58px;margin:0;padding:7px 3px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;font-size:14px}.reading-calendar button.reading-complete{background:#dcfce7;color:#166534;border-color:#86efac}.reading-calendar button.reading-selected{outline:3px solid #2563eb}.reading-day-card{border:2px solid #bfdbfe;border-radius:14px;padding:14px;margin:14px 0;background:#fff}.reading-day-card p{line-height:1.65}.reading-day-card .reading-done{display:flex;align-items:center;gap:9px;background:#f0fdf4;padding:10px;border-radius:9px}.reading-day-card .reading-done input{width:22px;height:22px;margin:0}.reading-day-card .reading-edit-fields{background:#f8fafc;padding:10px;border-radius:9px;margin-top:12px}.reading-day-card .reading-edit-fields input,.reading-day-card .reading-edit-fields textarea{width:100%}@media(max-width:420px){.reading-calendar{gap:5px}.reading-calendar button{min-height:52px;font-size:12px;padding:5px 1px}}
 </style>
+
+<style id="nvcVoiceAssistantStyles">
+#nvcVoiceFab{position:fixed;right:16px;bottom:92px;z-index:99990;border:0;border-radius:999px;background:#102a70;color:#fff;padding:13px 18px;font-weight:700;font-size:15px;box-shadow:0 5px 18px #0003}
+#nvcVoicePanel{position:fixed;right:12px;bottom:154px;z-index:99991;width:min(360px,calc(100vw - 24px));max-height:min(70vh,560px);display:none;flex-direction:column;background:#fff;border:2px solid #bfd8f5;border-radius:18px;box-shadow:0 8px 30px #0003;overflow:hidden;color:#172554}
+#nvcVoicePanel.open{display:flex}
+#nvcVoiceHead{background:#102a70;color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;font-weight:700}
+#nvcVoiceClose{border:0;background:transparent;color:#fff;font-size:23px;padding:0 5px}
+#nvcVoiceBody{padding:12px;overflow:auto}
+#nvcVoiceMessages{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.nvcVoiceMsg{padding:9px 11px;border-radius:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.nvcVoiceMsg.bot{background:#eef4ff;align-self:flex-start}
+.nvcVoiceMsg.user{background:#e9f9ef;align-self:flex-end}
+#nvcVoiceInput{width:100%;min-height:64px;border:1px solid #b8c4d6;border-radius:10px;padding:10px;font:inherit;resize:vertical}
+.nvcVoiceActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.nvcVoiceActions button{border:0;border-radius:9px;padding:10px 12px;background:#167b43;color:white;font-weight:700}
+.nvcVoiceActions button.secondary{background:#475569}
+#nvcVoiceStatus{font-size:12px;color:#475569;margin-top:8px}
+@media(max-width:480px){#nvcVoicePanel{right:8px;bottom:150px}#nvcVoiceFab{right:10px;bottom:88px}}
+</style>
+
 </head>
 <body>
 <header>
@@ -3138,7 +3158,7 @@ $('readingBackBtn').addEventListener('click',readingClose);
 $('readingAdminClass').addEventListener('change',()=>readingOpen('admin'));
 $('readingCalendar').addEventListener('click',e=>{const b=e.target.closest('[data-reading-day]');if(b)readingRenderDay(Number(b.dataset.readingDay));});
 $('readingDayCard').addEventListener('change',async e=>{const cb=e.target.closest('[data-reading-done]');if(!cb||!(readingActiveRole==='teacher'||readingActiveRole==='admin'))return;cb.disabled=true;try{readingProgress=await readingSaveProgress(readingActiveClass,cb.dataset.readingDone,cb.checked);readingRenderCalendar();readingRenderDay(Number(cb.dataset.readingDone));$('readingViewMsg').textContent=`कक्षा ${readingActiveClass} • ${readingProgress.length}/30 दिन पूरे • Firebase में सेव`; }catch(err){cb.checked=!cb.checked;$('readingViewMsg').textContent='सेव नहीं हुआ: '+err.message;}finally{cb.disabled=false;}});
-$('readingAdminSave').addEventListener('click',async()=>{if(readingActiveRole!=='admin'||!(isSuperAdmin||isAdminSession))return;const day=readingSelectedDay;try{const updated=readingActiveDays.map(d=>Number(d.day)!==day?d:({...d,title:$(`[data-reading-title="${day}"]`).value,classes:{...(d.classes||{}),[readingActiveClass]:$(`[data-reading-class="${day}"]`).value},tip:$(`[data-reading-tip="${day}"]`).value,other:$(`[data-reading-other="${day}"]`).value}));await setDoc(doc(db,'readingSyllabus','class_'+readingActiveClass),{classNo:Number(readingActiveClass),days:updated,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true});readingActiveDays=updated;readingRenderDay(day);$('readingViewMsg').textContent='सिलेबस Firebase में सेव हो गया।';}catch(e){$('readingViewMsg').textContent='सेव नहीं हुआ: '+e.message;}});
+$('readingAdminSave').addEventListener('click',async()=>{if(readingActiveRole!=='admin'||!(isSuperAdmin||isAdminSession))return;const day=readingSelectedDay;try{const editBox=$('readingDayCard');const getEditValue=(selector)=>{const el=editBox.querySelector(selector);if(!el)throw new Error('सिलेबस का एक इनपुट नहीं मिला। दिन को दोबारा खोलकर सेव करें।');return el.value;};const updated=readingActiveDays.map(d=>Number(d.day)!==day?d:({...d,title:getEditValue(`[data-reading-title="${day}"]`),classes:{...(d.classes||{}),[readingActiveClass]:getEditValue(`[data-reading-class="${day}"]`)},tip:getEditValue(`[data-reading-tip="${day}"]`),other:getEditValue(`[data-reading-other="${day}"]`)}));await setDoc(doc(db,'readingSyllabus','class_'+readingActiveClass),{classNo:Number(readingActiveClass),days:updated,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true});readingActiveDays=updated;readingRenderDay(day);$('readingViewMsg').textContent='सिलेबस Firebase में सेव हो गया।';}catch(e){$('readingViewMsg').textContent='सेव नहीं हुआ: '+e.message;}});
 
 /* Public header posters are visible before login too. */
 loadHeaderAds();
@@ -3153,5 +3173,68 @@ navigator.serviceWorker.register("./sw.js")
 </script>
 <script src="./branding.js" type="module"></script>
 <script src="./learning-games.js" type="module"></script>
+
+<button id="nvcVoiceFab" type="button" aria-label="वेबसाइट सहायता और Voice Assistant">🎙️ सहायता / Voice</button>
+<section id="nvcVoicePanel" aria-label="Nighasan Vinay Classes Assistant">
+  <div id="nvcVoiceHead"><span>🎙️ Nighasan Vinay Assistant</span><button id="nvcVoiceClose" type="button" aria-label="बंद करें">×</button></div>
+  <div id="nvcVoiceBody">
+    <div id="nvcVoiceMessages" aria-live="polite"><div class="nvcVoiceMsg bot">नमस्ते! वेबसाइट, लॉगिन, फीस, टाइमटेबल, सिलेबस और होमवर्क के बारे में पूछें। बोलकर पूछने के लिए माइक दबाएँ।</div></div>
+    <textarea id="nvcVoiceInput" placeholder="अपना सवाल यहाँ लिखें..."></textarea>
+    <div class="nvcVoiceActions">
+      <button id="nvcVoiceAsk" type="button">पूछें</button>
+      <button id="nvcVoiceMic" type="button">🎤 बोलकर पूछें</button>
+      <button id="nvcVoiceRead" type="button">🔊 जवाब सुनें</button>
+      <button id="nvcVoiceStop" class="secondary" type="button">आवाज़ बंद</button>
+    </div>
+    <div id="nvcVoiceStatus">यह सहायक इसी ब्राउज़र में काम करता है। बातचीत सेव नहीं होती।</div>
+  </div>
+</section>
+
+
+<script id="nvcVoiceAssistantScript">
+(function(){
+  'use strict';
+  const byId=id=>document.getElementById(id);
+  const panel=byId('nvcVoicePanel'), fab=byId('nvcVoiceFab'), input=byId('nvcVoiceInput');
+  if(!panel||!fab||!input)return;
+  let lastAnswer='', recognition=null;
+  const messages=byId('nvcVoiceMessages'), status=byId('nvcVoiceStatus');
+  function addMessage(text,who){const el=document.createElement('div');el.className='nvcVoiceMsg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
+  function answerFor(q){
+    const s=(q||'').toLowerCase();
+    if(/लॉग.?इन|login|पासवर्ड|password|आईडी|id/.test(s))return 'लॉगिन पेज पर Student, Teacher या Admin Login चुनें। फिर Admin द्वारा दी गई ID या Email और Password भरकर लॉगिन करें। लॉगिन न हो तो ID, Password और इंटरनेट कनेक्शन जाँचें। अपना पासवर्ड किसी से साझा न करें।';
+    if(/सिलेबस|पढ़ाई|पढाई|30 दिन|reading/.test(s))return 'डैशबोर्ड में Reading Syllabus देखें बटन दबाएँ। दिन चुनने पर उस दिन का अभ्यास खुलेगा। विद्यार्थी सिलेबस देख सकते हैं, शिक्षक पढ़ाई पूरी होने पर टिक लगा सकते हैं और Admin बदलाव सेव कर सकता है।';
+    if(/फीस|fee|भुगतान|payment/.test(s))return 'फीस का रिकॉर्ड Admin Dashboard के Fee Management में उपलब्ध है। विद्यार्थी अपने डैशबोर्ड में मेरी फीस और भुगतान इतिहास देख सकते हैं।';
+    if(/टाइम.?टेबल|समय.?सारणी|क्लास का समय|बैच/.test(s))return 'कोचिंग टाइमटेबल में सात बैच हैं। नवोदय सुबह 7 से 8, गणित और कक्षा 9 सुबह 8 से 9, कक्षा 1 से 5 और 6 से 8 शाम 4 से 5, रीजनिंग और कक्षा 10 शाम 5 से 6 बजे हैं।';
+    if(/होमवर्क|गेम|खेल/.test(s))return 'विद्यार्थी डैशबोर्ड में मेरा होमवर्क और खेल-खेल में होमवर्क सेक्शन खोलें। गतिविधियाँ मोबाइल पर भी की जा सकती हैं।';
+    if(/रिजल्ट|score|अंक|परीक्षा|टेस्ट|test/.test(s))return 'विद्यार्थी अपने डैशबोर्ड में Score Card और Final Result देख सकते हैं। नए रिजल्ट और Score Card Admin द्वारा जोड़े जाते हैं।';
+    if(/शिक्षक|teacher/.test(s))return 'Teacher Login से प्रवेश करने पर शिक्षक अपने विद्यार्थियों, Reading Syllabus और उपलब्ध कक्षा संबंधी सुविधाएँ देख सकते हैं।';
+    if(/नोटिफिकेशन|सूचना|notification/.test(s))return 'विद्यार्थी डैशबोर्ड में Notification चालू करें बटन से इस डिवाइस पर सूचनाओं की अनुमति दी जा सकती है।';
+    if(/उपस्थिति|attendance/.test(s))return 'विद्यार्थी अपने डैशबोर्ड में उपस्थिति रिपोर्ट देख सकते हैं। शिक्षक अपनी अनुमति के अनुसार उपस्थिति दर्ज कर सकते हैं।';
+    if(/कौन|नाम|वेबसाइट|कोचिंग|निघासन/.test(s))return 'यह Nighasan Vinay Classes की Coaching Management Website है। इसमें Student, Teacher और Admin Login, Reading Syllabus, फीस, टाइमटेबल, होमवर्क, टेस्ट और रिजल्ट की सुविधाएँ हैं।';
+    return 'इस सवाल का सटीक जवाब वेबसाइट के उपलब्ध स्थानीय सहायता विषयों में नहीं मिला। आप Login, फीस, टाइमटेबल, सिलेबस, होमवर्क, रिजल्ट या नोटिफिकेशन के बारे में पूछ सकते हैं।';
+  }
+  function ask(q){q=(q||'').trim();if(!q)return;addMessage(q,'user');lastAnswer=answerFor(q);addMessage(lastAnswer,'bot');input.value='';}
+  function speak(text){if(!text||!('speechSynthesis'in window)){status.textContent='इस ब्राउज़र में आवाज़ पढ़ने की सुविधा उपलब्ध नहीं है।';return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.rate=0.95;u.onend=()=>status.textContent='जवाब पूरा सुनाया गया।';window.speechSynthesis.speak(u);status.textContent='जवाब सुनाया जा रहा है...';}
+  fab.addEventListener('click',()=>panel.classList.toggle('open'));
+  byId('nvcVoiceClose').addEventListener('click',()=>panel.classList.remove('open'));
+  byId('nvcVoiceAsk').addEventListener('click',()=>ask(input.value));
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(input.value);}});
+  byId('nvcVoiceRead').addEventListener('click',()=>speak(lastAnswer||'कृपया पहले अपना सवाल पूछें।'));
+  byId('nvcVoiceStop').addEventListener('click',()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel();if(recognition)recognition.stop();status.textContent='आवाज़ बंद कर दी गई।';});
+  byId('nvcVoiceMic').addEventListener('click',()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){status.textContent='इस ब्राउज़र में Voice Input उपलब्ध नहीं है। Chrome में माइक्रोफोन अनुमति देकर फिर कोशिश करें।';return;}
+    if(recognition){try{recognition.stop();}catch(e){}}
+    recognition=new SR();recognition.lang='hi-IN';recognition.interimResults=false;recognition.maxAlternatives=1;
+    recognition.onstart=()=>status.textContent='सुन रहा हूँ... अब अपना सवाल बोलें।';
+    recognition.onresult=e=>{const said=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'';input.value=said;if(said)ask(said);};
+    recognition.onerror=e=>status.textContent='माइक त्रुटि: '+(e.error||'अनुमति या नेटवर्क जाँचें।');
+    recognition.onend=()=>{if(status.textContent==='सुन रहा हूँ... अब अपना सवाल बोलें।')status.textContent='सुनना बंद हुआ।';};
+    try{recognition.start();}catch(e){status.textContent='माइक शुरू नहीं हो सका।';}
+  });
+})();
+</script>
+
 </body>
 </html>
