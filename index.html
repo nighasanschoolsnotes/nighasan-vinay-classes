@@ -11,7 +11,12 @@
 <title>Nighasan Vinay Classes</title>
 <style>
 *{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172554}
+main{width:100%;min-width:0;max-width:1100px;margin:20px auto;padding:12px}
+.card{min-width:0;max-width:100%;overflow-wrap:anywhere}
+button,input,select,textarea{max-width:100%;min-width:0}
+img,video,iframe{max-width:100%}
 header{background:linear-gradient(120deg,#102a70,#2563eb);color:white;padding:24px 12px;text-align:center}
 header h1{margin:0}
 header p{margin:7px 0 0}
@@ -71,7 +76,6 @@ header p{margin:7px 0 0}
   padding:8px 6px;
   font-size:13px;
 }
-main{max-width:1100px;margin:20px auto;padding:12px}
 .card{background:white;padding:18px;border-radius:14px;margin-bottom:16px;box-shadow:0 3px 14px #0001}
 input,select,button,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
 textarea{min-height:70px}
@@ -163,6 +167,18 @@ small{color:#64748b}
 
 .reading-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.reading-day{border:1px solid #dbe3ef;border-radius:10px;padding:12px;margin:10px 0;background:#fff}.reading-day h4{margin:0 0 8px;color:#1e3a8a}.reading-day p{margin:6px 0;line-height:1.55}.reading-done{display:flex;align-items:center;gap:9px;background:#f0fdf4;padding:9px;border-radius:8px;margin-top:9px}.reading-done input{width:22px;height:22px}.reading-done strong{color:#166534}.reading-edit{width:100%;min-height:64px;margin:5px 0}.reading-edit-fields{background:#f8fafc;padding:10px;border-radius:8px;margin-top:10px}.reading-progress{font-size:13px;color:#475569;margin:8px 0}@media(max-width:560px){.reading-controls{grid-template-columns:1fr}}
 .reading-view-card{max-width:850px;margin:0 auto}.reading-calendar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0}.reading-calendar button{min-height:58px;margin:0;padding:7px 3px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;font-size:14px}.reading-calendar button.reading-complete{background:#dcfce7;color:#166534;border-color:#86efac}.reading-calendar button.reading-selected{outline:3px solid #2563eb}.reading-day-card{border:2px solid #bfdbfe;border-radius:14px;padding:14px;margin:14px 0;background:#fff}.reading-day-card p{line-height:1.65}.reading-day-card .reading-done{display:flex;align-items:center;gap:9px;background:#f0fdf4;padding:10px;border-radius:9px}.reading-day-card .reading-done input{width:22px;height:22px;margin:0}.reading-day-card .reading-edit-fields{background:#f8fafc;padding:10px;border-radius:9px;margin-top:12px}.reading-day-card .reading-edit-fields input,.reading-day-card .reading-edit-fields textarea{width:100%}@media(max-width:420px){.reading-calendar{gap:5px}.reading-calendar button{min-height:52px;font-size:12px;padding:5px 1px}}
+
+
+/* Mobile overflow fixes */
+@media(max-width:600px){
+  main{padding:8px;margin:10px auto}
+  .card{padding:13px;border-radius:12px}
+  .timetable-head{padding:10px}
+  .timetable-head h2{font-size:20px;overflow-wrap:anywhere}
+  .timetable-head h3{font-size:16px}
+  .timetable-section h3{font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+  .timetable-table th,.timetable-table td{padding:6px 4px;font-size:12px;line-height:1.4}
+}
 </style>
 
 <style id="nvcVoiceAssistantStyles">
@@ -288,9 +304,9 @@ small{color:#64748b}
 <h3>अंतिम साप्ताहिक टाइमटेबल एवं शिक्षक ड्यूटी प्लान</h3>
 </div>
 <style>
-.timetable-wrap{overflow-x:auto;margin:10px 0 18px}
-.timetable-table{width:100%;min-width:540px;border-collapse:collapse;background:#fff}
-.timetable-table th,.timetable-table td{border:1px solid #cbd5e1;padding:9px;text-align:left;vertical-align:top}
+.timetable-wrap{width:100%;max-width:100%;overflow-x:auto;margin:10px 0 18px;-webkit-overflow-scrolling:touch}
+.timetable-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;background:#fff}
+.timetable-table th,.timetable-table td{border:1px solid #cbd5e1;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
 .timetable-table th{background:#dbeafe;color:#1e3a8a}
 .timetable-head{text-align:center;background:#eff6ff;padding:14px;border-radius:10px;margin:14px 0}
 .timetable-head h2{margin:4px}
@@ -587,10 +603,13 @@ small{color:#64748b}
 </div>
 <button id="createAdminBtn">Normal Admin बनाएँ</button>
 <button class="secondary hidden" id="cancelAdminEdit">एडिट रद्द करें</button>
-<p class="message" id="adminMessage"></p>\n</div>
+<p class="message" id="adminMessage"></p>
 </div>
-<button class="success" id="addStudentToggle" type="button">+ नया विद्यार्थी जोड़ें</button>\n<div class="card hidden" id="studentFormCard">
-<h2 id="studentHeading">नया विद्यार्थी जोड़ें</h2>\n<button class="secondary" id="closeStudentForm" type="button">फॉर्म बंद करें</button>
+</div>
+<button class="success" id="addStudentToggle" type="button">+ नया विद्यार्थी जोड़ें</button>
+<div class="card hidden" id="studentFormCard">
+<h2 id="studentHeading">नया विद्यार्थी जोड़ें</h2>
+<button class="secondary" id="closeStudentForm" type="button">फॉर्म बंद करें</button>
 <input id="studentUid" type="hidden"/>
 <label>Student ID</label>
 <input id="studentId" placeholder="NVC001"/>
@@ -615,8 +634,10 @@ small{color:#64748b}
 <p class="message" id="saveMessage"></p>
 <small>पुराने विद्यार्थी की Student ID नहीं बदली जा सकती।</small>
 </div>
-<button class="success" id="addTeacherToggle" type="button">+ नया Teacher जोड़ें</button>\n<div class="card hidden" id="teacherFormCard">
-<h2>Teacher अकाउंट बनाएँ</h2>\n<button class="secondary" id="closeTeacherForm" type="button">फॉर्म बंद करें</button>
+<button class="success" id="addTeacherToggle" type="button">+ नया Teacher जोड़ें</button>
+<div class="card hidden" id="teacherFormCard">
+<h2>Teacher अकाउंट बनाएँ</h2>
+<button class="secondary" id="closeTeacherForm" type="button">फॉर्म बंद करें</button>
 <input id="teacherUid" type="hidden"/>
 <label>Teacher ID</label>
 <input id="teacherId" placeholder="TCH001"/>
