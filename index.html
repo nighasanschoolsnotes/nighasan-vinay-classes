@@ -165,8 +165,10 @@ small{color:#64748b}
 </style>
 
 <style id="nvcVoiceAssistantStyles">
-#nvcVoiceFab{position:fixed;right:16px;bottom:92px;z-index:99990;border:0;border-radius:999px;background:#102a70;color:#fff;padding:13px 18px;font-weight:700;font-size:15px;box-shadow:0 5px 18px #0003}
-#nvcVoicePanel{position:fixed;right:12px;bottom:154px;z-index:99991;width:min(360px,calc(100vw - 24px));max-height:min(70vh,560px);display:none;flex-direction:column;background:#fff;border:2px solid #bfd8f5;border-radius:18px;box-shadow:0 8px 30px #0003;overflow:hidden;color:#172554}
+#nvcQuickTools{position:fixed;top:10px;right:10px;z-index:99990;display:flex;gap:6px;align-items:center}
+#nvcQuickTools button{border:0;border-radius:9px;background:#102a70;color:#fff;padding:7px 11px;font-weight:700;font-size:13px;min-height:34px;box-shadow:0 2px 9px #0002}
+#nvcQuickTools #nvcVoiceToggle{width:36px;padding:6px;font-size:17px}
+#nvcVoicePanel{position:fixed;right:10px;top:54px;z-index:99991;width:min(360px,calc(100vw - 20px));max-height:min(72vh,560px);display:none;flex-direction:column;background:#fff;border:2px solid #bfd8f5;border-radius:18px;box-shadow:0 8px 30px #0003;overflow:hidden;color:#172554}
 #nvcVoicePanel.open{display:flex}
 #nvcVoiceHead{background:#102a70;color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;font-weight:700}
 #nvcVoiceClose{border:0;background:transparent;color:#fff;font-size:23px;padding:0 5px}
@@ -180,7 +182,7 @@ small{color:#64748b}
 .nvcVoiceActions button{border:0;border-radius:9px;padding:10px 12px;background:#167b43;color:white;font-weight:700}
 .nvcVoiceActions button.secondary{background:#475569}
 #nvcVoiceStatus{font-size:12px;color:#475569;margin-top:8px}
-@media(max-width:480px){#nvcVoicePanel{right:8px;bottom:150px}#nvcVoiceFab{right:10px;bottom:88px}}
+@media(max-width:480px){#nvcQuickTools{top:6px;right:7px}#nvcQuickTools button{padding:6px 9px}}
 </style>
 
 </head>
@@ -3174,7 +3176,10 @@ navigator.serviceWorker.register("./sw.js")
 <script src="./branding.js" type="module"></script>
 <script src="./learning-games.js" type="module"></script>
 
-<button id="nvcVoiceFab" type="button" aria-label="वेबसाइट सहायता और Voice Assistant">🎙️ सहायता / Voice</button>
+<div id="nvcQuickTools" aria-label="सहायता और आवाज़ नियंत्रण">
+  <button id="nvcVoiceFab" type="button" aria-label="Help खोलें">Help</button>
+  <button id="nvcVoiceToggle" type="button" aria-label="आवाज़ चालू करें" aria-pressed="false" title="आवाज़ चालू / बंद">🔇</button>
+</div>
 <section id="nvcVoicePanel" aria-label="Nighasan Vinay Classes Assistant">
   <div id="nvcVoiceHead"><span>🎙️ Nighasan Vinay Assistant</span><button id="nvcVoiceClose" type="button" aria-label="बंद करें">×</button></div>
   <div id="nvcVoiceBody">
@@ -3197,7 +3202,7 @@ navigator.serviceWorker.register("./sw.js")
   const byId=id=>document.getElementById(id);
   const panel=byId('nvcVoicePanel'), fab=byId('nvcVoiceFab'), input=byId('nvcVoiceInput');
   if(!panel||!fab||!input)return;
-  let lastAnswer='', recognition=null;
+  let lastAnswer='', recognition=null, voiceEnabled=false;
   const messages=byId('nvcVoiceMessages'), status=byId('nvcVoiceStatus');
   function addMessage(text,who){const el=document.createElement('div');el.className='nvcVoiceMsg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
   function answerFor(q){
@@ -3214,9 +3219,20 @@ navigator.serviceWorker.register("./sw.js")
     if(/कौन|नाम|वेबसाइट|कोचिंग|निघासन/.test(s))return 'यह Nighasan Vinay Classes की Coaching Management Website है। इसमें Student, Teacher और Admin Login, Reading Syllabus, फीस, टाइमटेबल, होमवर्क, टेस्ट और रिजल्ट की सुविधाएँ हैं।';
     return 'इस सवाल का सटीक जवाब वेबसाइट के उपलब्ध स्थानीय सहायता विषयों में नहीं मिला। आप Login, फीस, टाइमटेबल, सिलेबस, होमवर्क, रिजल्ट या नोटिफिकेशन के बारे में पूछ सकते हैं।';
   }
-  function ask(q){q=(q||'').trim();if(!q)return;addMessage(q,'user');lastAnswer=answerFor(q);addMessage(lastAnswer,'bot');input.value='';}
+  function ask(q){q=(q||'').trim();if(!q)return;addMessage(q,'user');lastAnswer=answerFor(q);addMessage(lastAnswer,'bot');input.value='';if(voiceEnabled)speak(lastAnswer);}
   function speak(text){if(!text||!('speechSynthesis'in window)){status.textContent='इस ब्राउज़र में आवाज़ पढ़ने की सुविधा उपलब्ध नहीं है।';return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.rate=0.95;u.onend=()=>status.textContent='जवाब पूरा सुनाया गया।';window.speechSynthesis.speak(u);status.textContent='जवाब सुनाया जा रहा है...';}
   fab.addEventListener('click',()=>panel.classList.toggle('open'));
+  const voiceToggle=byId('nvcVoiceToggle');
+  if(voiceToggle){
+    voiceToggle.addEventListener('click',()=>{
+      voiceEnabled=!voiceEnabled;
+      voiceToggle.textContent=voiceEnabled?'🔊':'🔇';
+      voiceToggle.setAttribute('aria-pressed',voiceEnabled?'true':'false');
+      voiceToggle.setAttribute('aria-label',voiceEnabled?'आवाज़ बंद करें':'आवाज़ चालू करें');
+      status.textContent=voiceEnabled?'आवाज़ चालू है। अब हर जवाब अपने आप सुनाया जाएगा।':'आवाज़ बंद है। जवाब लिखित रूप में मिलेगा।';
+      if(!voiceEnabled&&('speechSynthesis'in window))window.speechSynthesis.cancel();
+    });
+  }
   byId('nvcVoiceClose').addEventListener('click',()=>panel.classList.remove('open'));
   byId('nvcVoiceAsk').addEventListener('click',()=>ask(input.value));
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(input.value);}});
