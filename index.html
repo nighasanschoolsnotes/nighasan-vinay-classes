@@ -179,7 +179,46 @@ small{color:#64748b}
   .timetable-section h3{font-size:16px;line-height:1.4;overflow-wrap:anywhere}
   .timetable-table th,.timetable-table td{padding:6px 4px;font-size:12px;line-height:1.4}
 }
+  /* NVC MOBILE APP MENU */
+.nvAppMenu {
+  padding: 12px;
+}
+.nvAppMenu h3 {
+  text-align: center;
+  color: #123b75;
+  margin: 12px 0 18px;
+}
+.nvAppMenuGrid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 11px;
+}
+.nvAppMenu button {
+  min-width: 0;
+  min-height: 112px;
+  padding: 10px 5px;
+  background: white;
+  color: #172554;
+  border: 1px solid #e5e7eb;
+  border-radius: 15px;
+  box-shadow: 0 3px 7px #0002;
+  font-size: 13px;
+  font-weight: bold;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.nvAppMenu button span {
+  font-size: 29px;
+}
+.nvAppMenu button:active {
+  background: #e8f5ed;
+  transform: scale(.97);
+}
 </style>
+
 
 <style id="nvcVoiceAssistantStyles">
 #nvcQuickTools{position:fixed;top:10px;right:10px;z-index:99990;display:flex;gap:6px;align-items:center}
