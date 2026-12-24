@@ -4389,39 +4389,199 @@ function answerFor(q) {
 })();
 </script>
 <script>
-document.addEventListener("click", function(e) {
-  const btn = e.target.closest(".nvAppMenu button");
-  if (!btn) return;
+(function () {
+  const panels = ["adminPanel", "teacherPanel", "studentPanel"];
 
-  const clickId = btn.dataset.nvClick;
-  const targetId = btn.dataset.nvTarget;
-  const readRole = btn.dataset.nvRead;
+  const adminPages = {
+    openStudentsPage: "studentsDirectoryPage",
+    openTeachersPage: "teachersDirectoryPage",
+    openAdminsPage: "adminsDirectoryPage",
+    openFeeManagementPage: "feeManagementPage",
+    openNoticesPage: "noticesPage",
+    openSalaryPage: "salaryPage",
+    openExpensesPage: "expensesPage",
+    openActivityPage: "activityPage",
+    openFinancePage: "financePage",
+    openCoachingTimetable: "coachingTimetablePage"
+  };
 
-  if (clickId) {
-    const target = document.getElementById(clickId);
-    if (target) target.click();
-    return;
+  const style = document.createElement("style");
+  style.textContent = `
+    .nvExclusiveHidden { display:none !important; }
+    #nvDashboardBack {
+      position:fixed; right:14px; bottom:18px; z-index:999999;
+      border:0; border-radius:12px; padding:13px 17px;
+      background:#102a70; color:white; font-size:15px;
+      font-weight:bold; box-shadow:0 4px 14px #0003;
+      display:none;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const back = document.createElement("button");
+  back.id = "nvDashboardBack";
+  back.type = "button";
+  back.textContent = "← Dashboard पर वापस";
+  document.body.appendChild(back);
+
+  function resetMenu(panel) {
+    if (!panel) return;
+
+    panel.querySelectorAll(":scope > *").forEach(el => {
+      if (el.classList.contains("nvAppMenu")) {
+        el.classList.remove("nvExclusiveHidden");
+      } else {
+        el.classList.add("nvExclusiveHidden");
+      }
+    });
+
+    back.style.display = "none";
   }
 
-  if (readRole) {
-    const target = document.querySelector(
-      '[data-reading-open="' + readRole + '"]'
-    );
-    if (target) target.click();
-    return;
+  function showOnly(panel, view) {
+    if (!panel || !view || view.classList.contains("hidden")) return false;
+
+    let current = view;
+
+    while (current && current !== panel) {
+      const parent = current.parentElement;
+      if (!parent) return false;
+
+      Array.from(parent.children).forEach(sibling => {
+        if (sibling !== current &&
+            !sibling.classList.contains("nvAppMenu")) {
+          sibling.classList.add("nvExclusiveHidden");
+        }
+      });
+
+      current.classList.remove("nvExclusiveHidden");
+      current = parent;
+    }
+
+    if (current !== panel) return false;
+
+    back.style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return true;
   }
 
-  if (targetId) {
-    const target = document.getElementById(targetId);
-    if (target) {
-      target.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
+  function activePanel() {
+    return panels.map(id => document.getElementById(id))
+      .find(panel => panel && !panel.classList.contains("hidden"));
+  }
+
+  document.addEventListener("click", function (e) {
+    const menuButton = e.target.closest(".nvAppMenu button");
+
+    if (!menuButton) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const panel = menuButton.closest("section");
+    if (!panel) return;
+
+    const clickId = menuButton.dataset.nvClick;
+    const targetId = menuButton.dataset.nvTarget;
+    const readRole = menuButton.dataset.nvRead;
+
+    if (readRole) {
+      const trigger = document.querySelector(
+        '[data-reading-open="' + readRole + '"]'
+      );
+
+      if (trigger) trigger.click();
+
+      panels.forEach(id => {
+        const p = document.getElementById(id);
+        if (p) p.classList.add("hidden");
+      });
+
+      back.style.display = "block";
+      return;
+    }
+
+    if (clickId) {
+      const target = document.getElementById(clickId);
+      if (!target) return;
+
+      target.click();
+
+      const pageId = adminPages[clickId];
+
+      setTimeout(() => {
+        let view = pageId
+          ? document.getElementById(pageId)
+          : null;
+
+        if (view && view.classList.contains("hidden")) {
+          resetMenu(panel);
+          return;
+        }
+
+        if (view) {
+          showOnly(panel, view);
+        } else {
+          resetMenu(panel);
+        }
+      }, 50);
+
+      return;
+    }
+
+    if (targetId) {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+
+      const card = target.closest(".card") || target;
+
+      if (!showOnly(panel, card)) {
+        resetMenu(panel);
+      }
+    }
+  }, true);
+
+  back.addEventListener("click", function () {
+    const readingView = document.getElementById("readingSyllabusView");
+
+    if (readingView && !readingView.classList.contains("hidden")) {
+      const readingBack = document.getElementById("readingBackBtn");
+      if (readingBack) readingBack.click();
+    }
+
+    const panel = activePanel();
+
+    if (panel) {
+      resetMenu(panel);
+    } else {
+      panels.forEach(id => {
+        const p = document.getElementById(id);
+        if (p) resetMenu(p);
       });
     }
-  }
-});
-</script>
 
+    back.style.display = "none";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  const observer = new MutationObserver(() => {
+    const panel = activePanel();
+    if (panel && !panel.dataset.nvMenuReady) {
+      panel.dataset.nvMenuReady = "yes";
+      resetMenu(panel);
+    }
+  });
+
+  panels.forEach(id => {
+    const panel = document.getElementById(id);
+    if (panel) {
+      observer.observe(panel, {
+        attributes: true,
+        attributeFilter: ["class"]
+      });
+    }
+  });
+})();
+</script>
 </body>
 </html>
