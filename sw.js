@@ -1,6 +1,4 @@
-
-/* Nighasan Vinay Classes: PWA Cache + Firebase Push Notifications */
-
+/* Nighasan Vinay Classes: PWA cache + Firebase push notifications */
 importScripts("https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js");
 importScripts("https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js");
 
@@ -15,35 +13,30 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
-
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage(payload => {
   if (payload.notification) return;
-
   const data = payload.data || {};
-
   const title = data.title || "Nighasan Vinay Classes";
-
   return self.registration.showNotification(title, {
     body: data.body || data.message || "आपके लिए नई सूचना है।",
-    icon: "./icon-192.svg",
-    badge: "./icon-192.svg",
-    data: {
-      url: data.url || "./"
-    }
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
+    data: { url: data.url || "./" }
   });
 });
 
-// OFFLINE CACHE SYSTEM
-const CACHE_NAME = "nvc-pwa-v3";
-
+// Version bump forces Chrome to install the corrected worker.
+const CACHE_NAME = "nvc-pwa-v4";
 const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon-192.svg",
-  "./icon-512.svg"
+  "./icon-192.png",
+  "./icon-512.png",
+  "./branding.js",
+  "./learning-games.js"
 ];
 
 self.addEventListener("install", event => {
@@ -59,73 +52,48 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key =>
-            key.startsWith("nvc-pwa-") &&
-            key !== CACHE_NAME
-          )
+          .filter(key => key.startsWith("nvc-pwa-") && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
     ).then(() => self.clients.claim())
   );
 });
 
-// FETCH SYSTEM
 self.addEventListener("fetch", event => {
   const request = event.request;
-
-  if (
-    request.method !== "GET" ||
-    new URL(request.url).origin !== self.location.origin
-  ) return;
+  if (request.method !== "GET" ||
+      new URL(request.url).origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then(response => {
-          const copy = response.clone();
-
-          caches.open(CACHE_NAME)
-            .then(cache =>
-              cache.put("./index.html", copy)
-            );
-
-          return response;
-        })
-        .catch(() => caches.match("./index.html"))
+      fetch(request).then(response => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
+        return response;
+      }).catch(() => caches.match("./index.html"))
     );
   } else {
     event.respondWith(
-      caches.match(request)
-        .then(cached => cached || fetch(request))
+      caches.match(request).then(cached => cached || fetch(request))
     );
   }
 });
 
-// NOTIFICATION CLICK
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-
   const target = new URL(
     event.notification.data?.url || "./",
     self.location.origin
   ).href;
-
   event.waitUntil(
-    self.clients.matchAll({
-      type: "window",
-      includeUncontrolled: true
-    }).then(list => {
-      for (const client of list) {
-        if (
-          client.url.startsWith(self.location.origin) &&
-          "focus" in client
-        ) {
-          return client.navigate(target)
-            .then(() => client.focus());
+    self.clients.matchAll({ type: "window", includeUncontrolled: true })
+      .then(list => {
+        for (const client of list) {
+          if (client.url.startsWith(self.location.origin) && "focus" in client) {
+            return client.navigate(target).then(() => client.focus());
+          }
         }
-      }
-
-      return self.clients.openWindow(target);
-    })
+        return self.clients.openWindow(target);
+      })
   );
 });
