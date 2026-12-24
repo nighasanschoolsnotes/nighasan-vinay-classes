@@ -6,7 +6,7 @@
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="#102a70" name="theme-color"/>
 <link href="./manifest.json" rel="manifest"/>
-<link href="./icon-192.png" rel="icon" type="image/png" sizes="192x192"/>
+<link href="./icon-192.png" rel="icon" sizes="192x192" type="image/png"/>
 <link href="./icon-192.png" rel="apple-touch-icon"/>
 <title>Nighasan Vinay Classes</title>
 <style>
@@ -218,8 +218,6 @@ small{color:#64748b}
   transform: scale(.97);
 }
 </style>
-
-
 <style id="nvcVoiceAssistantStyles">
 #nvcQuickTools{position:fixed;top:10px;right:10px;z-index:99990;display:flex;gap:6px;align-items:center}
 #nvcQuickTools button{border:0;border-radius:9px;background:#102a70;color:#fff;padding:7px 11px;font-weight:700;font-size:13px;min-height:34px;box-shadow:0 2px 9px #0002}
@@ -240,7 +238,6 @@ small{color:#64748b}
 #nvcVoiceStatus{font-size:12px;color:#475569;margin-top:8px}
 @media(max-width:480px){#nvcQuickTools{top:6px;right:7px}#nvcQuickTools button{padding:6px 9px}}
 </style>
-
 </head>
 <body>
 <header>
@@ -279,24 +276,21 @@ small{color:#64748b}
 </div>
 <!-- ADMIN PANEL -->
 <section class="hidden" id="adminPanel">
-  
 <div class="nvAppMenu">
 <h3>📚 ADMIN MENU</h3>
 <div class="nvAppMenuGrid">
-
-<button type="button" data-nv-click="openStudentsPage"><span>👨‍🎓</span>विद्यार्थी</button>
-<button type="button" data-nv-click="openTeachersPage"><span>👨‍🏫</span>Teachers</button>
-<button type="button" data-nv-click="openAdminsPage"><span>👥</span>Admin</button>
-<button type="button" data-nv-click="openFeeManagementPage"><span>💰</span>Fees</button>
-<button type="button" data-nv-click="openNoticesPage"><span>📢</span>Notice Board</button>
-<button type="button" data-nv-click="openSalaryPage"><span>💵</span>Teacher Salary</button>
-<button type="button" data-nv-click="openExpensesPage"><span>📊</span>Expenses</button>
-<button type="button" data-nv-click="openActivityPage"><span>📋</span>Activity Log</button>
-<button type="button" data-nv-click="openFinancePage"><span>📈</span>Financial Dashboard</button>
-<button type="button" data-nv-click="openCoachingTimetable"><span>📅</span>Time Table</button>
+<button data-nv-click="openStudentsPage" type="button"><span>👨‍🎓</span>विद्यार्थी</button>
+<button data-nv-click="openTeachersPage" type="button"><span>👨‍🏫</span>Teachers</button>
+<button data-nv-click="openAdminsPage" type="button"><span>👥</span>Admin</button>
+<button data-nv-click="openFeeManagementPage" type="button"><span>💰</span>Fees</button>
+<button data-nv-click="openNoticesPage" type="button"><span>📢</span>Notice Board</button>
+<button data-nv-click="openSalaryPage" type="button"><span>💵</span>Teacher Salary</button>
+<button data-nv-click="openExpensesPage" type="button"><span>📊</span>Expenses</button>
+<button data-nv-click="openActivityPage" type="button"><span>📋</span>Activity Log</button>
+<button data-nv-click="openFinancePage" type="button"><span>📈</span>Financial Dashboard</button>
+<button data-nv-click="openCoachingTimetable" type="button"><span>📅</span>Time Table</button>
+<button data-nv-target="adminDashboardSummary" type="button"><span>🏠</span> Dashboard Overview</button><button data-nv-target="readingSyllabusAdminCard" type="button"><span>📚</span> Reading Syllabus</button><button data-nv-target="adminDirectoryNav" type="button"><span>🗂️</span> रिकॉर्ड मैनेजमेंट</button><button data-nv-target="adminToolsNav" type="button"><span>🛠️</span> अन्य Admin सुविधाएँ</button><button data-nv-target="pushNotificationPanel" type="button"><span>🔔</span> Push Notification</button><button data-nv-target="coachingTimetableNav" type="button"><span>📅</span> कोचिंग समय-सारणी</button><button data-nv-target="adminManagement" type="button"><span>👥</span> Admin Management / Poster</button><button data-nv-target="studentHeading" type="button"><span>➕</span> नया विद्यार्थी फॉर्म</button><button data-nv-target="teacherFormCard" type="button"><span>➕</span> नया Teacher फॉर्म</button><button data-nv-target="scoreCardForm" type="button"><span>🏆</span> Score Card जोड़ें</button><button data-nv-target="finalResultForm" type="button"><span>📊</span> Final Result जोड़ें</button></div>
 </div>
-</div>
-
 <!-- ADMIN DASHBOARD SUMMARY -->
 <div class="card" id="adminDashboardSummary">
 <h2>Admin Dashboard Overview</h2>
@@ -743,17 +737,16 @@ small{color:#64748b}
 </section>
 <!-- TEACHER PANEL -->
 <section class="hidden" id="teacherPanel">
-  
 <div class="nvAppMenu">
 <h3>👨‍🏫 TEACHER MENU</h3>
 <div class="nvAppMenuGrid">
-<button type="button" data-nv-read="teacher"><span>📚</span>Reading Syllabus</button>
-<button type="button" data-nv-target="teacherStudentHeading"><span>➕</span>नया विद्यार्थी</button>
-<button type="button" data-nv-target="teacherStudentList"><span>👨‍🎓</span>मेरे विद्यार्थी</button>
-<button type="button" data-nv-target="teacherInfo"><span>📊</span>मेरी रिपोर्ट</button>
+<button data-nv-read="teacher" type="button"><span>📚</span>Reading Syllabus</button>
+<button data-nv-target="teacherStudentHeading" type="button"><span>➕</span>नया विद्यार्थी</button>
+<button data-nv-target="teacherStudentList" type="button"><span>👨‍🎓</span>मेरे विद्यार्थी</button>
+<button data-nv-target="teacherInfo" type="button"><span>📊</span>मेरी रिपोर्ट</button>
+<button data-nv-target="teacherDashboardCard" type="button"><span>🏠</span> Teacher Dashboard</button></div>
 </div>
-</div>
-<div class="card">
+<div class="card" id="teacherDashboardCard">
 <h2>Teacher Dashboard</h2>
 <p id="teacherInfo"></p>
 <p>आप केवल अपने जोड़े हुए विद्यार्थियों को देख सकते हैं। फीस और रिजल्ट कार्ड का अधिकार Admin के पास है।</p>
@@ -766,7 +759,7 @@ small{color:#64748b}
 </div>
 </div>
 <div class="card" id="readingSyllabusTeacherCard"><h2>📚 Reading Syllabus</h2><p>अपनी कक्षा का सिलेबस देखें और पढ़ाने के बाद टिक लगाएँ।</p><button class="success" data-reading-open="teacher" type="button">📅 Reading Syllabus देखें</button></div><p aria-live="polite" class="message" id="readingTeacherMsg"></p>
-<div class="card">
+<div class="card" id="teacherNewStudentCard">
 <h3 id="teacherStudentHeading">नया विद्यार्थी जोड़ें</h3>
 <input id="teacherStudentUid" type="hidden"/>
 <label>Student ID</label>
@@ -787,7 +780,7 @@ small{color:#64748b}
 <button class="secondary hidden" id="teacherCancelEdit">रद्द करें</button>
 <p class="message" id="teacherSaveMessage"></p>
 </div>
-<div class="card">
+<div class="card" id="teacherStudentsCard">
 <h3>मेरे विद्यार्थी</h3>
 <input id="teacherSearchStudent" placeholder="नाम या Student ID से खोजें"/>
 <div id="teacherStudentList">विद्यार्थी लोड हो रहे हैं...</div>
@@ -795,23 +788,21 @@ small{color:#64748b}
 </section>
 <!-- STUDENT PANEL -->
 <section class="hidden" id="studentPanel">
-  
 <div class="nvAppMenu">
 <h3>🎓 STUDENT MENU</h3>
 <div class="nvAppMenuGrid">
-
-<button type="button" data-nv-read="student"><span>📚</span>Syllabus</button>
-<button type="button" data-nv-target="studentAttendanceMonth"><span>📅</span>Attendance</button>
-<button type="button" data-nv-target="studentFeeSummary"><span>💰</span>My Fees</button>
-<button type="button" data-nv-target="studentTestList"><span>📝</span>My Tests</button>
-<button type="button" data-nv-target="studentHomeworkList"><span>📖</span>Homework</button>
-<button type="button" data-nv-target="studentPerformance"><span>📈</span>Progress</button>
-<button type="button" data-nv-click="toggleScoreResults"><span>🏆</span>Score Card</button>
-<button type="button" data-nv-target="studentNoticeList"><span>🔔</span>Notices</button>
-<button type="button" data-nv-target="studentProfile"><span>👤</span>My Profile</button>
+<button data-nv-read="student" type="button"><span>📚</span>Syllabus</button>
+<button data-nv-target="studentAttendanceMonth" type="button"><span>📅</span>Attendance</button>
+<button data-nv-target="studentFeeSummary" type="button"><span>💰</span>My Fees</button>
+<button data-nv-target="studentTestList" type="button"><span>📝</span>My Tests</button>
+<button data-nv-target="studentHomeworkList" type="button"><span>📖</span>Homework</button>
+<button data-nv-target="studentPerformance" type="button"><span>📈</span>Progress</button>
+<button data-nv-click="toggleScoreResults" type="button"><span>🏆</span>Score Card</button>
+<button data-nv-target="studentNoticeList" type="button"><span>🔔</span>Notices</button>
+<button data-nv-target="studentProfile" type="button"><span>👤</span>My Profile</button>
+<button data-nv-target="studentDashboardCard" type="button"><span>🏠</span> Dashboard</button><button data-nv-target="studentPushCard" type="button"><span>🔔</span> Push Notifications</button><button data-nv-target="studentPasswordCard" type="button"><span>🔐</span> पासवर्ड बदलें</button><button data-nv-target="studentFullRecordCard" type="button"><span>📋</span> मेरा पूरा रिकॉर्ड</button></div>
 </div>
-</div>
-<div class="card student-hero">
+<div class="card student-hero" id="studentDashboardCard">
 <h2>विद्यार्थी डैशबोर्ड</h2>
 <p id="studentGreeting">आपका स्वागत है।</p>
 <div class="student-summary-grid">
@@ -828,11 +819,11 @@ small{color:#64748b}
 <button class="success" id="enableStudentPush" type="button">Notification चालू करें</button>
 <p aria-live="polite" class="message" id="studentPushStatus"></p>
 </div>
-<div class="card">
+<div class="card" id="studentProfileCard">
 <h3>मेरी जानकारी</h3>
 <div id="studentProfile"></div>
 </div>
-<div class="card">
+<div class="card" id="studentAttendanceCard">
 <h3>उपस्थिति रिपोर्ट</h3>
 <div class="grid">
 <div class="student-summary"><span>उपस्थित</span><b id="studentPresentStat">0</b></div>
@@ -842,17 +833,17 @@ small{color:#64748b}
 <input id="studentAttendanceMonth" type="month"/>
 <div id="studentAttendanceList"></div>
 </div>
-<div class="card">
+<div class="card" id="studentFeesCard">
 <h3>मेरी फीस</h3>
 <div id="studentFeeSummary"></div>
 <h3>भुगतान और रसीदें</h3>
 <div id="studentPaymentList"></div>
 </div>
-<div class="card">
+<div class="card" id="studentTestsCard">
 <h3>मेरे टेस्ट और रिजल्ट</h3>
 <div id="studentTestList"></div>
 </div>
-<div class="card">
+<div class="card" id="studentHomeworkGamesCard">
 <h3>मेरा होमवर्क / असाइनमेंट</h3>
 <div id="studentHomeworkList">होमवर्क लोड हो रहा है...</div>
 <div class="kid-homework" id="kidHomeworkZone">
@@ -874,22 +865,22 @@ small{color:#64748b}
 <div class="kid-tip">📱 यह होमवर्क मोबाइल पर उँगली से किया जा सकता है। छोटे बच्चों के लिए अभिभावक शुरुआत में साथ बैठें। पूरे किए गए खेल इसी फोन के ब्राउज़र में सेव रहेंगे।</div>
 </div>
 </div>
-<div class="card">
+<div class="card" id="studentProgressCard">
 <h3>मेरी पढ़ाई की प्रगति</h3>
 <div id="studentPerformance"></div>
 </div>
-<div class="card">
+<div class="card" id="studentScoreCard">
 <h3>Score Card और Final Result</h3>
 <button class="secondary" id="toggleScoreResults" type="button">Score Card देखें</button>
 <div class="hidden" id="studentScoreResults"></div>
 <button class="secondary" id="toggleFinalResults" type="button">Final Result देखें</button>
 <div class="hidden" id="studentFinalResults"></div>
 </div>
-<div class="card">
+<div class="card" id="studentNoticesCard">
 <h3>कोचिंग की सूचनाएँ</h3>
 <div id="studentNoticeList">सूचनाएँ लोड हो रही हैं...</div>
 </div>
-<div class="card">
+<div class="card" id="studentPasswordCard">
 <h3>पासवर्ड बदलें</h3>
 <label for="studentNewPassword">नया पासवर्ड</label>
 <input autocomplete="new-password" id="studentNewPassword" minlength="6" placeholder="कम से कम 6 अक्षर" type="password"/>
@@ -898,8 +889,7 @@ small{color:#64748b}
 <button class="success" id="studentChangePassword" type="button">पासवर्ड अपडेट करें</button>
 <p aria-live="polite" class="message" id="studentPasswordMessage"></p>
 </div>
-<div class="card"><h3>मेरा पूरा रिकॉर्ड</h3><div id="myRecord"></div></div>
-
+<div class="card" id="studentFullRecordCard"><h3>मेरा पूरा रिकॉर्ड</h3><div id="myRecord"></div></div>
 </section><section class="hidden" id="readingSyllabusView"><div class="card reading-view-card"><button class="secondary" id="readingBackBtn" type="button">← वापस Dashboard</button><h2>📅 30 दिवसीय Reading Syllabus</h2><p id="readingViewInfo">किसी दिन पर टैप करें। उस दिन का पूरा सिलेबस कार्ड खुलेगा।</p><div class="hidden" id="readingAdminClassPicker"><label>कक्षा चुनें<select id="readingAdminClass"><option value="1">कक्षा 1</option><option value="2">कक्षा 2</option><option value="3">कक्षा 3</option><option value="4">कक्षा 4</option><option value="5">कक्षा 5</option></select></label></div><div class="reading-calendar" id="readingCalendar"></div><div class="hidden" id="readingDayCard"></div><p aria-live="polite" class="message" id="readingViewMsg"></p><button class="success hidden" id="readingAdminSave" type="button">सिलेबस में बदलाव सेव करें</button></div></section>
 </section>
 </main>
@@ -3280,27 +3270,24 @@ navigator.serviceWorker.register("./sw.js")
 </script>
 <script src="./branding.js" type="module"></script>
 <script src="./learning-games.js" type="module"></script>
-
-<div id="nvcQuickTools" aria-label="सहायता और आवाज़ नियंत्रण">
-  <button id="nvcVoiceFab" type="button" aria-label="Help खोलें">Help</button>
-  <button id="nvcVoiceToggle" type="button" aria-label="आवाज़ चालू करें" aria-pressed="false" title="आवाज़ चालू / बंद">🔇</button>
+<div aria-label="सहायता और आवाज़ नियंत्रण" id="nvcQuickTools">
+<button aria-label="Help खोलें" id="nvcVoiceFab" type="button">Help</button>
+<button aria-label="आवाज़ चालू करें" aria-pressed="false" id="nvcVoiceToggle" title="आवाज़ चालू / बंद" type="button">🔇</button>
 </div>
-<section id="nvcVoicePanel" aria-label="Nighasan Vinay Classes Assistant">
-  <div id="nvcVoiceHead"><span>🎙️ Nighasan Vinay Assistant</span><button id="nvcVoiceClose" type="button" aria-label="बंद करें">×</button></div>
-  <div id="nvcVoiceBody">
-    <div id="nvcVoiceMessages" aria-live="polite"><div class="nvcVoiceMsg bot">नमस्ते! वेबसाइट, लॉगिन, फीस, टाइमटेबल, सिलेबस और होमवर्क के बारे में पूछें। बोलकर पूछने के लिए माइक दबाएँ।</div></div>
-    <textarea id="nvcVoiceInput" placeholder="अपना सवाल यहाँ लिखें..."></textarea>
-    <div class="nvcVoiceActions">
-      <button id="nvcVoiceAsk" type="button">पूछें</button>
-      <button id="nvcVoiceMic" type="button">🎤 बोलकर पूछें</button>
-      <button id="nvcVoiceRead" type="button">🔊 जवाब सुनें</button>
-      <button id="nvcVoiceStop" class="secondary" type="button">आवाज़ बंद</button>
-    </div>
-    <div id="nvcVoiceStatus">यह सहायक इसी ब्राउज़र में काम करता है। बातचीत सेव नहीं होती।</div>
-  </div>
+<section aria-label="Nighasan Vinay Classes Assistant" id="nvcVoicePanel">
+<div id="nvcVoiceHead"><span>🎙️ Nighasan Vinay Assistant</span><button aria-label="बंद करें" id="nvcVoiceClose" type="button">×</button></div>
+<div id="nvcVoiceBody">
+<div aria-live="polite" id="nvcVoiceMessages"><div class="nvcVoiceMsg bot">नमस्ते! वेबसाइट, लॉगिन, फीस, टाइमटेबल, सिलेबस और होमवर्क के बारे में पूछें। बोलकर पूछने के लिए माइक दबाएँ।</div></div>
+<textarea id="nvcVoiceInput" placeholder="अपना सवाल यहाँ लिखें..."></textarea>
+<div class="nvcVoiceActions">
+<button id="nvcVoiceAsk" type="button">पूछें</button>
+<button id="nvcVoiceMic" type="button">🎤 बोलकर पूछें</button>
+<button id="nvcVoiceRead" type="button">🔊 जवाब सुनें</button>
+<button class="secondary" id="nvcVoiceStop" type="button">आवाज़ बंद</button>
+</div>
+<div id="nvcVoiceStatus">यह सहायक इसी ब्राउज़र में काम करता है। बातचीत सेव नहीं होती।</div>
+</div>
 </section>
-
-
 <script id="nvcVoiceAssistantScript">
 (function(){
   'use strict';
@@ -4388,11 +4375,12 @@ function answerFor(q) {
   });
 })();
 </script>
-<script>
+<script id="nvExclusiveMenuController">
 (function () {
-  const panels = ["adminPanel", "teacherPanel", "studentPanel"];
+  "use strict";
 
-  const adminPages = {
+  const panelIds = ["adminPanel", "teacherPanel", "studentPanel"];
+  const adminPageMap = {
     openStudentsPage: "studentsDirectoryPage",
     openTeachersPage: "teachersDirectoryPage",
     openAdminsPage: "adminsDirectoryPage",
@@ -4405,175 +4393,219 @@ function answerFor(q) {
     openCoachingTimetable: "coachingTimetablePage"
   };
 
-  const style = document.createElement("style");
-  style.textContent = `
-    .nvExclusiveHidden { display:none !important; }
+  const css = document.createElement("style");
+  css.id = "nvExclusiveMenuStyle";
+  css.textContent = `
+    .nv-exclusive-hidden { display:none !important; }
     #nvDashboardBack {
       position:fixed; right:14px; bottom:18px; z-index:999999;
-      border:0; border-radius:12px; padding:13px 17px;
-      background:#102a70; color:white; font-size:15px;
-      font-weight:bold; box-shadow:0 4px 14px #0003;
-      display:none;
+      display:none; border:0; border-radius:12px;
+      padding:13px 17px; min-height:46px;
+      background:#102a70; color:#fff; font-size:15px;
+      font-weight:700; box-shadow:0 4px 14px #0003;
     }
   `;
-  document.head.appendChild(style);
+  document.head.appendChild(css);
 
-  const back = document.createElement("button");
-  back.id = "nvDashboardBack";
-  back.type = "button";
-  back.textContent = "← Dashboard पर वापस";
-  document.body.appendChild(back);
+  const backButton = document.createElement("button");
+  backButton.id = "nvDashboardBack";
+  backButton.type = "button";
+  backButton.textContent = "← Dashboard पर वापस";
+  document.body.appendChild(backButton);
 
-  function resetMenu(panel) {
+  function getPanel(id) {
+    return document.getElementById(id);
+  }
+
+  function getActivePanel() {
+    return panelIds.map(getPanel).find(function (panel) {
+      return panel && !panel.classList.contains("hidden");
+    }) || null;
+  }
+
+  function resetToMenu(panel) {
     if (!panel) return;
 
-    panel.querySelectorAll(":scope > *").forEach(el => {
-      if (el.classList.contains("nvAppMenu")) {
-        el.classList.remove("nvExclusiveHidden");
+    Array.from(panel.children).forEach(function (child) {
+      if (child.classList.contains("nvAppMenu")) {
+        child.classList.remove("nv-exclusive-hidden");
       } else {
-        el.classList.add("nvExclusiveHidden");
+        child.classList.add("nv-exclusive-hidden");
       }
     });
 
-    back.style.display = "none";
+    backButton.style.display = "none";
   }
 
-  function showOnly(panel, view) {
-    if (!panel || !view || view.classList.contains("hidden")) return false;
+  function hideOtherAdminPages(container, selectedPage) {
+    if (!container) return;
+    Array.from(container.children).forEach(function (child) {
+      if (child === selectedPage) {
+        child.classList.remove("nv-exclusive-hidden");
+      } else {
+        child.classList.add("nv-exclusive-hidden");
+      }
+    });
+  }
 
-    let current = view;
-
-    while (current && current !== panel) {
-      const parent = current.parentElement;
-      if (!parent) return false;
-
-      Array.from(parent.children).forEach(sibling => {
-        if (sibling !== current &&
-            !sibling.classList.contains("nvAppMenu")) {
-          sibling.classList.add("nvExclusiveHidden");
-        }
-      });
-
-      current.classList.remove("nvExclusiveHidden");
-      current = parent;
+  function showAdminPage(panel, pageId) {
+    const page = document.getElementById(pageId);
+    if (!page || page.classList.contains("hidden")) {
+      resetToMenu(panel);
+      return;
     }
 
-    if (current !== panel) return false;
+    if (pageId === "feeManagementPage" ||
+        pageId === "noticesPage" ||
+        pageId === "salaryPage" ||
+        pageId === "expensesPage" ||
+        pageId === "activityPage" ||
+        pageId === "financePage") {
+      const tools = document.getElementById("adminToolsPages");
+      Array.from(panel.children).forEach(function (child) {
+        if (child === tools || child.classList.contains("nvAppMenu")) {
+          child.classList.remove("nv-exclusive-hidden");
+        } else {
+          child.classList.add("nv-exclusive-hidden");
+        }
+      });
+      hideOtherAdminPages(tools, page);
+    } else {
+      Array.from(panel.children).forEach(function (child) {
+        if (child === page || child.classList.contains("nvAppMenu")) {
+          child.classList.remove("nv-exclusive-hidden");
+        } else {
+          child.classList.add("nv-exclusive-hidden");
+        }
+      });
+    }
 
-    back.style.display = "block";
+    backButton.style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showRoleCard(panel, card) {
+    if (!panel || !card) return false;
+
+    const directChild = card.parentElement === panel
+      ? card
+      : card.closest("#" + panel.id + " > .card");
+
+    if (!directChild || directChild.parentElement !== panel) return false;
+    // Menu-selected feature cards/forms may be hidden by the original app.
+    directChild.classList.remove("hidden");
+
+    Array.from(panel.children).forEach(function (child) {
+      if (child === directChild ||
+          child.classList.contains("nvAppMenu")) {
+        child.classList.remove("nv-exclusive-hidden");
+      } else {
+        child.classList.add("nv-exclusive-hidden");
+      }
+    });
+
+    backButton.style.display = "block";
     window.scrollTo({ top: 0, behavior: "smooth" });
     return true;
   }
 
-  function activePanel() {
-    return panels.map(id => document.getElementById(id))
-      .find(panel => panel && !panel.classList.contains("hidden"));
-  }
+  document.addEventListener("click", function (event) {
+    const menuButton = event.target.closest(".nvAppMenu button");
+    if (menuButton) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
 
-  document.addEventListener("click", function (e) {
-    const menuButton = e.target.closest(".nvAppMenu button");
+      const panel = menuButton.closest("section");
+      if (!panel) return;
 
-    if (!menuButton) return;
+      const clickId = menuButton.dataset.nvClick;
+      const targetId = menuButton.dataset.nvTarget;
+      const readRole = menuButton.dataset.nvRead;
 
-    e.preventDefault();
-    e.stopImmediatePropagation();
+      if (readRole) {
+        resetToMenu(panel);
+        const readingTrigger = document.querySelector(
+          '[data-reading-open="' + readRole + '"]'
+        );
+        if (readingTrigger) {
+          readingTrigger.click();
+          backButton.style.display = "block";
+        }
+        return;
+      }
 
-    const panel = menuButton.closest("section");
-    if (!panel) return;
+      if (clickId) {
+        const nativeButton = document.getElementById(clickId);
+        if (!nativeButton) return;
 
-    const clickId = menuButton.dataset.nvClick;
-    const targetId = menuButton.dataset.nvTarget;
-    const readRole = menuButton.dataset.nvRead;
+        nativeButton.click();
 
-    if (readRole) {
-      const trigger = document.querySelector(
-        '[data-reading-open="' + readRole + '"]'
-      );
+        if (panel.id === "adminPanel") {
+          const pageId = adminPageMap[clickId];
+          if (pageId) {
+            window.setTimeout(function () {
+              showAdminPage(panel, pageId);
+            }, 120);
+          }
+        } else if (panel.id === "studentPanel") {
+          const target = document.getElementById(clickId);
+          const card = target && target.closest(".card");
+          if (card) showRoleCard(panel, card);
+        }
+        return;
+      }
 
-      if (trigger) trigger.click();
-
-      panels.forEach(id => {
-        const p = document.getElementById(id);
-        if (p) p.classList.add("hidden");
-      });
-
-      back.style.display = "block";
+      if (targetId) {
+        const target = document.getElementById(targetId);
+        if (!target) return;
+        const card = target.closest(".card");
+        if (card) showRoleCard(panel, card);
+      }
       return;
     }
 
-    if (clickId) {
-      const target = document.getElementById(clickId);
-      if (!target) return;
-
-      target.click();
-
-      const pageId = adminPages[clickId];
-
-      setTimeout(() => {
-        let view = pageId
-          ? document.getElementById(pageId)
-          : null;
-
-        if (view && view.classList.contains("hidden")) {
-          resetMenu(panel);
-          return;
-        }
-
-        if (view) {
-          showOnly(panel, view);
-        } else {
-          resetMenu(panel);
-        }
-      }, 50);
-
-      return;
-    }
-
-    if (targetId) {
-      const target = document.getElementById(targetId);
-      if (!target) return;
-
-      const card = target.closest(".card") || target;
-
-      if (!showOnly(panel, card)) {
-        resetMenu(panel);
+    const backInside = event.target.closest(
+      "[data-back-directory], [data-back-tools], #backFromCoachingTimetable"
+    );
+    if (backInside) {
+      const panel = getPanel("adminPanel");
+      if (panel && !panel.classList.contains("hidden")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        resetToMenu(panel);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
   }, true);
 
-  back.addEventListener("click", function () {
+  backButton.addEventListener("click", function () {
     const readingView = document.getElementById("readingSyllabusView");
-
     if (readingView && !readingView.classList.contains("hidden")) {
       const readingBack = document.getElementById("readingBackBtn");
       if (readingBack) readingBack.click();
     }
 
-    const panel = activePanel();
-
-    if (panel) {
-      resetMenu(panel);
-    } else {
-      panels.forEach(id => {
-        const p = document.getElementById(id);
-        if (p) resetMenu(p);
-      });
-    }
-
-    back.style.display = "none";
+    const panel = getActivePanel();
+    if (panel) resetToMenu(panel);
+    backButton.style.display = "none";
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  const observer = new MutationObserver(() => {
-    const panel = activePanel();
-    if (panel && !panel.dataset.nvMenuReady) {
-      panel.dataset.nvMenuReady = "yes";
-      resetMenu(panel);
+  const observer = new MutationObserver(function () {
+    const panel = getActivePanel();
+    if (!panel) {
+      backButton.style.display = "none";
+      return;
+    }
+
+    if (panel.dataset.nvExclusiveInitialized !== "yes") {
+      panel.dataset.nvExclusiveInitialized = "yes";
+      resetToMenu(panel);
     }
   });
 
-  panels.forEach(id => {
-    const panel = document.getElementById(id);
+  panelIds.forEach(function (id) {
+    const panel = getPanel(id);
     if (panel) {
       observer.observe(panel, {
         attributes: true,
@@ -4581,6 +4613,11 @@ function answerFor(q) {
       });
     }
   });
+
+  window.nvReturnToRoleMenu = function () {
+    const panel = getActivePanel();
+    if (panel) resetToMenu(panel);
+  };
 })();
 </script>
 </body>
