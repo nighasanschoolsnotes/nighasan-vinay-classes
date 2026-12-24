@@ -4388,6 +4388,40 @@ function answerFor(q) {
   });
 })();
 </script>
+<script>
+document.addEventListener("click", function(e) {
+  const btn = e.target.closest(".nvAppMenu button");
+  if (!btn) return;
+
+  const clickId = btn.dataset.nvClick;
+  const targetId = btn.dataset.nvTarget;
+  const readRole = btn.dataset.nvRead;
+
+  if (clickId) {
+    const target = document.getElementById(clickId);
+    if (target) target.click();
+    return;
+  }
+
+  if (readRole) {
+    const target = document.querySelector(
+      '[data-reading-open="' + readRole + '"]'
+    );
+    if (target) target.click();
+    return;
+  }
+
+  if (targetId) {
+    const target = document.getElementById(targetId);
+    if (target) {
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+  }
+});
+</script>
 
 </body>
 </html>
