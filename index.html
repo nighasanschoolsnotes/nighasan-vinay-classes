@@ -3487,6 +3487,7 @@ paintKidTasks();
 loadStudentNotices();
 
 // Student Panel तैयार होने के बाद Learning Games को विद्यार्थी की जानकारी दें।
+window.nvcStudentRecord = d;
 window.dispatchEvent(new CustomEvent("nvc-student-ready", {
   detail: d
 }));
