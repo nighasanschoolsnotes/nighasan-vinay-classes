@@ -238,6 +238,50 @@ small{color:#64748b}
 #nvcVoiceStatus{font-size:12px;color:#475569;margin-top:8px}
 @media(max-width:480px){#nvcQuickTools{top:6px;right:7px}#nvcQuickTools button{padding:6px 9px}}
 </style>
+
+<style id="nvc-games-style">
+.nvc-game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:14px 0}
+.nvc-game-tile{border:1px solid #c7d2fe;border-radius:14px;padding:14px 10px;background:linear-gradient(145deg,#eff6ff,#f5f3ff);color:#172554;text-align:center;min-height:112px;transition:transform .18s,box-shadow .18s}
+.nvc-game-tile:active{transform:scale(.96)}
+.nvc-game-tile .emoji{font-size:30px;display:block;margin-bottom:7px}
+.nvc-game-tile b{display:block;font-size:15px}
+.nvc-game-tile small{display:block;margin-top:5px;color:#475569}
+.nvc-game-play,.nvc-game-result{border:2px solid #bfdbfe;border-radius:16px;padding:14px;margin-top:12px;background:linear-gradient(145deg,#f8fbff,#f5f3ff)}
+.nvc-game-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:bold}
+.nvc-game-top button{width:auto;margin:0;padding:9px 12px}
+.nvc-game-progress{height:9px;background:#dbeafe;border-radius:20px;overflow:hidden;margin:13px 0}
+.nvc-game-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#3b82f6);transition:width .25s}
+.nvc-game-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.nvc-game-stats div{background:#fff;border-radius:10px;padding:9px 4px;text-align:center;font-size:13px;border:1px solid #e2e8f0}
+.nvc-game-stats b{display:block;font-size:20px;color:#1d4ed8}
+.nvc-game-question{font-size:20px;font-weight:bold;text-align:center;line-height:1.5;padding:20px 8px;animation:nvcPop .35s ease}
+.nvc-game-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.nvc-game-options button{margin:0;min-height:52px;background:#fff;color:#172554;border:2px solid #c7d2fe;box-shadow:0 2px 5px #0001}
+.nvc-game-options button:disabled{opacity:1}
+.nvc-game-options button.nvc-right{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.nvc-game-options button.nvc-wrong{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+.nvc-game-feedback{min-height:34px;text-align:center;font-size:17px;font-weight:bold;margin:12px 0;color:#1d4ed8}
+.nvc-game-result{text-align:center}
+.nvc-game-result .big{font-size:44px;animation:nvcPop .5s ease}
+.nvc-game-result button{max-width:260px}
+.nvc-game-privacy{font-size:12px;color:#64748b;background:#f8fafc;padding:10px;border-radius:9px}
+@keyframes nvcPop{0%{transform:scale(.8);opacity:.3}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@media(max-width:480px){.nvc-game-options{grid-template-columns:1fr}.nvc-game-question{font-size:18px}}
+body.nv-dark .nvc-game-tile,body.nv-dark .nvc-game-play,body.nv-dark .nvc-game-result,body.nv-dark .nvc-game-stats div,body.nv-dark .nvc-game-options button{background:#172554;color:#e2e8f0;border-color:#475569}
+</style>
+
+
+<style id="nvAdminFeesListStyles">
+.nv-fees-list-card{color:#172554;background:linear-gradient(145deg,#f8fbff,#eef4ff);border:1px solid #cbd5e1;border-radius:18px;padding:clamp(12px,2.5vw,22px)}
+.nv-fees-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px;border-radius:15px;background:linear-gradient(120deg,#102a70,#2563eb);color:#fff;margin-bottom:16px}
+.nv-fees-head h2{margin:5px 0;font-size:clamp(22px,4vw,30px)}.nv-fees-head p{margin:0;color:#e0eaff}.nv-fees-kicker{font-size:11px;letter-spacing:1.5px;font-weight:800}.nv-fees-year{font-size:25px;font-weight:900;border:2px solid #ffffff80;border-radius:12px;padding:8px 12px}
+.nv-fees-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.nv-fees-section{background:#fff;border:1px solid #dbe5f3;border-radius:13px;overflow:hidden;box-shadow:0 3px 10px #1e3a8a0a;min-width:0}.nv-fees-section h3{margin:0;padding:12px;background:#e8f0ff;color:#153477;font-size:14px;line-height:1.45}.nv-fees-section h3 span{display:inline-grid;place-items:center;background:#1d4ed8;color:#fff;border-radius:7px;width:27px;height:25px;margin-right:6px;font-size:11px}.nv-fees-section h3 small{font-size:11px;color:#475569}
+.nv-fees-section table{width:100%;border-collapse:collapse;font-size:13px}.nv-fees-section td{padding:9px 10px;border-bottom:1px solid #edf1f7;vertical-align:top}.nv-fees-section tr:last-child td{border-bottom:0}.nv-fees-section td:last-child{text-align:right;color:#1746a2;font-weight:800;white-space:nowrap}.nv-fees-section td small{font-size:10px;color:#64748b;font-weight:600}.nv-fees-offer{margin:10px;padding:11px;border-radius:10px;background:#fff7df;border:1px solid #f4d58a;color:#754b00;font-size:12px;line-height:1.5}
+.nv-fees-extra{margin-top:14px;background:#fff;border:1px solid #dbe5f3;border-radius:13px;padding:14px}.nv-fees-extra h3{margin:0 0 8px;color:#153477}.nv-fees-extra ul{margin:0;padding-left:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;font-size:13px}.nv-fees-parent p{margin:0;font-size:13px;line-height:1.65}.nv-fees-footer{margin-top:14px;padding:15px;border-radius:13px;background:#102a70;color:#fff;text-align:center}.nv-fees-footer b{font-size:18px;letter-spacing:.5px}.nv-fees-footer p{font-size:12px;margin:7px 0 0;line-height:1.55}
+@media(max-width:600px){.nv-fees-grid{grid-template-columns:1fr}.nv-fees-extra ul{grid-template-columns:1fr}.nv-fees-section td{padding:9px 8px}.nv-fees-head{padding:14px}}
+body.nv-dark .nv-fees-list-card{background:#101b34;color:#e5edff;border-color:#334155}body.nv-dark .nv-fees-section,body.nv-dark .nv-fees-extra{background:#172554;color:#e5edff;border-color:#475569}body.nv-dark .nv-fees-section h3{background:#20376b;color:#eff6ff}body.nv-dark .nv-fees-section td{border-color:#334155}body.nv-dark .nv-fees-section td:last-child{color:#bfdbfe}body.nv-dark .nv-fees-offer{background:#493a16;color:#ffedb0;border-color:#8a6b23}
+</style>
+
 </head>
 <body>
 <header>
@@ -283,6 +327,7 @@ small{color:#64748b}
 <button data-nv-click="openTeachersPage" type="button"><span>👨‍🏫</span>Teachers</button>
 <button data-nv-click="openAdminsPage" type="button"><span>👥</span>Admin</button>
 <button data-nv-click="openFeeManagementPage" type="button"><span>💰</span>Fees</button>
+<button data-nv-target="adminFeesList2027" type="button"><span>🧾</span>Fees List 2027</button>
 <button data-nv-click="openNoticesPage" type="button"><span>📢</span>Notice Board</button>
 <button data-nv-click="openSalaryPage" type="button"><span>💵</span>Teacher Salary</button>
 <button data-nv-click="openExpensesPage" type="button"><span>📊</span>Expenses</button>
@@ -291,6 +336,51 @@ small{color:#64748b}
 <button data-nv-click="openCoachingTimetable" type="button"><span>📅</span>Time Table</button>
 <button data-nv-target="adminDashboardSummary" type="button"><span>🏠</span> Dashboard Overview</button><button data-nv-target="readingSyllabusAdminCard" type="button"><span>📚</span> Reading Syllabus</button><button data-nv-target="adminDirectoryNav" type="button"><span>🗂️</span> रिकॉर्ड मैनेजमेंट</button><button data-nv-target="adminToolsNav" type="button"><span>🛠️</span> अन्य Admin सुविधाएँ</button><button data-nv-target="pushNotificationPanel" type="button"><span>🔔</span> Push Notification</button><button data-nv-target="coachingTimetableNav" type="button"><span>📅</span> कोचिंग समय-सारणी</button><button data-nv-target="adminManagement" type="button"><span>👥</span> Admin Management / Poster</button><button data-nv-target="studentHeading" type="button"><span>➕</span> नया विद्यार्थी फॉर्म</button><button data-nv-target="teacherFormCard" type="button"><span>➕</span> नया Teacher फॉर्म</button><button data-nv-target="scoreCardForm" type="button"><span>🏆</span> Score Card जोड़ें</button><button data-nv-target="finalResultForm" type="button"><span>📊</span> Final Result जोड़ें</button></div>
 </div>
+
+<div class="card nv-fees-list-card" id="adminFeesList2027">
+  <div class="nv-fees-head">
+    <div><span class="nv-fees-kicker">NIGHASAN VINAY CLASSES</span><h2>फीस सूची – 2027</h2><p>हर बच्चे की सफलता, हमारा लक्ष्य!</p></div>
+    <span class="nv-fees-year">2027</span>
+  </div>
+  <div class="nv-fees-grid">
+    <section class="nv-fees-section"><h3><span>01</span> SCHOOL COACHING <small>(सभी विषय)</small></h3><table><tbody>
+      <tr><td>NC / KG</td><td>₹3,500 <small>प्रति वर्ष</small></td></tr>
+      <tr><td>कक्षा 1–2</td><td>₹4,100 <small>प्रति वर्ष</small></td></tr>
+      <tr><td>कक्षा 3–4</td><td>₹4,500 <small>प्रति वर्ष</small></td></tr>
+      <tr><td>कक्षा 5</td><td>₹4,700 <small>प्रति वर्ष</small></td></tr>
+      <tr><td>कक्षा 6–7</td><td>₹5,300 <small>प्रति वर्ष</small></td></tr>
+      <tr><td>कक्षा 8</td><td>₹5,500 <small>प्रति वर्ष</small></td></tr>
+      <tr><td>कक्षा 9</td><td>₹6,000 <small>प्रति वर्ष</small></td></tr>
+      <tr><td>कक्षा 10</td><td>₹6,500 <small>प्रति वर्ष</small></td></tr>
+    </tbody></table></section>
+    <section class="nv-fees-section"><h3><span>02</span> NAVODAYA COACHING</h3><table><tbody>
+      <tr><td>कक्षा 3–4 <small>(Foundation)</small></td><td>₹5,300 <small>प्रति वर्ष</small></td></tr>
+      <tr><td>कक्षा 5 <small>(प्रवेश परीक्षा तैयारी)</small></td><td>₹6,500 <small>प्रति वर्ष</small></td></tr>
+      <tr><td>कक्षा 7 <small>(Foundation)</small></td><td>₹6,000 <small>प्रति वर्ष</small></td></tr>
+      <tr><td>कक्षा 8 <small>(प्रवेश परीक्षा तैयारी)</small></td><td>₹7,500 <small>प्रति वर्ष</small></td></tr>
+    </tbody></table></section>
+    <section class="nv-fees-section"><h3><span>03</span> SCHOOL + NAVODAYA PACKAGE</h3><table><tbody>
+      <tr><td>कक्षा 3</td><td>₹6,500 <small>प्रति वर्ष</small></td></tr><tr><td>कक्षा 4</td><td>₹6,500 <small>प्रति वर्ष</small></td></tr>
+      <tr><td>कक्षा 5</td><td>₹7,500 <small>प्रति वर्ष</small></td></tr><tr><td>कक्षा 6</td><td>₹7,500 <small>प्रति वर्ष</small></td></tr>
+      <tr><td>कक्षा 7</td><td>₹8,000 <small>प्रति वर्ष</small></td></tr><tr><td>कक्षा 8</td><td>₹8,500 <small>प्रति वर्ष</small></td></tr>
+    </tbody></table></section>
+    <section class="nv-fees-section"><h3><span>04</span> MATHS &amp; REASONING</h3><table><tbody>
+      <tr><td>केवल Maths</td><td>₹5,500 <small>प्रति वर्ष</small><br><small>₹500 प्रति माह</small></td></tr>
+      <tr><td>केवल Reasoning</td><td>₹5,500 <small>प्रति वर्ष</small><br><small>₹500 प्रति माह</small></td></tr>
+      <tr><td>Maths + Reasoning</td><td>₹10,000 <small>प्रति वर्ष</small><br><small>₹700 प्रति माह</small></td></tr>
+    </tbody></table></section>
+    <section class="nv-fees-section"><h3><span>05</span> ENGLISH SPEAKING</h3><table><tbody>
+      <tr><td>3 महीने</td><td>₹1,700</td></tr><tr><td>6 महीने</td><td>₹2,500</td></tr><tr><td>12 महीने</td><td>₹3,500</td></tr>
+    </tbody></table></section>
+    <section class="nv-fees-section"><h3><span>06</span> CLASS 11th &amp; 12th <small>(SUBJECT WISE)</small></h3><table><tbody>
+      <tr><td>1 विषय</td><td>₹2,500 <small>प्रति वर्ष</small></td></tr><tr><td>2 विषय</td><td>₹5,000 <small>प्रति वर्ष</small></td></tr><tr><td>3 विषय</td><td>₹7,500 <small>प्रति वर्ष</small></td></tr>
+    </tbody></table><div class="nv-fees-offer"><b>विशेष ऑफर</b><br>3 विषयों में प्रवेश लेने पर Hindi और English दोनों विषय बिल्कुल निःशुल्क!</div></section>
+  </div>
+  <section class="nv-fees-extra"><h3>⭐ कोचिंग की विशेष सुविधाएँ</h3><ul><li>Topic-wise Printed Notes</li><li>WhatsApp Doubt Support</li><li>कोचिंग के बाद शिक्षक से Doubt समाधान</li><li>School Books + NCERT आधारित पढ़ाई</li><li>नियमित टेस्ट और अभ्यास</li></ul></section>
+  <section class="nv-fees-extra nv-fees-parent"><h3>📱 अभिभावकों के लिए विशेष सुविधा</h3><p>अब माता-पिता घर बैठे अपने मोबाइल ऐप पर अपने बच्चों की पढ़ाई और कोचिंग से जुड़ी लाइव जानकारी देख सकते हैं।</p></section>
+  <footer class="nv-fees-footer"><b>NIGHASAN VINAY CLASSES</b><p>📞 9517401593, 8808219161</p><p>📍 निघासन-पलिया रोड, लाल पुर रोड़ गायत्री स्कूल के आगे, Come To My School के सामने वाली गली, SMD के पुराने गेट के पास।</p></footer>
+</div>
+
 <!-- ADMIN DASHBOARD SUMMARY -->
 <div class="card" id="adminDashboardSummary">
 <h2>Admin Dashboard Overview</h2>
@@ -796,6 +886,7 @@ small{color:#64748b}
 <button data-nv-target="studentFeeSummary" type="button"><span>💰</span>My Fees</button>
 <button data-nv-target="studentTestList" type="button"><span>📝</span>My Tests</button>
 <button data-nv-target="studentHomeworkList" type="button"><span>📖</span>Homework</button>
+<button data-nv-target="studentGamesCard" type="button"><span>🎮</span>Games</button>
 <button data-nv-target="studentPerformance" type="button"><span>📈</span>Progress</button>
 <button data-nv-click="toggleScoreResults" type="button"><span>🏆</span>Score Card</button>
 <button data-nv-target="studentNoticeList" type="button"><span>🔔</span>Notices</button>
@@ -864,6 +955,27 @@ small{color:#64748b}
 </div>
 <div class="kid-tip">📱 यह होमवर्क मोबाइल पर उँगली से किया जा सकता है। छोटे बच्चों के लिए अभिभावक शुरुआत में साथ बैठें। पूरे किए गए खेल इसी फोन के ब्राउज़र में सेव रहेंगे।</div>
 </div>
+</div>
+
+<div class="card" id="studentGamesCard">
+  <h2>🎮 पढ़ाई वाले 10 मजेदार गेम</h2>
+  <p>हर गेम में 50 सवाल हैं। सही जवाब पर उत्साहवर्धक आवाज़ और गलत जवाब पर दोबारा कोशिश करने का संदेश मिलेगा। आपका स्कोर केवल खेल के दौरान दिखेगा—कहीं सेव या अपलोड नहीं होगा।</p>
+  <div class="nvc-game-grid" id="nvcGameList"></div>
+  <div class="nvc-game-play hidden" id="nvcGamePlay" aria-live="polite">
+    <div class="nvc-game-top"><button class="secondary" id="nvcGameBack" type="button">← सभी गेम</button><span id="nvcGameNumber">सवाल 1/50</span></div>
+    <div class="nvc-game-progress"><span id="nvcGameProgressBar"></span></div>
+    <div class="nvc-game-stats">
+      <div>⭐ स्कोर <b id="nvcGameScore">0</b></div>
+      <div>✅ सही <b id="nvcGameCorrect">0</b></div>
+      <div>❌ गलत <b id="nvcGameWrong">0</b></div>
+    </div>
+    <div class="nvc-game-question" id="nvcGameQuestion"></div>
+    <div class="nvc-game-options" id="nvcGameOptions"></div>
+    <div class="nvc-game-feedback" id="nvcGameFeedback"></div>
+    <button class="success hidden" id="nvcGameNext" type="button">अगला सवाल ➜</button>
+  </div>
+  <div class="nvc-game-result hidden" id="nvcGameResult"></div>
+  <p class="nvc-game-privacy">🔒 गोपनीयता: गेम का स्कोर, सही/गलत जवाब और खेल की प्रगति वेबसाइट, Firebase या coaching के पास सेव नहीं होती। पेज छोड़ने पर खेल का डेटा मिट जाएगा।</p>
 </div>
 <div class="card" id="studentProgressCard">
 <h3>मेरी पढ़ाई की प्रगति</h3>
@@ -2550,6 +2662,209 @@ body.nv-dark #nvVoicePanel{background:#172033;color:#e5e7eb}
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 })();
 <\/script>
+
+
+<script id="nvc-games-engine">
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const topics=[
+ {id:"math",name:"गणित चैलेंज",icon:"➗",kind:"math"},
+ {id:"science",name:"विज्ञान खोज",icon:"🔬",kind:"science"},
+ {id:"hindi",name:"हिंदी ज्ञान",icon:"📖",kind:"hindi"},
+ {id:"english",name:"English Fun",icon:"🔤",kind:"english"},
+ {id:"gk",name:"सामान्य ज्ञान",icon:"🌟",kind:"gk"},
+ {id:"reason",name:"रीजनिंग मास्टर",icon:"🧠",kind:"reason"},
+ {id:"geo",name:"भूगोल यात्रा",icon:"🌍",kind:"geo"},
+ {id:"history",name:"इतिहास सफर",icon:"🏛️",kind:"history"},
+ {id:"computer",name:"कंप्यूटर एक्सपर्ट",icon:"💻",kind:"computer"},
+ {id:"environment",name:"पर्यावरण मित्र",icon:"🌱",kind:"environment"}
+];
+const banks={
+science:[
+["पौधे अपना भोजन किस प्रक्रिया से बनाते हैं?","प्रकाश संश्लेषण",["श्वसन","वाष्पीकरण","पाचन"]],
+["मानव शरीर में रक्त पंप कौन करता है?","हृदय",["फेफड़े","यकृत","गुर्दा"]],
+["पानी का रासायनिक सूत्र क्या है?","H₂O",["CO₂","O₂","NaCl"]],
+["सूर्य से हमें मुख्य रूप से क्या मिलता है?","प्रकाश और ऊष्मा",["ध्वनि","मिट्टी","चुंबकत्व"]],
+["साँस लेने में कौन-सी गैस उपयोग होती है?","ऑक्सीजन",["नाइट्रोजन","हीलियम","हाइड्रोजन"]],
+["पृथ्वी का प्राकृतिक उपग्रह कौन है?","चंद्रमा",["मंगल","सूर्य","शुक्र"]],
+["वयस्क मानव शरीर में सामान्यतः कितनी हड्डियाँ होती हैं?","206",["106","306","406"]],
+["पौधों की जड़ का मुख्य काम क्या है?","जल और खनिज लेना",["फूल बनाना","बीज उड़ाना","प्रकाश देना"]],
+["ध्वनि किसमें यात्रा नहीं कर सकती?","निर्वात",["जल","वायु","ठोस"]],
+["सबसे बड़ा अंग कौन-सा है?","त्वचा",["हृदय","आँख","कान"]]
+],
+hindi:[
+["‘सूर्य’ का एक पर्यायवाची क्या है?","रवि",["रात्रि","पवन","धरती"]],
+["‘दिन’ का विलोम क्या है?","रात",["सुबह","दोपहर","प्रकाश"]],
+["‘जल’ का अर्थ क्या है?","पानी",["आग","हवा","आकाश"]],
+["‘विद्यालय’ का अर्थ क्या है?","पढ़ने का स्थान",["खेल का मैदान","अस्पताल","बाजार"]],
+["‘सुंदर’ का विलोम क्या है?","कुरूप",["मधुर","कोमल","सरल"]],
+["‘पुस्तक’ का बहुवचन क्या है?","पुस्तकें",["पुस्तकों","पुस्तकी","पुस्तकता"]],
+["‘मैं’ कौन-सा शब्द है?","सर्वनाम",["संज्ञा","क्रिया","विशेषण"]],
+["‘दौड़ना’ कौन-सा शब्द है?","क्रिया",["संज्ञा","सर्वनाम","समुच्चयबोधक"]],
+["‘कमल’ का पर्यायवाची क्या है?","पंकज",["पर्वत","सागर","बादल"]],
+["‘ईमानदार’ का विलोम क्या है?","बेईमान",["दयालु","साहसी","मेहनती"]]
+],
+english:[
+["What is the plural of 'child'?","children",["childs","childes","child"]],
+["Choose the opposite of 'hot'.","cold",["warm","heat","boil"]],
+["Which is a naming word?","teacher",["quickly","run","beautiful"]],
+["What is the past tense of 'go'?","went",["goed","gone","going"]],
+["Choose the correct article: ___ apple.","an",["a","thee","no"]],
+["What is the meaning of 'happy'?","glad",["angry","sad","tired"]],
+["Which word is a verb?","write",["blue","table","soft"]],
+["What is the opposite of 'early'?","late",["soon","fast","quick"]],
+["Complete: She ___ a book.","reads",["readed","reading","read"]],
+["Which is a pronoun?","they",["school","green","jump"]]
+],
+gk:[
+["भारत की राजधानी क्या है?","नई दिल्ली",["मुंबई","जयपुर","लखनऊ"]],
+["भारत का राष्ट्रीय पशु कौन है?","बाघ",["शेर","हाथी","घोड़ा"]],
+["भारत का राष्ट्रीय पक्षी कौन है?","मोर",["कबूतर","तोता","हंस"]],
+["भारत का राष्ट्रीय फूल कौन है?","कमल",["गुलाब","सूरजमुखी","गेंदा"]],
+["तिरंगे में कितने मुख्य रंग हैं?","तीन",["दो","चार","पाँच"]],
+["भारत का स्वतंत्रता दिवस कब है?","15 अगस्त",["26 जनवरी","2 अक्टूबर","14 नवंबर"]],
+["गणतंत्र दिवस कब मनाया जाता है?","26 जनवरी",["15 अगस्त","5 सितंबर","1 मई"]],
+["भारत की मुद्रा क्या है?","रुपया",["डॉलर","येन","यूरो"]],
+["भारत का राष्ट्रीय गान किसने लिखा?","रवीन्द्रनाथ टैगोर",["प्रेमचंद","महात्मा गांधी","बंकिमचंद्र"]],
+["ताजमहल किस शहर में है?","आगरा",["दिल्ली","जयपुर","भोपाल"]]
+],
+geo:[
+["भारत किस महाद्वीप में है?","एशिया",["यूरोप","अफ्रीका","ऑस्ट्रेलिया"]],
+["विश्व का सबसे बड़ा महासागर कौन-सा है?","प्रशांत महासागर",["हिंद महासागर","अटलांटिक","आर्कटिक"]],
+["भारत के दक्षिण में कौन-सा महासागर है?","हिंद महासागर",["प्रशांत","आर्कटिक","अटलांटिक"]],
+["गंगा नदी किस सागर में मिलती है?","बंगाल की खाड़ी",["अरब सागर","लाल सागर","कैस्पियन सागर"]],
+["रेगिस्तान में सामान्यतः वर्षा कैसी होती है?","बहुत कम",["बहुत अधिक","रोज़","लगातार"]],
+["पृथ्वी का आकार कैसा है?","लगभग गोलाकार",["चौकोर","त्रिकोण","समतल"]],
+["उत्तर दिशा दिखाने वाला यंत्र क्या है?","कंपास",["थर्मामीटर","घड़ी","दूरबीन"]],
+["भारत का सबसे बड़ा राज्य क्षेत्रफल के अनुसार कौन है?","राजस्थान",["उत्तर प्रदेश","बिहार","केरल"]],
+["हिमालय किस प्रकार का भू-आकार है?","पर्वत श्रृंखला",["मैदान","द्वीप","रेगिस्तान"]],
+["नक्शे में नीला रंग सामान्यतः क्या दिखाता है?","जल",["वन","पहाड़","सड़क"]]
+],
+history:[
+["भारत को स्वतंत्रता किस वर्ष मिली?","1947",["1942","1950","1930"]],
+["महात्मा गांधी का जन्म कब हुआ?","2 अक्टूबर 1869",["15 अगस्त 1872","26 जनवरी 1869","14 नवंबर 1889"]],
+["भारत के प्रथम प्रधानमंत्री कौन थे?","जवाहरलाल नेहरू",["सरदार पटेल","राजेंद्र प्रसाद","लाल बहादुर शास्त्री"]],
+["अशोक किस वंश के शासक थे?","मौर्य वंश",["गुप्त वंश","मुगल वंश","चोल वंश"]],
+["1857 के विद्रोह को किस नाम से भी जाना जाता है?","प्रथम स्वतंत्रता संग्राम",["असहयोग आंदोलन","भारत छोड़ो आंदोलन","स्वदेशी आंदोलन"]],
+["भारत छोड़ो आंदोलन कब शुरू हुआ?","1942",["1919","1930","1947"]],
+["जलियांवाला बाग कहाँ है?","अमृतसर",["दिल्ली","लखनऊ","पटना"]],
+["संविधान सभा के अध्यक्ष कौन थे?","डॉ. राजेंद्र प्रसाद",["डॉ. आंबेडकर","नेहरू","गांधी"]],
+["दांडी मार्च किससे जुड़ा था?","नमक कानून",["वन कानून","शिक्षा","रेलवे"]],
+["कुतुब मीनार कहाँ स्थित है?","दिल्ली",["आगरा","जयपुर","लखनऊ"]]
+],
+computer:[
+["कंप्यूटर का मस्तिष्क किसे कहते हैं?","CPU",["माउस","कीबोर्ड","मॉनिटर"]],
+["टाइप करने के लिए किसका उपयोग होता है?","कीबोर्ड",["माउस","स्पीकर","प्रिंटर"]],
+["कंप्यूटर स्क्रीन को क्या कहते हैं?","मॉनिटर",["स्कैनर","CPU","UPS"]],
+["WWW का पूरा नाम क्या है?","World Wide Web",["World Word Work","Wide Web Window","Web World Wire"]],
+["ई-मेल का उपयोग किसलिए होता है?","संदेश भेजने के लिए",["खाना बनाने","कपड़े धोने","पानी मापने"]],
+["कंप्यूटर में डेटा सेव करने का उपकरण कौन-सा है?","हार्ड डिस्क",["स्पीकर","माउस पैड","माइक्रोफोन"]],
+["वेबसाइट खोलने के लिए क्या उपयोग करते हैं?","वेब ब्राउज़र",["कैलकुलेटर","पेंट ब्रश","कंपास"]],
+["कौन-सा इनपुट डिवाइस है?","माउस",["मॉनिटर","प्रिंटर","स्पीकर"]],
+["बाइनरी में कौन-से अंक होते हैं?","0 और 1",["1 और 2","2 और 3","5 और 9"]],
+["कंप्यूटर को बंद करने की सही प्रक्रिया क्या है?","Shut down",["झटका देना","प्लग खींचना","स्क्रीन ढकना"]]
+],
+environment:[
+["पेड़ लगाने से किसमें मदद मिलती है?","हवा साफ रखने में",["ध्वनि बढ़ाने में","पानी खारा करने में","मिट्टी गर्म करने में"]],
+["कचरे को अलग-अलग क्यों करना चाहिए?","रीसाइक्लिंग आसान होती है",["कचरा बढ़ता है","पानी सूखता है","हवा रुकती है"]],
+["पानी बचाने का अच्छा तरीका क्या है?","नल बंद रखना",["नल खुला छोड़ना","पानी बहाना","टंकी छलकने देना"]],
+["कौन-सा ऊर्जा स्रोत नवीकरणीय है?","सौर ऊर्जा",["कोयला","पेट्रोल","डीजल"]],
+["प्लास्टिक का अधिक उपयोग किस समस्या को बढ़ाता है?","प्रदूषण",["वर्षा","ऑक्सीजन","मिट्टी की उर्वरता"]],
+["पक्षियों के लिए गर्मी में क्या रखना उपयोगी है?","पानी का कटोरा",["प्लास्टिक कचरा","धुआँ","शोर"]],
+["कागज बचाने से किसकी रक्षा में मदद मिलती है?","पेड़ों की",["पत्थरों की","धातु की","रेत की"]],
+["स्वच्छ हवा के लिए क्या उपयोगी है?","वाहनों का प्रदूषण कम करना",["कचरा जलाना","पेड़ काटना","धुआँ बढ़ाना"]],
+["कम्पोस्ट किससे बन सकती है?","जैविक कचरे से",["काँच से","लोहे से","प्लास्टिक से"]],
+["नदी में कचरा डालना कैसा है?","हानिकारक",["अच्छा","जरूरी","सुरक्षित"]]
+]
+};
+function makeMath(){
+ const q=[];
+ for(let i=0;i<50;i++){
+  const a=7+(i*7)%43,b=3+(i*5)%29,op=i%4;
+  let question,answer,wrong;
+  if(op===0){question=`${a} + ${b} = ?`;answer=a+b;wrong=[a+b+2,a+b-3,a+b+5];}
+  else if(op===1){const x=a+b;question=`${x} − ${a} = ?`;answer=b;wrong=[b+2,b-1,b+4];}
+  else if(op===2){const x=2+(i%9),y=2+((i*3)%8);question=`${x} × ${y} = ?`;answer=x*y;wrong=[x*y+2,x*y-2,x+y];}
+  else {const divisor=2+(i%8),result=3+(i%12),x=divisor*result;question=`${x} ÷ ${divisor} = ?`;answer=result;wrong=[result+1,result+2,Math.max(1,result-1)];}
+  q.push({q:question,a:String(answer),o:wrong.map(String)});
+ }
+ return q;
+}
+function makeReason(){
+ const q=[];
+ for(let i=0;i<50;i++){
+  const start=2+i%17,step=2+(i%6),answer=start+step*4;
+  q.push({q:`श्रृंखला पूरी करें: ${start}, ${start+step}, ${start+step*2}, ${start+step*3}, ?`,a:String(answer),o:[String(answer+step),String(answer-2),String(answer+2)]});
+ }
+ return q;
+}
+function buildQuestions(topic){
+ if(topic.kind==="math")return makeMath();
+ if(topic.kind==="reason")return makeReason();
+ const base=banks[topic.kind]||[];
+ const forms=[
+  x=>x,
+  x=>"सही विकल्प चुनें: "+x,
+  x=>"ध्यान से पढ़ें और उत्तर दें — "+x,
+  x=>"क्विज़ सवाल: "+x,
+  x=>"अपना ज्ञान परखें: "+x
+ ];
+ return Array.from({length:50},(_,i)=>{const x=base[i%base.length];const form=forms[Math.floor(i/base.length)%forms.length];return {q:form(x[0]),a:x[1],o:x[2].slice()};});
+}
+let game=null;
+function say(message){try{if("speechSynthesis" in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang="hi-IN";u.rate=1.02;speechSynthesis.speak(u);}}catch(e){}}
+function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+function renderList(){
+ $("nvcGameList").innerHTML=topics.map(t=>`<button type="button" class="nvc-game-tile" data-nvc-game="${t.id}"><span class="emoji">${t.icon}</span><b>${t.name}</b><small>50 सवाल • 4 विकल्प</small></button>`).join("");
+}
+function start(id){
+ const topic=topics.find(t=>t.id===id);if(!topic)return;
+ game={topic,questions:shuffle(buildQuestions(topic)),index:0,score:0,correct:0,wrong:0,answered:false};
+ $("nvcGameResult").classList.add("hidden");$("nvcGameList").classList.add("hidden");$("nvcGamePlay").classList.remove("hidden");paint();
+}
+function paint(){
+ const q=game.questions[game.index],opts=shuffle([q.a,...q.o]);
+ game.currentOptions=opts;game.answered=false;
+ $("nvcGameNumber").textContent=`सवाल ${game.index+1}/50`;
+ $("nvcGameProgressBar").style.width=`${game.index/50*100}%`;
+ $("nvcGameScore").textContent=game.score;$("nvcGameCorrect").textContent=game.correct;$("nvcGameWrong").textContent=game.wrong;
+ $("nvcGameQuestion").textContent=q.q;
+ $("nvcGameFeedback").textContent="";
+ $("nvcGameNext").classList.add("hidden");
+ $("nvcGameOptions").innerHTML=opts.map((o,i)=>`<button type="button" data-nvc-answer="${i}">${["A","B","C","D"][i]}. ${o}</button>`).join("");
+}
+function choose(i){
+ if(!game||game.answered)return;game.answered=true;
+ const q=game.questions[game.index],chosen=game.currentOptions[i],buttons=[...$("nvcGameOptions").querySelectorAll("button")];
+ buttons.forEach((b,n)=>{b.disabled=true;if(game.currentOptions[n]===q.a)b.classList.add("nvc-right");});
+ if(chosen===q.a){game.correct++;game.score+=10;$("nvcGameFeedback").textContent="🌟 Very good! बहुत बढ़िया! ऐसे ही आगे बढ़ते रहिए!";say("वेरी गुड! बहुत बढ़िया! ऐसे ही आगे बढ़ते रहिए!");}
+ else{game.wrong++;buttons[i]?.classList.add("nvc-wrong");$("nvcGameFeedback").textContent=`कोई बात नहीं, कृपया फिर से कोशिश करें। सही जवाब: ${q.a}`;say("कृपया फिर से कोशिश करें। आप अच्छा कर रहे हैं।");}
+ $("nvcGameScore").textContent=game.score;$("nvcGameCorrect").textContent=game.correct;$("nvcGameWrong").textContent=game.wrong;
+ $("nvcGameNext").textContent=game.index===49?"परिणाम देखें 🏆":"अगला सवाल ➜";$("nvcGameNext").classList.remove("hidden");
+}
+function next(){
+ if(!game||!game.answered)return;
+ if(game.index===49){finish();return;}
+ game.index++;paint();
+}
+function finish(){
+ $("nvcGamePlay").classList.add("hidden");const percent=Math.round(game.correct/50*100);
+ $("nvcGameResult").innerHTML=`<div class="big">🏆</div><h2>${game.topic.name} पूरा हुआ!</h2><h3>आपका स्कोर: ${game.score}/500</h3><p>सही जवाब: <b>${game.correct}</b>　 गलत जवाब: <b>${game.wrong}</b></p><p>सफलता: <b>${percent}%</b></p><p>${percent>=80?"शानदार! बहुत बढ़िया काम!":percent>=50?"अच्छा प्रयास! अभ्यास जारी रखें।":"कोई बात नहीं, दोबारा खेलें और सीखते रहें!"}</p><button class="success" id="nvcGameAgain" type="button">फिर से खेलें</button><button class="secondary" id="nvcGameResultBack" type="button">सभी गेम देखें</button>`;
+ $("nvcGameResult").classList.remove("hidden");
+ $("nvcGameResult").querySelector("#nvcGameAgain").onclick=()=>start(game.topic.id);
+ $("nvcGameResult").querySelector("#nvcGameResultBack").onclick=back;
+}
+function back(){game=null;$("nvcGamePlay").classList.add("hidden");$("nvcGameResult").classList.add("hidden");$("nvcGameList").classList.remove("hidden");try{speechSynthesis.cancel();}catch(e){}}
+document.addEventListener("click",e=>{
+ const tile=e.target.closest("[data-nvc-game]");if(tile){start(tile.dataset.nvcGame);return;}
+ const answer=e.target.closest("[data-nvc-answer]");if(answer){choose(Number(answer.dataset.nvcAnswer));return;}
+ if(e.target.closest("#nvcGameNext"))next();
+ if(e.target.closest("#nvcGameBack"))back();
+});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",renderList);else renderList();
+})();
+</script>
 
 </body></html>`;
 
